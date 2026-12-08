@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/keragoscene.tsx","./src/components/minddrawer.tsx","./src/data/portfoliodata.ts","./src/types/mind.ts","./src/utils/soundengine.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/keragoscene.tsx","./src/components/mindcontent.tsx","./src/data/portfoliodata.ts","./src/types/mind.ts","./src/utils/soundengine.ts"],"version":"5.9.3"}
