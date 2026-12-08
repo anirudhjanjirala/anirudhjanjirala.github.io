@@ -1,46 +1,91 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Funnel Display", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Syne", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-void-abyss: #050507;
+  --color-void-charcoal: #0b0c10;
+  --color-void-panel: #111218;
+  --color-void-bone: #eae6df;
+  --color-void-silver: #9e9a92;
+  --color-void-violet: #8b5cf6;
+  --color-void-lime: #c8ff00;
 }
 
 @layer base {
-  html,
-  body,
-  #root {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    background-color: #000000;
-    color: #f4f4f5;
-    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
-    overflow: hidden;
+  html {
+    background-color: #050507;
+    color: #eae6df;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #050507;
+    color: #eae6df;
+    overflow-x: clip;
+  }
+
   ::selection {
-    background-color: #60a5fa;
-    color: #000000;
+    background-color: #8b5cf6;
+    color: #eae6df;
   }
 }
 
-.kerago-scroll::-webkit-scrollbar {
-  width: 5px;
+/* Custom Fine Pointer Cursor hiding only when desktop living cursor is active */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.void-cursor-active,
+  body.void-cursor-active a,
+  body.void-cursor-active button,
+  body.void-cursor-active [role="button"] {
+    cursor: none !important;
+  }
 }
 
-.kerago-scroll::-webkit-scrollbar-track {
-  background: transparent;
+.font-display-stretch {
+  font-family: "Syne", sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
 }
 
-.kerago-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+.font-organic-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  letter-spacing: -0.015em;
+}
+
+.void-hairline {
+  border-color: rgba(234, 230, 223, 0.12);
+}
+
+.void-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.void-scroll::-webkit-scrollbar-track {
+  background: #050507;
+}
+
+.void-scroll::-webkit-scrollbar-thumb {
+  background: rgba(234, 230, 223, 0.2);
   border-radius: 9999px;
 }
 
-.kerago-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
