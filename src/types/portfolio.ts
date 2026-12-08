@@ -7,21 +7,21 @@ export type SectionId =
   | 'human'
   | 'exit';
 
+export type ProjectCategory = 'All' | 'Full-Stack' | 'AI / ML' | 'Open Source';
+
 export interface ProjectWork {
   id: string;
   num: string;
+  category: Exclude<ProjectCategory, 'All'>;
+  statusTag: string;
   codename: string;
   tagline: string;
-  environmentType: 'celestial' | 'market' | 'acoustic' | 'diagnostic';
   shortDescription: string;
-  problem: string;
-  approach: string;
-  challenges: string;
-  honestStatus: string;
+  highlights: string[];
   stack: string[];
-  githubUrl?: string;
+  githubUrl: string;
   liveUrl?: string;
-  githubLabel?: string;
+  githubLabel: string;
 }
 
 export interface LabDiscipline {
@@ -41,12 +41,12 @@ export interface ProcessPhase {
   description: string;
 }
 
-export const SECTION_INDEX: { id: SectionId; num: string; label: string; subtitle: string }[] = [
-  { id: 'awakening', num: '01', label: 'The Awakening', subtitle: 'Mass & First Breath' },
-  { id: 'identity', num: '02', label: 'The Identity', subtitle: 'Anatomy & Curiosity' },
-  { id: 'works', num: '03', label: 'The Works', subtitle: 'Four Living Environments' },
-  { id: 'laboratory', num: '04', label: 'The Laboratory', subtitle: 'Capabilities & Proof' },
-  { id: 'process', num: '05', label: 'The Process', subtitle: 'Idea to Deployment' },
-  { id: 'human', num: '06', label: 'The Human Side', subtitle: 'Unfiltered Perspective' },
-  { id: 'exit', num: '07', label: 'The Exit', subtitle: 'Direct Transmission' },
+export const SECTION_INDEX: { id: SectionId; num: string; label: string }[] = [
+  { id: 'awakening', num: '01', label: 'Overview' },
+  { id: 'identity', num: '02', label: 'Identity' },
+  { id: 'works', num: '03', label: 'Works & PRs' },
+  { id: 'laboratory', num: '04', label: 'Skills' },
+  { id: 'process', num: '05', label: 'Process' },
+  { id: 'human', num: '06', label: 'About' },
+  { id: 'exit', num: '07', label: 'Contact' },
 ];

@@ -1,119 +1,100 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowDown } from 'lucide-react';
+import React from 'react';
+import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 interface AwakeningHeroProps {
-  onEnterOrganism: () => void;
+  onExploreWorks: () => void;
+  onGoContact: () => void;
 }
 
-export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onEnterOrganism }) => {
-  const reducedMotion = usePrefersReducedMotion();
-  const [stage, setStage] = useState<'seed' | 'awake'>(reducedMotion ? 'awake' : 'seed');
-
-  useEffect(() => {
-    if (reducedMotion) {
-      setStage('awake');
-      return;
-    }
-    const t = window.setTimeout(() => setStage('awake'), 420);
-    return () => window.clearTimeout(t);
-  }, [reducedMotion]);
-
+export const AwakeningHero: React.FC<AwakeningHeroProps> = ({
+  onExploreWorks,
+  onGoContact,
+}) => {
   return (
     <section
       id="awakening"
       data-section-index="0"
-      className="relative z-10 min-h-screen w-full flex flex-col justify-between px-6 md:px-14 pt-24 pb-10 overflow-hidden"
+      className="relative z-10 min-h-[88vh] w-full px-5 sm:px-8 md:px-14 pt-28 pb-16 flex flex-col justify-between max-w-7xl mx-auto"
     >
-      {/* Top Specimen Coordinates (asymmetrical, avoids centered Framer look) */}
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: stage === 'awake' ? 1 : 0, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.15 }}
-        className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eae6df]/10 pb-5"
-      >
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#9e9a92]">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#c8ff00] animate-pulse" />
-          <span className="text-[#eae6df]">{VOID_PROFILE.availability}</span>
+      {/* Top Status Line */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
+        <div className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#57534e]">
+          <span className="h-2 w-2 rounded-full bg-[#16a34a]" />
+          <span className="text-[#141413] font-medium">{VOID_PROFILE.availability}</span>
         </div>
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#57534e]">
+          {VOID_PROFILE.location}
+        </span>
+      </div>
 
-        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9e9a92]">
-          ORGANISM 01 · HYDERABAD, IN
-        </div>
-      </motion.div>
-
-      {/* Center Experimental Typography Awakening */}
-      <div className="my-auto py-12 md:py-16">
-        {/* Expanding Organic Seed Line before mask reveals */}
-        <motion.div
-          initial={reducedMotion ? false : { scaleX: 0.02, opacity: 0.9 }}
-          animate={{ scaleX: 1, opacity: 0.35 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="h-px w-full origin-left bg-gradient-to-r from-[#8b5cf6] via-[#eae6df]/40 to-transparent mb-8"
-        />
-
-        <div className="overflow-hidden">
-          <motion.h1
-            initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)', y: 40 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
-            transition={{ duration: 0.95, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display-stretch text-[clamp(2.45rem,11.2vw,8.8rem)] font-extrabold uppercase text-[#eae6df] select-none break-normal"
-          >
-            ANIRUDH
-          </motion.h1>
-        </div>
-
-        <div className="overflow-hidden -mt-1 md:-mt-4 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <motion.div
-            initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)', y: 40 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
-            transition={{ duration: 1.0, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="font-organic-serif text-[clamp(2.5rem,10vw,7.2rem)] font-medium text-[#8b5cf6] leading-[0.88] pr-4"
-          >
+      {/* Main Typography Stage (strictly contained, zero mobile clipping) */}
+      <div className="my-auto py-10 md:py-16 space-y-6">
+        <h1 className="font-display font-extrabold tracking-tight text-[#141413] leading-[0.92] text-[clamp(2.55rem,9vw,7.4rem)]">
+          ANIRUDH
+          <span className="block font-organic-serif font-medium text-[#e13c14] text-[clamp(2.6rem,8.4vw,6.8rem)] leading-[0.95] mt-1">
             Janjirala.
-          </motion.div>
+          </span>
+        </h1>
 
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.55 }}
-            className="max-w-md space-y-3 border-l border-[#eae6df]/20 pl-5"
-          >
-            <p className="font-display text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-[#eae6df] leading-snug">
-              I DON&apos;T JUST WRITE SOFTWARE.
-              <br />
-              <span className="text-[#9e9a92]">I ENGINEER SYSTEMS THAT COME ALIVE.</span>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-4 items-end">
+          <div className="md:col-span-7 space-y-3 border-l-2 border-[#e13c14] pl-4 sm:pl-5">
+            <p className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#141413] leading-snug">
+              AI &amp; Full-Stack Software Engineer building production web systems, ML forecasting pipelines, and verified open-source tools.
             </p>
-            <p className="font-sans text-xs sm:text-sm text-[#9e9a92] leading-relaxed">
-              AI &amp; Full-Stack Engineer building machine learning pipelines, autonomous software experiments, and fluid WebGL experiences.
+            <p className="text-sm sm:text-base text-[#57534e] leading-relaxed max-w-2xl">
+              From institutional multi-asset paper trading (`Agam-Paper-Trading`) to upstream Pull Requests merged across Red Hat AAP, Intel OpenVINO GenAI, and Keras.
             </p>
-          </motion.div>
+          </div>
+
+          <div className="md:col-span-5 flex flex-wrap md:justify-end gap-3">
+            <button
+              type="button"
+              onClick={onExploreWorks}
+              className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-5 py-3 text-xs sm:text-sm font-semibold text-[#f5f3ee] hover:bg-[#e13c14] transition-colors"
+            >
+              <span>View Projects &amp; PRs</span>
+              <ArrowDown className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onGoContact}
+              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-xs sm:text-sm font-semibold text-[#141413] hover:border-black/40 transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              <span>Direct Email</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Interactive Scroll Invitation */}
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.75 }}
-        className="flex flex-wrap items-end justify-between gap-6 pt-6"
-      >
-        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9e9a92] max-w-xs">
-          MOVE CURSOR OR SCROLL TO STIR THE VOID FIELD
+      {/* Bottom Quick Highlights Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-black/10 pt-6 font-mono text-xs">
+        <div>
+          <span className="block text-[10px] text-[#78716c] uppercase tracking-wider">Flagship App</span>
+          <a
+            href="https://agam-paper-trading.vercel.app"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex items-center gap-1 font-medium text-[#141413] hover:text-[#e13c14]"
+          >
+            <span>Agam Trading</span>
+            <ArrowUpRight className="w-3 h-3" />
+          </a>
         </div>
-
-        <button
-          type="button"
-          data-cursor="magnetic"
-          onClick={onEnterOrganism}
-          className="group inline-flex items-center gap-3 rounded-full border border-[#eae6df]/25 bg-[#0b0c10]/80 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#eae6df] hover:border-[#c8ff00] hover:text-[#c8ff00] transition-colors"
-        >
-          <span>ENTER THE ORGANISM</span>
-          <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-1 transition-transform" />
-        </button>
-      </motion.div>
+        <div>
+          <span className="block text-[10px] text-[#78716c] uppercase tracking-wider">Open Source</span>
+          <span className="mt-1 block font-medium text-[#141413]">Red Hat · OpenVINO · Keras</span>
+        </div>
+        <div>
+          <span className="block text-[10px] text-[#78716c] uppercase tracking-wider">Core Stack</span>
+          <span className="mt-1 block font-medium text-[#141413]">Python · TS · Next.js · FastAPI</span>
+        </div>
+        <div>
+          <span className="block text-[10px] text-[#78716c] uppercase tracking-wider">Education</span>
+          <span className="mt-1 block font-medium text-[#141413]">B.Tech CSE (2025)</span>
+        </div>
+      </div>
     </section>
   );
 };
