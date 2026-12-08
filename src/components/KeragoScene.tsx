@@ -14,6 +14,9 @@ interface KeragoSceneProps {
   introBeat: number; // 0 = face of light, 1 = dissolving to brain, 2 = sparks connecting
   storyIndex: number;
   bustMode: BustRenderMode;
+  bustYawTargetDeg: number | null; // external angle preset (0, 60, 120, 180, 240, 300)
+  autoSpin360: boolean;
+  bustZoomClose: boolean; // false = full-body 360, true = upper portrait zoom
   activeNode: MindNodeId | null;
   onSelectNode: (id: MindNodeId) => void;
   onProjectNodes: (nodes: ProjectedNode[]) => void;
@@ -70,10 +73,6 @@ function createRayTexture() {
   return tex;
 }
 
-/**
- * Sample glowing particle coordinates directly from a crisp 2D typographic/architectural canvas
- * for "Stories told in particles" (architecture boxes, giant metrics, upstream PRs).
- */
 function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource'): THREE.Points {
   const w = 520;
   const h = 280;
@@ -84,7 +83,6 @@ function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource')
   ctx.clearRect(0, 0, w, h);
 
   if (kind === 'architecture') {
-    // Blue wireframe box left: Next.js 16 + <UI />
     ctx.strokeStyle = '#60A5FA';
     ctx.lineWidth = 3;
     ctx.strokeRect(36, 48, 168, 176);
@@ -97,7 +95,6 @@ function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource')
     ctx.font = '18px monospace';
     ctx.fillText('<UI />', 90, 140);
 
-    // Dashed pulsing red bridge in middle
     ctx.strokeStyle = '#FB7185';
     ctx.lineWidth = 3;
     ctx.setLineDash([7, 7]);
@@ -107,7 +104,6 @@ function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource')
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // White wireframe box right: FastAPI + Polars / SQL
     ctx.strokeStyle = '#F4F4F5';
     ctx.lineWidth = 3;
     ctx.strokeRect(316, 48, 168, 176);
@@ -153,16 +149,15 @@ function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource')
   const pixels = ctx.getImageData(0, 0, w, h).data;
   const positions: number[] = [];
   const colors: number[] = [];
-
   for (let y = 0; y < h; y += 2) {
     for (let x = 0; x < w; x += 2) {
       const idx = (y * w + x) * 4;
-      const a = pixels[idx + 3];
-      if (a > 75) {
-        const px = ((x / w) - 0.5) * 4.4 + (Math.random() - 0.5) * 0.025;
-        const py = -((y / h) - 0.5) * 2.35 + (Math.random() - 0.5) * 0.025;
-        const pz = (Math.random() - 0.5) * 0.16;
-        positions.push(px, py, pz);
+      if (pixels[idx + 3] > 75) {
+        positions.push(
+          ((x / w) - 0.5) * 4.4 + (Math.random() - 0.5) * 0.025,
+          -((y / h) - 0.5) * 2.35 + (Math.random() - 0.5) * 0.025,
+          (Math.random() - 0.5) * 0.16,
+        );
         colors.push(pixels[idx] / 255, pixels[idx + 1] / 255, pixels[idx + 2] / 255);
       }
     }
@@ -171,17 +166,17 @@ function buildStoryParticleCloud(kind: 'architecture' | 'metric' | 'opensource')
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-
-  const mat = new THREE.PointsMaterial({
-    size: 0.044,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.92,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-
-  return new THREE.Points(geo, mat);
+  return new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      size: 0.044,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
 }
 
 export const KeragoScene: React.FC<KeragoSceneProps> = ({
@@ -189,6 +184,9 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
   introBeat,
   storyIndex,
   bustMode,
+  bustYawTargetDeg,
+  autoSpin360,
+  bustZoomClose,
   activeNode,
   onSelectNode,
   onProjectNodes,
@@ -202,21 +200,34 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
   const beatRef = useRef(introBeat);
   const storyRef = useRef(storyIndex);
   const modeRef = useRef(bustMode);
+  const autoSpinRef = useRef(autoSpin360);
+  const zoomCloseRef = useRef(bustZoomClose);
   const nodeRef = useRef(activeNode);
   const onSelectRef = useRef(onSelectNode);
   const onProjectRef = useRef(onProjectNodes);
   const onLoadedRef = useRef(onMeshLoaded);
   const onUnsupportedRef = useRef(onWebGLUnsupported);
+  const yawOverrideRef = useRef<{ deg: number; seq: number } | null>(null);
+  const overrideSeqRef = useRef(0);
 
   actRef.current = act;
   beatRef.current = introBeat;
   storyRef.current = storyIndex;
   modeRef.current = bustMode;
+  autoSpinRef.current = autoSpin360;
+  zoomCloseRef.current = bustZoomClose;
   nodeRef.current = activeNode;
   onSelectRef.current = onSelectNode;
   onProjectRef.current = onProjectNodes;
   onLoadedRef.current = onMeshLoaded;
   onUnsupportedRef.current = onWebGLUnsupported;
+
+  useEffect(() => {
+    if (bustYawTargetDeg !== null) {
+      overrideSeqRef.current += 1;
+      yawOverrideRef.current = { deg: bustYawTargetDeg, seq: overrideSeqRef.current };
+    }
+  }, [bustYawTargetDeg]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -242,7 +253,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x000000, 0.045);
+    scene.fog = new THREE.FogExp2(0x000000, 0.042);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0.25, 4.8);
@@ -266,16 +277,18 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    const starMat = new THREE.PointsMaterial({
-      size: 0.068,
-      map: glowTex,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      color: 0xe4e4e7,
-    });
-    const starPoints = new THREE.Points(starGeo, starMat);
+    const starPoints = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({
+        size: 0.068,
+        map: glowTex,
+        transparent: true,
+        opacity: 0.6,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: 0xe4e4e7,
+      }),
+    );
     scene.add(starPoints);
 
     // -----------------------------------------------------------------------
@@ -329,14 +342,14 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     gateGroup.add(gateCore);
 
     // -----------------------------------------------------------------------
-    // 3. Anirudh 86,000-Point Neural-Depth Light Bust + Vector Overlay + Upper Brain
+    // 3. Full-Body 360-Degree Anirudh 3D Model (90,000 pts + 3,763 vectors)
     // -----------------------------------------------------------------------
-    const bustGroup = new THREE.Group();
-    bustGroup.position.set(0, -0.02, 0);
-    bustGroup.scale.setScalar(1.24);
-    scene.add(bustGroup);
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.set(0, -0.02, 0);
+    bodyGroup.scale.setScalar(1.36);
+    scene.add(bodyGroup);
 
-    // Diagonal volumetric god-rays behind head (Kerago "A face made of light" feel)
+    // Diagonal volumetric god-rays behind full figure
     const raySprite = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: rayTex,
@@ -347,27 +360,26 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
         depthWrite: false,
       }),
     );
-    raySprite.position.set(0, 0.58, -0.25);
-    raySprite.scale.set(2.9, 2.9, 1);
-    bustGroup.add(raySprite);
+    raySprite.position.set(0, 0.55, -0.4);
+    raySprite.scale.set(3.2, 3.2, 1);
+    bodyGroup.add(raySprite);
 
-    // Subtle cool-blue illuminated neural brain nested cleanly inside upper cranium (above eyebrows!)
-    const brainPointsCount = 1600;
+    // Subtle cool-blue illuminated neural brain inside upper cranium (full-body head center y=+0.76)
+    const brainPointsCount = 1400;
     const brainPos = new Float32Array(brainPointsCount * 3);
     for (let i = 0; i < brainPointsCount; i++) {
-      // Bilobed ellipsoid brain shape inside upper cranium
-      const side = i % 2 === 0 ? -0.042 : 0.042;
-      const r = Math.pow(Math.random(), 0.5) * 0.095;
+      const side = i % 2 === 0 ? -0.024 : 0.024;
+      const r = Math.pow(Math.random(), 0.5) * 0.056;
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(2 * Math.random() - 1);
-      brainPos[i * 3] = side + r * Math.sin(ph) * Math.cos(th) * 0.95;
-      brainPos[i * 3 + 1] = 0.67 + r * Math.sin(ph) * Math.sin(th) * 0.65;
-      brainPos[i * 3 + 2] = 0.08 + r * Math.cos(ph) * 0.85;
+      brainPos[i * 3] = side + r * Math.sin(ph) * Math.cos(th) * 0.9;
+      brainPos[i * 3 + 1] = 0.77 + r * Math.sin(ph) * Math.sin(th) * 0.65;
+      brainPos[i * 3 + 2] = 0.01 + r * Math.cos(ph) * 0.85;
     }
     const brainGeo = new THREE.BufferGeometry();
     brainGeo.setAttribute('position', new THREE.BufferAttribute(brainPos, 3));
     const brainMat = new THREE.PointsMaterial({
-      size: 0.024,
+      size: 0.018,
       map: blueCoreTex,
       color: 0x7dd3fc,
       transparent: true,
@@ -375,10 +387,32 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const craniumBrain = new THREE.Points(brainGeo, brainMat);
-    bustGroup.add(craniumBrain);
+    bodyGroup.add(new THREE.Points(brainGeo, brainMat));
 
-    // Dedicated Standalone 3D Ice-Blue Brain for Intro Beat 2 ("not just for screens.")
+    // Precision 360-degree Turntable Floor Calibration Ring beneath shoes (y = -0.90)
+    const turntableRingMat = new THREE.LineBasicMaterial({
+      color: 0x60a5fa,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const ttPts: number[] = [];
+    for (let i = 0; i < 64; i++) {
+      const a0 = (i / 64) * Math.PI * 2;
+      const a1 = ((i + 1) / 64) * Math.PI * 2;
+      ttPts.push(Math.cos(a0) * 0.44, -0.9, Math.sin(a0) * 0.44);
+      ttPts.push(Math.cos(a1) * 0.44, -0.9, Math.sin(a1) * 0.44);
+      if (i % 8 === 0) {
+        ttPts.push(Math.cos(a0) * 0.36, -0.9, Math.sin(a0) * 0.36);
+        ttPts.push(Math.cos(a0) * 0.5, -0.9, Math.sin(a0) * 0.5);
+      }
+    }
+    const ttGeo = new THREE.BufferGeometry();
+    ttGeo.setAttribute('position', new THREE.Float32BufferAttribute(ttPts, 3));
+    bodyGroup.add(new THREE.LineSegments(ttGeo, turntableRingMat));
+
+    // Solo Animated 3D Brain for Intro Beat 2
     const soloBrainGroup = new THREE.Group();
     soloBrainGroup.position.set(0, 0.2, 0);
     scene.add(soloBrainGroup);
@@ -389,7 +423,6 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       const r = Math.pow(Math.random(), 0.45) * 0.56;
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(2 * Math.random() - 1);
-      // Wrinkled gyri bump modulation
       const gyrus = 1 + Math.sin(th * 6) * Math.cos(ph * 5) * 0.08;
       soloPos[i * 3] = side + r * gyrus * Math.sin(ph) * Math.cos(th) * 0.85;
       soloPos[i * 3 + 1] = r * gyrus * Math.sin(ph) * Math.sin(th) * 0.72;
@@ -408,8 +441,8 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     });
     soloBrainGroup.add(new THREE.Points(soloGeo, soloMat));
 
-    let bustShaderMat: THREE.ShaderMaterial | null = null;
-    let vectorLineMat: THREE.LineBasicMaterial | null = null;
+    let bodyShaderMat: THREE.ShaderMaterial | null = null;
+    let vectorShaderMat: THREE.ShaderMaterial | null = null;
     const pointerNDC = new THREE.Vector2(0, 0);
     const abortCtrl = new AbortController();
 
@@ -420,26 +453,34 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       .then(([faceBuf, vecBuf]) => {
         if (abortCtrl.signal.aborted) return;
 
-        // Unpack 86,000 photographic stipple points: [x, y, z, lum]
+        // Unpack 90,000 points × 7 floats: [x, y, z, luma, nx, ny, nz]
         const raw = new Float32Array(faceBuf);
-        const count = raw.length / 4;
+        const stride = 7;
+        const count = Math.floor(raw.length / stride);
         const posArr = new Float32Array(count * 3);
+        const normArr = new Float32Array(count * 3);
         const lumArr = new Float32Array(count);
         const seedArr = new Float32Array(count);
+
         for (let i = 0; i < count; i++) {
-          posArr[i * 3] = raw[i * 4];
-          posArr[i * 3 + 1] = raw[i * 4 + 1];
-          posArr[i * 3 + 2] = raw[i * 4 + 2];
-          lumArr[i] = raw[i * 4 + 3];
+          const b = i * stride;
+          posArr[i * 3] = raw[b];
+          posArr[i * 3 + 1] = raw[b + 1];
+          posArr[i * 3 + 2] = raw[b + 2];
+          lumArr[i] = raw[b + 3];
+          normArr[i * 3] = raw[b + 4];
+          normArr[i * 3 + 1] = raw[b + 5];
+          normArr[i * 3 + 2] = raw[b + 6];
           seedArr[i] = Math.random() * 6.283;
         }
 
-        const faceGeo = new THREE.BufferGeometry();
-        faceGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-        faceGeo.setAttribute('aLum', new THREE.BufferAttribute(lumArr, 1));
-        faceGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedArr, 1));
+        const bodyGeo = new THREE.BufferGeometry();
+        bodyGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        bodyGeo.setAttribute('aNormal', new THREE.BufferAttribute(normArr, 3));
+        bodyGeo.setAttribute('aLum', new THREE.BufferAttribute(lumArr, 1));
+        bodyGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedArr, 1));
 
-        bustShaderMat = new THREE.ShaderMaterial({
+        bodyShaderMat = new THREE.ShaderMaterial({
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
@@ -447,75 +488,108 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
             uTime: { value: 0 },
             uOpacity: { value: 0 },
             uScatter: { value: 0 },
-            uMouse: { value: new THREE.Vector2(0, 0) },
             uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
           },
           vertexShader: /* glsl */ `
+            attribute vec3 aNormal;
             attribute float aLum;
             attribute float aSeed;
             uniform float uTime;
             uniform float uScatter;
-            uniform vec2 uMouse;
             uniform float uPixelRatio;
             varying float vLum;
+            varying float vFacing;
 
             void main() {
               vLum = aLum;
               vec3 pos = position;
 
-              // Subtle living particle drift
-              pos.x += sin(uTime * 0.9 + aSeed) * 0.0018;
-              pos.y += cos(uTime * 0.8 + aSeed) * 0.0018;
+              pos.x += sin(uTime * 0.9 + aSeed) * 0.0014;
+              pos.y += cos(uTime * 0.8 + aSeed) * 0.0014;
 
-              // Interactive cursor ripple (subtle so facial likeness stays 100% sharp)
-              vec2 d = pos.xy - uMouse * vec2(0.85, 1.0);
-              float dist = length(d);
-              float push = smoothstep(0.32, 0.0, dist) * 0.025;
-              pos.z += push;
-              pos.xy += normalize(d + vec2(0.0001)) * push * 0.4;
-
-              // Beat 2 scatter upward into vertical star dust
+              // Beat 2 scatter upward
               pos.y += uScatter * (0.45 + fract(aSeed) * 1.4);
               pos.x += uScatter * sin(aSeed * 3.0) * 0.45;
               pos.z += uScatter * cos(aSeed * 2.0) * 0.45;
 
+              // Compute view-space Z normal cleanly across all 360 deg yaw!
+              vec3 vNorm = normalize(normalMatrix * aNormal);
+              vFacing = vNorm.z;
+
               vec4 mv = modelViewMatrix * vec4(pos, 1.0);
               gl_Position = projectionMatrix * mv;
 
-              // Ultra-fine Kerago dust sizing (~1.6-2.9px crisp photographic pixels)
-              gl_PointSize = (1.65 + aLum * 1.35) * uPixelRatio * (3.1 / max(0.8, -mv.z));
+              gl_PointSize = (1.65 + aLum * 1.35) * uPixelRatio * (3.4 / max(0.8, -mv.z));
             }
           `,
           fragmentShader: /* glsl */ `
             uniform float uOpacity;
             varying float vLum;
+            varying float vFacing;
 
             void main() {
               vec2 cxy = 2.0 * gl_PointCoord - 1.0;
               float r = dot(cxy, cxy);
               if (r > 1.0) discard;
+
+              // Smooth backface fade prevents front-face seeing through 180 deg back!
+              float vis = smoothstep(-0.12, 0.25, vFacing);
+              if (vis < 0.01) discard;
+
               float disc = pow(1.0 - r, 1.85);
-              // Soft translucent silver stipple preserves midtone facial shading cleanly
               vec3 col = mix(vec3(0.62, 0.76, 0.96), vec3(0.95, 0.96, 0.98), clamp(vLum * 1.1, 0.0, 1.0));
-              gl_FragColor = vec4(col, disc * pow(vLum, 1.15) * uOpacity);
+              gl_FragColor = vec4(col, disc * pow(vLum, 1.1) * vis * uOpacity);
             }
           `,
         });
 
-        bustGroup.add(new THREE.Points(faceGeo, bustShaderMat));
+        bodyGroup.add(new THREE.Points(bodyGeo, bodyShaderMat));
 
-        // Unpack 1,726 depth-sculpted precision vector contours
-        const vecData = new Float32Array(vecBuf);
+        // Unpack 3,763 360-degree vector contour segments × 12 floats: [x1,y1,z1, nx1,ny1,nz1, x2,y2,z2, nx2,ny2,nz2]
+        const vRaw = new Float32Array(vecBuf);
+        const vCount = Math.floor(vRaw.length / 6); // 2 vertices per segment, 6 floats per vertex
+        const vPos = new Float32Array(vCount * 3);
+        const vNorm = new Float32Array(vCount * 3);
+        for (let i = 0; i < vCount; i++) {
+          const b = i * 6;
+          vPos[i * 3] = vRaw[b];
+          vPos[i * 3 + 1] = vRaw[b + 1];
+          vPos[i * 3 + 2] = vRaw[b + 2];
+          vNorm[i * 3] = vRaw[b + 3];
+          vNorm[i * 3 + 1] = vRaw[b + 4];
+          vNorm[i * 3 + 2] = vRaw[b + 5];
+        }
         const vecGeo = new THREE.BufferGeometry();
-        vecGeo.setAttribute('position', new THREE.BufferAttribute(vecData, 3));
-        vectorLineMat = new THREE.LineBasicMaterial({
-          color: 0xe4e4e7,
+        vecGeo.setAttribute('position', new THREE.BufferAttribute(vPos, 3));
+        vecGeo.setAttribute('aNormal', new THREE.BufferAttribute(vNorm, 3));
+
+        vectorShaderMat = new THREE.ShaderMaterial({
           transparent: true,
-          opacity: 0.0,
-          blending: THREE.AdditiveBlending,
           depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uOpacity: { value: 0 },
+          },
+          vertexShader: /* glsl */ `
+            attribute vec3 aNormal;
+            varying float vFacing;
+            void main() {
+              vec3 vn = normalize(normalMatrix * aNormal);
+              vFacing = vn.z;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uOpacity;
+            varying float vFacing;
+            void main() {
+              // Front vectors glow sharp white; back-facing vectors gently recede to wireframe depth
+              float vis = mix(0.10, 1.0, smoothstep(-0.15, 0.25, vFacing));
+              gl_FragColor = vec4(vec3(0.94, 0.96, 1.0), vis * uOpacity);
+            }
+          `,
         });
-        bustGroup.add(new THREE.LineSegments(vecGeo, vectorLineMat));
+        bodyGroup.add(new THREE.LineSegments(vecGeo, vectorShaderMat));
 
         onLoadedRef.current();
       })
@@ -524,7 +598,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       });
 
     // -----------------------------------------------------------------------
-    // 4. Mind Constellation Group (Electric Blue Dotted Arcs + Orbital Stars + "You")
+    // 4. Mind Constellation Group
     // -----------------------------------------------------------------------
     const mindGroup = new THREE.Group();
     scene.add(mindGroup);
@@ -544,8 +618,6 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       mindGroup.add(ng);
 
       const isCenter = meta.id === 'portrait';
-      const coreScale = isCenter ? 1.05 : 0.65;
-
       const starCore = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: blueCoreTex,
@@ -556,10 +628,9 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
           depthWrite: false,
         }),
       );
-      starCore.scale.setScalar(coreScale);
+      starCore.scale.setScalar(isCenter ? 1.05 : 0.65);
       ng.add(starCore);
 
-      // Clean tilted elliptical orbital rings (exact Frame 2 of final_step_74.png!)
       const ring1 = new THREE.Mesh(
         new THREE.TorusGeometry(isCenter ? 0.55 : 0.42, 0.0035, 8, 64),
         new THREE.MeshBasicMaterial({
@@ -605,7 +676,6 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       nodeVisuals.push({ id: meta.id, group: ng, ring1, ring2, cage, hit });
     });
 
-    // Dedicated "You" Visitor Blue Star at bottom-left + curved dotted spline to Central Star
     const youPos = new THREE.Vector3(-1.45, -1.35, 0.95);
     const youStar = new THREE.Sprite(
       new THREE.SpriteMaterial({
@@ -621,34 +691,22 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     youStar.scale.setScalar(0.68);
     mindGroup.add(youStar);
 
-    // Glowing electric-blue dotted spline arcs connecting all nodes & "You"
     const arcPts: number[] = [];
     const addArc = (a: THREE.Vector3, b: THREE.Vector3, curveUp: number, beads: number) => {
       const mid = a.clone().add(b).multiplyScalar(0.5);
       mid.y += curveUp;
       mid.z += 0.25;
-      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-      curve.getPoints(beads).forEach((p) => arcPts.push(p.x, p.y, p.z));
+      new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(beads).forEach((p) => {
+        arcPts.push(p.x, p.y, p.z);
+      });
     };
-
     const centerV = new THREE.Vector3(...MIND_NODES[0].position);
     addArc(youPos, centerV, -0.32, 42);
     MIND_NODES.slice(1).forEach((m, i) => {
       addArc(centerV, new THREE.Vector3(...m.position), (i % 2 === 0 ? 1 : -1) * 0.45, 48);
     });
-    // Cross-galaxy sweeps
-    addArc(
-      new THREE.Vector3(...MIND_NODES[1].position),
-      new THREE.Vector3(...MIND_NODES[2].position),
-      0.7,
-      54,
-    );
-    addArc(
-      new THREE.Vector3(...MIND_NODES[3].position),
-      new THREE.Vector3(...MIND_NODES[4].position),
-      -0.65,
-      54,
-    );
+    addArc(new THREE.Vector3(...MIND_NODES[1].position), new THREE.Vector3(...MIND_NODES[2].position), 0.7, 54);
+    addArc(new THREE.Vector3(...MIND_NODES[3].position), new THREE.Vector3(...MIND_NODES[4].position), -0.65, 54);
 
     const arcGeo = new THREE.BufferGeometry();
     arcGeo.setAttribute('position', new THREE.Float32BufferAttribute(arcPts, 3));
@@ -664,11 +722,10 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     mindGroup.add(new THREE.Points(arcGeo, arcMat));
 
     // -----------------------------------------------------------------------
-    // 5. "Stories told in particles" Group (Dynamic Particle Diagrams)
+    // 5. Particle Stories
     // -----------------------------------------------------------------------
     const storyGroup = new THREE.Group();
     scene.add(storyGroup);
-
     const storyClouds = {
       architecture: buildStoryParticleCloud('architecture'),
       metric: buildStoryParticleCloud('metric'),
@@ -680,7 +737,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     storyGroup.add(storyClouds.architecture, storyClouds.metric, storyClouds.opensource);
 
     // -----------------------------------------------------------------------
-    // 6. Drag-to-Turn Mind / Portrait + Click Raycast
+    // 6. Unlocked Continuous 360-Degree Drag Orbit + Click Raycasting
     // -----------------------------------------------------------------------
     let isDown = false;
     let dragDist = 0;
@@ -688,8 +745,9 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     let lastY = 0;
     let yaw = 0;
     let pitch = 0;
-    let targetYaw = 0;
+    let targetYaw = 0.25; // Start at flattering subtle angle showing real 3D form
     let targetPitch = 0;
+    let lastAppliedOverrideSeq = 0;
 
     const raycaster = new THREE.Raycaster();
     const clickTargets = nodeVisuals.map((n) => n.hit);
@@ -714,8 +772,10 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
         dragDist += Math.hypot(dx, dy);
         lastX = e.clientX;
         lastY = e.clientY;
-        targetYaw = THREE.MathUtils.clamp(targetYaw + dx * 0.0055, -0.78, 0.78);
-        targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0038, -0.35, 0.35);
+
+        // Completely UNLOCKED full 360° yaw rotation!
+        targetYaw += dx * 0.0085;
+        targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.004, -0.35, 0.35);
       }
     };
 
@@ -751,7 +811,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     window.addEventListener('resize', onResize);
 
     // -----------------------------------------------------------------------
-    // 7. Main Animation Loop
+    // 7. 60fps Render Loop
     // -----------------------------------------------------------------------
     const clock = new THREE.Clock();
     const camPosTgt = new THREE.Vector3(0, 0.25, 4.8);
@@ -760,7 +820,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     const projVec = new THREE.Vector3();
 
     let gateAlpha = 1;
-    let bustAlpha = 0;
+    let bodyAlpha = 0;
     let scatterAmt = 0;
     let soloBrainAlpha = 0;
     let mindAlpha = 0;
@@ -779,20 +839,41 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       const curNode = nodeRef.current;
       const isNarrow = camera.aspect < 0.85;
 
+      // Apply preset 360 degree jump cleanly via shortest angular path!
+      if (yawOverrideRef.current && yawOverrideRef.current.seq !== lastAppliedOverrideSeq) {
+        lastAppliedOverrideSeq = yawOverrideRef.current.seq;
+        // Turnaround sheet angles: 0=Front, 60=turn -48, 120=-90, 180=pi, 240=+90, 300=+48
+        const deg = yawOverrideRef.current.deg;
+        const mapDegToRad =
+          deg === 0
+            ? 0
+            : deg === 60
+            ? (48 * Math.PI) / 180
+            : deg === 120
+            ? (90 * Math.PI) / 180
+            : deg === 180
+            ? Math.PI
+            : deg === 240
+            ? (-90 * Math.PI) / 180
+            : (-48 * Math.PI) / 180;
+        // Keep angle contiguous relative to current targetYaw
+        const twoPi = Math.PI * 2;
+        const delta = ((((mapDegToRad - targetYaw) % twoPi) + Math.PI * 3) % twoPi) - Math.PI;
+        targetYaw += delta;
+      }
+
       const wantGate = curAct === 'gate' ? 1 : 0;
-      const wantBust =
+      const showFullBody =
         (curAct === 'intro' && curBeat === 0) ||
         (curAct === 'mind' && curNode === 'portrait') ||
-        (curAct === 'story' && PARTICLE_STORIES[curStory]?.kind === 'vectors')
-          ? 1
-          : 0;
+        (curAct === 'story' && PARTICLE_STORIES[curStory]?.kind === 'vectors');
+      const wantBody = showFullBody ? 1 : 0;
       const wantScatter = curAct === 'intro' && curBeat === 1 ? 1 : 0;
       const wantSoloBrain = curAct === 'intro' && curBeat === 1 ? 1 : 0;
-      const wantMind =
-        curAct === 'mind' || (curAct === 'intro' && curBeat === 2) ? 1 : 0;
+      const wantMind = curAct === 'mind' || (curAct === 'intro' && curBeat === 2) ? 1 : 0;
 
       gateAlpha += (wantGate - gateAlpha) * Math.min(1, dt * 4.5);
-      bustAlpha += (wantBust - bustAlpha) * Math.min(1, dt * 3.8);
+      bodyAlpha += (wantBody - bodyAlpha) * Math.min(1, dt * 3.8);
       scatterAmt += (wantScatter - scatterAmt) * Math.min(1, dt * 3.2);
       soloBrainAlpha += (wantSoloBrain - soloBrainAlpha) * Math.min(1, dt * 3.5);
       mindAlpha += (wantMind - mindAlpha) * Math.min(1, dt * 3.2);
@@ -810,16 +891,16 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
         camPosTgt.set(pointerNDC.x * 0.16, 0.25 + pointerNDC.y * 0.1, isNarrow ? 5.6 : 4.7);
         camLookTgt.set(0, 0.28, 0);
       } else if (curAct === 'intro' && curBeat === 0) {
-        camPosTgt.set(pointerNDC.x * 0.2, 0.28 + pointerNDC.y * 0.1, isNarrow ? 4.35 : 3.15);
-        camLookTgt.set(0, 0.22, 0);
+        camPosTgt.set(pointerNDC.x * 0.2, 0.05 + pointerNDC.y * 0.08, isNarrow ? 4.8 : 3.75);
+        camLookTgt.set(0, 0.0, 0);
       } else if (curAct === 'intro' && curBeat === 1) {
         camPosTgt.set(pointerNDC.x * 0.25, 0.2 + pointerNDC.y * 0.15, isNarrow ? 4.4 : 3.25);
         camLookTgt.set(0, 0.2, 0);
       } else if (curAct === 'story') {
         const sk = PARTICLE_STORIES[curStory]?.kind;
         if (sk === 'vectors') {
-          camPosTgt.set(pointerNDC.x * 0.22, 0.25, isNarrow ? 4.4 : 3.15);
-          camLookTgt.set(0, 0.2, 0);
+          camPosTgt.set(pointerNDC.x * 0.22, 0.02, isNarrow ? 4.8 : 3.75);
+          camLookTgt.set(0, 0.0, 0);
         } else {
           camPosTgt.set(pointerNDC.x * 0.25, 0.05 + pointerNDC.y * 0.12, isNarrow ? 6.8 : 4.8);
           camLookTgt.set(0, 0, 0);
@@ -827,9 +908,21 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       } else if (curAct === 'mind' && curNode) {
         const meta = MIND_NODES.find((n) => n.id === curNode);
         if (meta) {
-          if (isNarrow) {
-            // Mobile: keep node centered cleanly in upper 45% above text flow
-            camPosTgt.set(meta.position[0] + pointerNDC.x * 0.15, meta.position[1] - 0.55, 3.85);
+          if (curNode === 'portrait' && zoomCloseRef.current) {
+            // Optional close-up upper chest & head inspection zoom!
+            if (isNarrow) {
+              camPosTgt.set(pointerNDC.x * 0.15, 0.56, 2.35);
+              camLookTgt.set(0, 0.45, 0);
+            } else {
+              camPosTgt.set(0.45 + pointerNDC.x * 0.15, 0.72, 1.85);
+              camLookTgt.set(0.32, 0.65, 0);
+            }
+          } else if (isNarrow) {
+            camPosTgt.set(
+              meta.position[0] + pointerNDC.x * 0.15,
+              meta.position[1] - (curNode === 'portrait' ? 0.52 : 0.55),
+              curNode === 'portrait' ? 4.65 : 3.85,
+            );
             camLookTgt.set(meta.position[0], meta.position[1] - 0.55, meta.position[2]);
           } else {
             camPosTgt.set(
@@ -841,66 +934,66 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
           }
         }
       } else {
-        camPosTgt.set(
-          pointerNDC.x * 0.45,
-          0.12 + pointerNDC.y * 0.22,
-          isNarrow ? 8.0 : 5.75,
-        );
+        camPosTgt.set(pointerNDC.x * 0.45, 0.12 + pointerNDC.y * 0.22, isNarrow ? 8.0 : 5.75);
         camLookTgt.set(0, -0.05, -0.2);
       }
 
-      camera.position.lerp(camPosTgt, Math.min(1, dt * 3.2));
-      camLookCur.lerp(camLookTgt, Math.min(1, dt * 3.4));
+      camera.position.lerp(camPosTgt, Math.min(1, dt * 3.4));
+      camLookCur.lerp(camLookTgt, Math.min(1, dt * 3.6));
       camera.lookAt(camLookCur);
 
-      // Bust Orientation + Layer Opacity
-      if (!isDown) {
-        targetYaw += (Math.sin(elapsed * 0.4) * 0.08 - targetYaw) * Math.min(1, dt * 0.4);
+      // Continuous 360-deg Turntable Spin (in intro Beat 0, Story 0, or when Auto 360 is toggled on!)
+      const shouldAutoSpin =
+        !isDown &&
+        ((curAct === 'intro' && curBeat === 0) ||
+          (curAct === 'story' && PARTICLE_STORIES[curStory]?.kind === 'vectors') ||
+          (curAct === 'mind' && curNode === 'portrait' && autoSpinRef.current));
+      if (shouldAutoSpin) {
+        targetYaw += dt * (curAct === 'intro' ? 0.48 : 0.62);
       }
-      yaw += (targetYaw - yaw) * Math.min(1, dt * 6);
+
+      yaw += (targetYaw - yaw) * Math.min(1, dt * 7);
       pitch += (targetPitch - pitch) * Math.min(1, dt * 6);
 
-      bustGroup.rotation.y = yaw + pointerNDC.x * 0.08;
-      bustGroup.rotation.x = pitch - pointerNDC.y * 0.04;
-      bustGroup.visible = bustAlpha > 0.01 || scatterAmt > 0.01;
+      bodyGroup.rotation.y = yaw + pointerNDC.x * 0.06;
+      bodyGroup.rotation.x = pitch - pointerNDC.y * 0.03;
+      bodyGroup.visible = bodyAlpha > 0.01 || scatterAmt > 0.01;
 
       const isVectorView =
         (curAct === 'story' && PARTICLE_STORIES[curStory]?.kind === 'vectors') ||
         (curAct === 'mind' && curNode === 'portrait' && curMode === 'vector');
       const isHybridView = curAct === 'mind' && curNode === 'portrait' && curMode === 'hybrid';
 
-      if (bustShaderMat) {
-        bustShaderMat.uniforms.uTime.value = elapsed;
-        bustShaderMat.uniforms.uScatter.value = scatterAmt;
-        const targetParticleAlpha = isVectorView ? 0.24 : isHybridView ? 0.48 : 0.56;
-        bustShaderMat.uniforms.uOpacity.value =
-          Math.max(bustAlpha * targetParticleAlpha, scatterAmt * 0.35);
-        bustShaderMat.uniforms.uMouse.value.lerp(pointerNDC, Math.min(1, dt * 8));
+      if (bodyShaderMat) {
+        bodyShaderMat.uniforms.uTime.value = elapsed;
+        bodyShaderMat.uniforms.uScatter.value = scatterAmt;
+        const targetP = isVectorView ? 0.22 : isHybridView ? 0.56 : 0.68;
+        bodyShaderMat.uniforms.uOpacity.value = Math.max(bodyAlpha * targetP, scatterAmt * 0.35);
       }
-      if (vectorLineMat) {
-        vectorLineMat.opacity =
-          bustAlpha * (isVectorView ? 0.85 : isHybridView ? 0.38 : 0.04);
+      if (vectorShaderMat) {
+        vectorShaderMat.uniforms.uOpacity.value =
+          bodyAlpha * (isVectorView ? 0.9 : isHybridView ? 0.44 : 0.03);
       }
 
-      brainMat.opacity = bustAlpha * (isVectorView ? 0.25 : 0.55);
-      (raySprite.material as THREE.SpriteMaterial).opacity = bustAlpha * 0.55;
+      brainMat.opacity = bodyAlpha * (isVectorView ? 0.3 : 0.62);
+      turntableRingMat.opacity = bodyAlpha * (isVectorView ? 0.42 : 0.28);
+      (raySprite.material as THREE.SpriteMaterial).opacity = bodyAlpha * 0.52;
       raySprite.rotation.z = elapsed * 0.05;
 
-      // Solo Animated 3D Brain (Intro Beat 2)
+      // Solo Brain
       soloBrainGroup.visible = soloBrainAlpha > 0.01;
       soloMat.opacity = soloBrainAlpha * 0.85;
       soloBrainGroup.rotation.y = elapsed * 0.32 + pointerNDC.x * 0.2;
 
-      // Constellation Mind Group
+      // Mind Constellation
       mindGroup.visible = mindAlpha > 0.01;
-      mindGroup.rotation.y = yaw * 0.38;
-      mindGroup.rotation.x = pitch * 0.22;
+      mindGroup.rotation.y = curNode === 'portrait' ? 0 : yaw * 0.35;
+      mindGroup.rotation.x = pitch * 0.2;
       arcMat.opacity = mindAlpha * 0.82;
 
       nodeVisuals.forEach((nv, idx) => {
-        // Hide Portrait orb star only when full bust is rendered cleanly over origin
-        const hideForFullBust = nv.id === 'portrait' && bustAlpha > 0.4;
-        const opacityMul = hideForFullBust ? 0.12 : 1.0;
+        const hideCenterStar = nv.id === 'portrait' && bodyAlpha > 0.4;
+        const opacityMul = hideCenterStar ? 0.1 : 1.0;
         nv.ring1.rotation.z = elapsed * 0.25 + idx;
         nv.ring2.rotation.z = -elapsed * 0.32 + idx;
         nv.cage.rotation.y = elapsed * 0.3 + idx;
@@ -910,7 +1003,6 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
         (nv.cage.material as THREE.LineBasicMaterial).opacity = mindAlpha * 0.4 * opacityMul;
       });
 
-      // Particle Stories
       const sk = curAct === 'story' ? PARTICLE_STORIES[curStory]?.kind : null;
       storyClouds.architecture.visible = sk === 'architecture';
       storyClouds.metric.visible = sk === 'metric';
@@ -921,7 +1013,6 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       starPoints.rotation.y = elapsed * 0.01;
       renderer.render(scene, camera);
 
-      // Project constellation labels (~30fps when Mind is active)
       if (curAct === 'mind' && elapsed - lastProjTime > 0.032) {
         lastProjTime = elapsed;
         const w = renderer.domElement.clientWidth;
@@ -969,7 +1060,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
   return (
     <div
       ref={mountRef}
-      aria-label="Interactive 3D Mind & Portrait WebGL Canvas"
+      aria-label="Interactive 360-Degree Full-Body 3D WebGL Canvas"
       className={`fixed inset-0 z-0 select-none touch-none ${
         dragging ? 'cursor-grabbing' : act !== 'gate' ? 'cursor-grab' : 'cursor-default'
       }`}

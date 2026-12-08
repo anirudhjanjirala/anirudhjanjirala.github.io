@@ -34,6 +34,9 @@ export function App() {
   const [storyIndex, setStoryIndex] = useState(0);
   const [storiesVisited, setStoriesVisited] = useState<number[]>([]);
   const [bustMode, setBustMode] = useState<BustRenderMode>('light');
+  const [autoSpin360, setAutoSpin360] = useState(true);
+  const [bustZoomClose, setBustZoomClose] = useState(false);
+  const [bustAngleDeg, setBustAngleDeg] = useState<number | null>(null);
   const [activeNode, setActiveNode] = useState<MindNodeId | null>(null);
   const [projectedNodes, setProjectedNodes] = useState<ProjectedNode[]>([]);
   const [muted, setMuted] = useState(true);
@@ -119,7 +122,7 @@ export function App() {
     setAct('mind');
     setActiveNode(id);
     if (id === 'portrait') {
-      setAiCaption('86,000 neural-depth particles sculpted from my portrait — drag the left side to orbit.');
+      setAiCaption('Full 360° model rebuilt from all 6 angles — drag freely or tap 0°–300° presets.');
     } else if (id === 'systems') {
       setAiCaption('Agam-Paper-Trading tracks 40,800+ equities, crypto & FX assets live in Next.js 16 & FastAPI.');
     } else if (id === 'ai') {
@@ -215,6 +218,9 @@ export function App() {
         introBeat={introBeat}
         storyIndex={storyIndex}
         bustMode={bustMode}
+        bustYawTargetDeg={bustAngleDeg}
+        autoSpin360={autoSpin360}
+        bustZoomClose={bustZoomClose}
         activeNode={activeNode}
         onSelectNode={handleSelectNode}
         onProjectNodes={setProjectedNodes}
@@ -470,7 +476,16 @@ export function App() {
       <MindContent
         activeNode={act === 'mind' ? activeNode : null}
         bustMode={bustMode}
+        autoSpin360={autoSpin360}
+        bustZoomClose={bustZoomClose}
+        activeAngleDeg={bustAngleDeg}
         onChangeBustMode={setBustMode}
+        onToggleAutoSpin={() => setAutoSpin360((v) => !v)}
+        onToggleZoomClose={() => setBustZoomClose((v) => !v)}
+        onSelectAngle={(deg) => {
+          setAutoSpin360(false);
+          setBustAngleDeg(deg);
+        }}
         onAskAbout={handleMindQuery}
         onOpenStories={() => openStory(0)}
         onSwitchNode={handleSelectNode}

@@ -30,11 +30,11 @@ export interface ProjectedNode {
 export const MIND_NODES: MindNodeMeta[] = [
   {
     id: 'portrait',
-    label: 'Anirudh · 3D Model',
-    sublabel: 'Vector & Light Portrait',
+    label: 'Anirudh · 360° 3D',
+    sublabel: 'Full-Body Vector & Light Model',
     position: [0.0, 0.25, 0.45],
-    focusCameraPos: [0.92, 0.28, 3.05],
-    focusLookAt: [0.78, 0.22, 0.0],
+    focusCameraPos: [0.95, 0.04, 3.85],
+    focusLookAt: [0.68, -0.04, 0.0],
   },
   {
     id: 'systems',
@@ -80,8 +80,8 @@ export interface StorySlide {
 export const PARTICLE_STORIES: StorySlide[] = [
   {
     id: 0,
-    eyebrow: 'Story 01 · Identity in Geometry',
-    caption: '1,726 depth-sculpted vector contours + 86,000 points of light.',
+    eyebrow: 'Story 01 · Full 360° Geometry',
+    caption: '3,763 depth-carved vector contours + 90,000 points across all 360°.',
     kind: 'vectors',
   },
   {

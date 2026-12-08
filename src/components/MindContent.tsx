@@ -7,7 +7,13 @@ import { BustRenderMode, MindNodeId } from '../types/mind';
 interface MindContentProps {
   activeNode: MindNodeId | null;
   bustMode: BustRenderMode;
+  autoSpin360: boolean;
+  bustZoomClose: boolean;
+  activeAngleDeg: number | null;
   onChangeBustMode: (mode: BustRenderMode) => void;
+  onToggleAutoSpin: () => void;
+  onToggleZoomClose: () => void;
+  onSelectAngle: (deg: number) => void;
   onAskAbout: (prompt: string) => void;
   onOpenStories: () => void;
   onSwitchNode: (id: MindNodeId) => void;
@@ -26,7 +32,13 @@ function matchesFilter(work: VerifiedWork, filter: ProjectFilter): boolean {
 export const MindContent: React.FC<MindContentProps> = ({
   activeNode,
   bustMode,
+  autoSpin360,
+  bustZoomClose,
+  activeAngleDeg,
   onChangeBustMode,
+  onToggleAutoSpin,
+  onToggleZoomClose,
+  onSelectAngle,
   onAskAbout,
   onOpenStories,
   onSwitchNode,
@@ -118,33 +130,81 @@ export const MindContent: React.FC<MindContentProps> = ({
                 </div>
 
                 <div className="border-t border-white/10 pt-4">
-                  <div className="font-display text-xl text-white">86,000 points of light</div>
+                  <div className="font-display text-xl text-white">Full 360° 3D Reconstruction</div>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    sculpted with neural 3D depth + 1,726 precision vector contours
+                    90,000 points · 6-angle carved volume + 3,763 vector contours
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onAskAbout('Tell me about Anirudh and how this 3D model works')}
+                    onClick={() => onAskAbout('Tell me about Anirudh and how this 360 3D model works')}
                     className="px-4 py-2 rounded-full bg-[#3B82F6] hover:bg-blue-500 text-white text-xs font-medium transition-colors"
                   >
                     Ask Anirudh about this
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSwitchNode('contact')}
-                    className="px-4 py-2 rounded-full border border-white/20 text-zinc-200 hover:text-white hover:border-white/40 text-xs transition-colors"
+                    onClick={onToggleAutoSpin}
+                    className={`px-3.5 py-2 rounded-full text-xs transition-colors border ${
+                      autoSpin360
+                        ? 'bg-white text-black border-white font-medium'
+                        : 'border-white/20 text-zinc-200 hover:border-white/40'
+                    }`}
                   >
-                    Send direct email →
+                    {autoSpin360 ? 'Auto 360°: On' : 'Auto 360°: Off'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={onToggleZoomClose}
+                    className="px-3.5 py-2 rounded-full border border-white/20 text-zinc-200 hover:text-white hover:border-white/40 text-xs transition-colors"
+                  >
+                    {bustZoomClose ? 'Full Body' : 'Upper Bust'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSwitchNode('contact')}
+                    className="px-3.5 py-2 rounded-full border border-white/20 text-zinc-200 hover:text-white hover:border-white/40 text-xs transition-colors"
+                  >
+                    Direct Mail
+                  </button>
+                </div>
+
+                {/* 360 Turnaround Presets (matches 0..300 turnaround angles) */}
+                <div className="space-y-2 pt-1">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                    360° Turntable · Drag Left Side Freely
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { deg: 0, label: '0° Front' },
+                      { deg: 60, label: '60°' },
+                      { deg: 120, label: '120° Side' },
+                      { deg: 180, label: '180° Back' },
+                      { deg: 240, label: '240° Side' },
+                      { deg: 300, label: '300°' },
+                    ].map((ang) => (
+                      <button
+                        key={ang.deg}
+                        type="button"
+                        onClick={() => onSelectAngle(ang.deg)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-mono transition-all ${
+                          !autoSpin360 && activeAngleDeg === ang.deg
+                            ? 'bg-blue-500 text-white font-medium'
+                            : 'text-zinc-400 hover:text-white border border-white/15'
+                        }`}
+                      >
+                        {ang.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Clean inline render switch between Kerago Light Cloud & Vector Mode */}
                 <div className="pt-1">
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-2">
-                    3D Bust Style · Drag Left Side to Orbit
+                    Render Layer
                   </p>
                   <div className="inline-flex gap-1.5 flex-wrap">
                     {(
