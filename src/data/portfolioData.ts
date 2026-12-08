@@ -112,7 +112,7 @@ export const CAPABILITIES = [
     label: 'Websites',
     headline: 'Custom websites designed to turn visitors into inquiries.',
     timeline: '5–7 Days',
-    points: ['Mobile-first responsive layout', 'Smooth scroll & UI animations', 'Fast Vercel/Cloudflare deploy'],
+    points: ['Mobile-first responsive layout', 'Smooth WebGL & UI animations', 'Fast GitHub Pages / Edge deploy'],
   },
   {
     id: 'ai',
