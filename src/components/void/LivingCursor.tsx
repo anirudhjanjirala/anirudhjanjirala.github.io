@@ -100,7 +100,33 @@ export const LivingCursor: React.FC = () => {
       visible = false;
     };
 
+    const onClickRefresh = () => {
+      window.setTimeout(() => {
+        if (!visible) return;
+        const under = document.elementFromPoint(mx, my)?.closest('[data-cursor], a, button');
+        if (under instanceof HTMLElement) {
+          isInteractive = true;
+          const tag = under.dataset.cursor || '';
+          modeLabel =
+            tag === 'inspect'
+              ? 'INSPECT'
+              : tag === 'drag'
+              ? 'ORBIT'
+              : tag === 'explore'
+              ? 'EXPLORE'
+              : tag === 'transmit'
+              ? 'SIGNAL'
+              : '';
+        } else {
+          isInteractive = false;
+          modeLabel = '';
+          magneticTarget = null;
+        }
+      }, 60);
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onClickRefresh, { passive: true });
     window.addEventListener('pointerleave', onLeave);
 
     let raf = 0;
@@ -160,6 +186,7 @@ export const LivingCursor: React.FC = () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onClickRefresh);
       window.removeEventListener('pointerleave', onLeave);
     };
   }, [enabled]);

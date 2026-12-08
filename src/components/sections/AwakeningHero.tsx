@@ -59,18 +59,18 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onEnterOrganism })
             initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)', y: 40 }}
             animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
             transition={{ duration: 0.95, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display-stretch text-[14vw] sm:text-[12vw] lg:text-[9.8vw] font-extrabold uppercase text-[#eae6df] select-none"
+            className="font-display-stretch text-[clamp(2.45rem,11.2vw,8.8rem)] font-extrabold uppercase text-[#eae6df] select-none break-normal"
           >
             ANIRUDH
           </motion.h1>
         </div>
 
-        <div className="overflow-hidden -mt-2 md:-mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="overflow-hidden -mt-1 md:-mt-4 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <motion.div
             initial={reducedMotion ? false : { clipPath: 'inset(100% 0% 0% 0%)', y: 40 }}
             animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
             transition={{ duration: 1.0, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="font-organic-serif text-[13vw] sm:text-[10vw] lg:text-[7.4vw] font-medium text-[#8b5cf6] leading-[0.88] pr-4"
+            className="font-organic-serif text-[clamp(2.5rem,10vw,7.2rem)] font-medium text-[#8b5cf6] leading-[0.88] pr-4"
           >
             Janjirala.
           </motion.div>

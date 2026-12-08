@@ -173,7 +173,7 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
       {/* Horizontal pinned track on Desktop; clean responsive vertical column stack on Mobile/Tablet */}
       <div
         ref={trackRef}
-        className="px-6 md:px-14 flex flex-col lg:flex-row gap-8 lg:gap-10 lg:w-max will-change-transform"
+        className="w-full px-5 sm:px-6 md:px-14 flex flex-col lg:flex-row gap-8 lg:gap-10 lg:w-max will-change-transform"
       >
         {WORKS_DATA.map((project) => (
           <article
@@ -189,18 +189,18 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
             tabIndex={0}
             role="button"
             aria-label={`Inspect ${project.codename} project details`}
-            className="group relative w-full lg:w-[74vw] xl:w-[68vw] max-w-[920px] shrink-0 rounded-[1.75rem] border border-[#eae6df]/15 bg-[#0b0c10]/90 hover:border-[#8b5cf6]/60 transition-colors p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff00]"
+            className="group relative w-full lg:w-[74vw] xl:w-[68vw] max-w-[920px] min-w-0 overflow-hidden shrink-0 rounded-[1.5rem] sm:rounded-[1.75rem] border border-[#eae6df]/15 bg-[#0b0c10]/90 hover:border-[#8b5cf6]/60 transition-colors p-5 sm:p-9 lg:p-11 flex flex-col justify-between gap-6 sm:gap-8 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8ff00]"
           >
             {/* Top Bar */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#eae6df]/10 pb-5">
-              <div>
+            <div className="flex items-start justify-between gap-3 sm:gap-4 border-b border-[#eae6df]/10 pb-5 min-w-0">
+              <div className="min-w-0 flex-1">
                 <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#8b5cf6]">
                   SPECIMEN {project.num}
                 </span>
-                <h3 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#eae6df] mt-1 group-hover:text-white transition-colors">
+                <h3 className="font-display text-[clamp(1.25rem,5.4vw,3rem)] font-extrabold tracking-tight text-[#eae6df] mt-1 break-words group-hover:text-white transition-colors">
                   {project.codename}
                 </h3>
-                <p className="font-organic-serif text-lg sm:text-xl text-[#9e9a92] mt-1">
+                <p className="font-organic-serif text-base sm:text-xl text-[#9e9a92] mt-1">
                   {project.tagline}
                 </p>
               </div>

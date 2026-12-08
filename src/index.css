@@ -21,6 +21,7 @@
     color: #eae6df;
     font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     scroll-behavior: auto;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
