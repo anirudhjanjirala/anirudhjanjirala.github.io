@@ -43,7 +43,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({
               AI &amp; Full-Stack Software Engineer building production web systems, ML forecasting pipelines, and verified open-source tools.
             </p>
             <p className="text-sm sm:text-base text-[#57534e] leading-relaxed max-w-2xl">
-              From institutional multi-asset paper trading (`Agam-Paper-Trading`) to upstream Pull Requests merged across Red Hat AAP, Intel OpenVINO GenAI, and Keras.
+              From institutional multi-asset paper trading (Agam-Paper-Trading) to upstream Pull Requests merged across Red Hat AAP, Intel OpenVINO GenAI, and Keras.
             </p>
           </div>
 

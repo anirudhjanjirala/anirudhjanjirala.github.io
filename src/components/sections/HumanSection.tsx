@@ -46,7 +46,7 @@ export const HumanSection: React.FC = () => {
               I graduated in Computer Science &amp; Engineering (2025) and focus on building dependable full-stack web apps and reproducible ML pipelines — from commodity market analytics and chronological forecasting suites to real-time multi-asset paper trading.
             </p>
             <p>
-              Contributing upstream Pull Requests to repositories like Red Hat AAP (`aap-demo`), Intel OpenVINO GenAI, and Keras taught me to read complex systems carefully, isolate exact root causes, and verify every edge case before shipping.
+              Contributing upstream Pull Requests to repositories like Red Hat AAP (aap-demo), Intel OpenVINO GenAI, and Keras taught me to read complex systems carefully, isolate exact root causes, and verify every edge case before shipping.
             </p>
           </div>
 
