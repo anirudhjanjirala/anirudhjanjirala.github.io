@@ -190,7 +190,7 @@ export const MindDrawer: React.FC<MindDrawerProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed z-30 bottom-16 md:bottom-auto md:top-20 right-3 left-3 md:left-auto md:right-7 md:w-[440px] max-h-[68dvh] md:max-h-[calc(100dvh-150px)] flex flex-col rounded-2xl bg-black/80 backdrop-blur-xl border border-white/15 shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden"
+          className="fixed z-30 bottom-[74px] md:bottom-auto md:top-20 right-3 left-3 md:left-auto md:right-7 md:w-[440px] max-h-[63dvh] md:max-h-[calc(100dvh-150px)] flex flex-col rounded-2xl bg-black/80 backdrop-blur-xl border border-white/15 shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">

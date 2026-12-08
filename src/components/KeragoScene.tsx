@@ -504,7 +504,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
     const filamentGeo = new THREE.BufferGeometry();
     filamentGeo.setAttribute('position', new THREE.Float32BufferAttribute(filamentPts, 3));
     const filamentMat = new THREE.PointsMaterial({
-      size: 0.042,
+      size: 0.052,
       map: glowTex,
       color: 0xd4d4d8,
       transparent: true,
@@ -643,10 +643,10 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
         const drawerShiftX = curAct === 'mind' && curNode === 'portrait' && !isNarrow ? 0.65 : 0;
         camPosTarget.set(
           pointerNDC.x * 0.24 + drawerShiftX,
-          0.16 + pointerNDC.y * 0.14,
-          isNarrow ? 4.3 : 3.25,
+          0.32 + pointerNDC.y * 0.12,
+          isNarrow ? 4.35 : 3.28,
         );
-        camLookTarget.set(drawerShiftX * 0.72, 0.14, 0.1);
+        camLookTarget.set(drawerShiftX * 0.72, 0.24, 0.1);
       } else if (curNode) {
         const meta = MIND_NODES.find((m) => m.id === curNode);
         if (meta) {
@@ -705,7 +705,7 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
 
       // Update Mind Constellation Nodes
       mindGroup.visible = mindAlpha > 0.01;
-      filamentMat.opacity = mindAlpha * 0.42;
+      filamentMat.opacity = mindAlpha * 0.65;
 
       nodeMeshes.forEach((n, idx) => {
         const isSelected = curNode === n.id;

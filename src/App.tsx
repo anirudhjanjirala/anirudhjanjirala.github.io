@@ -254,7 +254,7 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-x-0 bottom-0 z-20 px-5 md:px-8 pb-7 flex flex-col md:flex-row items-center justify-between gap-4 pointer-events-none"
+            className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/85 via-black/45 to-transparent pt-10 px-5 md:px-8 pb-6 flex flex-col md:flex-row items-center justify-between gap-3.5 pointer-events-none"
           >
             {/* Left: Interactive 3D Mode Switcher right on the Bust */}
             <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/65 border border-white/15 backdrop-blur-md p-1">
@@ -351,9 +351,9 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 18 }}
             aria-label="Constellation Navigation"
-            className="fixed bottom-4 inset-x-0 z-20 flex justify-center px-3 pointer-events-none"
+            className="fixed bottom-3.5 sm:bottom-4 inset-x-0 z-20 flex justify-center px-2 sm:px-3 pointer-events-none"
           >
-            <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto max-w-full rounded-full bg-black/75 border border-white/15 backdrop-blur-xl p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+            <div className="pointer-events-auto flex items-center justify-center gap-0.5 sm:gap-1 max-w-full rounded-full bg-black/80 border border-white/15 backdrop-blur-xl p-1 sm:p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
               {MIND_NODES.map((node) => {
                 const isSelected = activeNode === node.id;
                 return (
@@ -361,7 +361,7 @@ export function App() {
                     key={node.id}
                     type="button"
                     onClick={() => handleSelectNode(node.id)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all ${
+                    className={`shrink-0 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs transition-all whitespace-nowrap ${
                       isSelected
                         ? 'bg-white text-black font-medium'
                         : 'text-zinc-300 hover:text-white hover:bg-white/10'
@@ -369,7 +369,7 @@ export function App() {
                   >
                     {node.id === 'ai' && (
                       <Sparkles
-                        className={`w-3 h-3 ${isSelected ? 'text-black' : 'text-blue-400'}`}
+                        className={`hidden sm:inline w-3 h-3 ${isSelected ? 'text-black' : 'text-blue-400'}`}
                       />
                     )}
                     <span>{node.label}</span>
