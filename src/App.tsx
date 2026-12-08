@@ -445,6 +445,8 @@ export function App() {
             }
 
             const isFocused = activeNode === proj.id;
+            // Avoid placing floating badge across face/collar when bust is in full focus
+            if (isFocused && proj.id === 'portrait') return null;
             return (
               <button
                 key={proj.id}
@@ -481,7 +483,7 @@ export function App() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-4 inset-x-0 z-30 flex flex-col items-center px-4 pointer-events-none"
+            className="fixed bottom-0 pb-3.5 pt-8 inset-x-0 z-30 flex flex-col items-center px-4 bg-gradient-to-t from-black via-black/85 to-transparent pointer-events-none"
           >
             {/* Quick Prompt Popover triggered from ≡ icon inside the pill */}
             {showPromptMenu && (

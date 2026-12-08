@@ -482,8 +482,8 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
               vec4 mv = modelViewMatrix * vec4(pos, 1.0);
               gl_Position = projectionMatrix * mv;
 
-              // Ultra-fine Kerago dust sizing (~2.2-3.4px crisp pixels!)
-              gl_PointSize = (2.2 + aLum * 1.9) * uPixelRatio * (3.1 / max(0.8, -mv.z));
+              // Ultra-fine Kerago dust sizing (~1.6-2.9px crisp photographic pixels)
+              gl_PointSize = (1.65 + aLum * 1.35) * uPixelRatio * (3.1 / max(0.8, -mv.z));
             }
           `,
           fragmentShader: /* glsl */ `
@@ -494,10 +494,10 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
               vec2 cxy = 2.0 * gl_PointCoord - 1.0;
               float r = dot(cxy, cxy);
               if (r > 1.0) discard;
-              float disc = pow(1.0 - r, 1.7);
-              // Crisp silver/off-white (#F4F4F5) with hairline cool highlight
-              vec3 col = mix(vec3(0.65, 0.78, 0.98), vec3(0.97, 0.97, 0.99), clamp(vLum * 1.15, 0.0, 1.0));
-              gl_FragColor = vec4(col, disc * vLum * uOpacity);
+              float disc = pow(1.0 - r, 1.85);
+              // Soft translucent silver stipple preserves midtone facial shading cleanly
+              vec3 col = mix(vec3(0.62, 0.76, 0.96), vec3(0.95, 0.96, 0.98), clamp(vLum * 1.1, 0.0, 1.0));
+              gl_FragColor = vec4(col, disc * pow(vLum, 1.15) * uOpacity);
             }
           `,
         });
@@ -872,8 +872,9 @@ export const KeragoScene: React.FC<KeragoSceneProps> = ({
       if (bustShaderMat) {
         bustShaderMat.uniforms.uTime.value = elapsed;
         bustShaderMat.uniforms.uScatter.value = scatterAmt;
+        const targetParticleAlpha = isVectorView ? 0.24 : isHybridView ? 0.48 : 0.56;
         bustShaderMat.uniforms.uOpacity.value =
-          Math.max(bustAlpha * (isVectorView ? 0.35 : 0.96), scatterAmt * 0.45);
+          Math.max(bustAlpha * targetParticleAlpha, scatterAmt * 0.35);
         bustShaderMat.uniforms.uMouse.value.lerp(pointerNDC, Math.min(1, dt * 8));
       }
       if (vectorLineMat) {

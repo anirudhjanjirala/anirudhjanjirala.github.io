@@ -99,10 +99,10 @@ export const MindContent: React.FC<MindContentProps> = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed z-20 bottom-24 inset-x-0 md:bottom-28 md:top-20 md:left-auto md:right-8 md:w-[46vw] md:max-w-[520px] max-h-[52dvh] md:max-h-none flex flex-col justify-start md:justify-center pointer-events-none"
+          className="fixed z-20 bottom-[138px] inset-x-0 md:bottom-28 md:top-20 md:left-auto md:right-8 md:w-[46vw] md:max-w-[520px] max-h-[43dvh] md:max-h-none flex flex-col justify-start md:justify-center pointer-events-none"
         >
           {/* Seamless dark atmospheric fade — NO heavy bordered modal box */}
-          <div className="pointer-events-auto kerago-scroll h-full overflow-y-auto px-5 md:px-6 py-3 md:py-6 bg-gradient-to-t md:bg-gradient-to-l from-black/95 via-black/78 to-transparent">
+          <div className="pointer-events-auto kerago-scroll h-full overflow-y-auto px-5 md:px-6 py-3 md:py-6 bg-gradient-to-t md:bg-gradient-to-l from-black via-black/92 to-black/35 md:to-transparent">
             {/* Subtle mobile grab handle matching Kerago mobile preview */}
             <div className="md:hidden mx-auto mb-3 h-1 w-9 rounded-full bg-white/25" />
 
