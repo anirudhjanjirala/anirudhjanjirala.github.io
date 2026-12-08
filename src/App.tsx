@@ -61,6 +61,12 @@ export function App() {
     if (!target) return;
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setActiveSection(id);
+    if (id === 'exit') {
+      window.setTimeout(() => {
+        const input = document.getElementById('void-name') as HTMLInputElement | null;
+        input?.focus({ preventScroll: true });
+      }, 550);
+    }
   }, []);
 
   return (

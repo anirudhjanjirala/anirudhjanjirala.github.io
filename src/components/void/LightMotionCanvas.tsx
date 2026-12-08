@@ -34,29 +34,43 @@ export const LightMotionCanvas: React.FC = () => {
     let raf = 0;
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
-      const t = now * 0.0005;
-      curX += (mx - curX) * 0.05;
-      curY += (my - curY) * 0.05;
+      const t = now * 0.0008;
+      curX += (mx - curX) * 0.08;
+      curY += (my - curY) * 0.08;
 
       const w = window.innerWidth;
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle warm editorial stone gradient following cursor gently
-      const g1 = ctx.createRadialGradient(curX, curY, 20, curX, curY, Math.max(w, h) * 0.45);
-      g1.addColorStop(0, 'rgba(225, 60, 20, 0.055)');
-      g1.addColorStop(0.55, 'rgba(218, 211, 198, 0.22)');
+      // Soft warm vermilion & stone light wash following pointer smoothly
+      const g1 = ctx.createRadialGradient(curX, curY, 16, curX, curY, Math.max(w, h) * 0.42);
+      g1.addColorStop(0, 'rgba(225, 60, 20, 0.06)');
+      g1.addColorStop(0.55, 'rgba(218, 211, 198, 0.20)');
       g1.addColorStop(1, 'rgba(245, 243, 238, 0)');
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, w, h);
 
-      const x2 = w * (0.5 + Math.cos(t) * 0.22);
-      const y2 = h * (0.65 + Math.sin(t * 0.8) * 0.15);
-      const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, Math.max(w, h) * 0.4);
-      g2.addColorStop(0, 'rgba(37, 99, 235, 0.045)');
-      g2.addColorStop(1, 'rgba(245, 243, 238, 0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
+      // Subtle living architectural lattice dots that wave gently toward cursor
+      const gap = w < 640 ? 44 : 52;
+      const scrollOffset = (window.scrollY * 0.12) % gap;
+
+      for (let y = -gap; y < h + gap; y += gap) {
+        const py = y - scrollOffset;
+        for (let x = gap * 0.5; x < w; x += gap) {
+          const dx = curX - x;
+          const dy = curY - py;
+          const dist = Math.hypot(dx, dy);
+          const pull = Math.max(0, 1 - dist / 240);
+          const wave = Math.sin(t + x * 0.015 + y * 0.015) * 2.2;
+          const px = x + (dx / Math.max(20, dist)) * pull * 8 + wave;
+          const ry = py + (dy / Math.max(20, dist)) * pull * 8;
+
+          ctx.beginPath();
+          ctx.arc(px, ry, 1.0 + pull * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = pull > 0.25 ? `rgba(225, 60, 20, ${0.14 + pull * 0.25})` : 'rgba(20, 20, 19, 0.09)';
+          ctx.fill();
+        }
+      }
     };
     raf = requestAnimationFrame(render);
 
