@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { PROCESS_PHASES } from '../../data/worksData';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export const ProcessSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <section
@@ -24,12 +27,14 @@ export const ProcessSection: React.FC = () => {
           </h2>
         </div>
 
-        {/* Clean Interactive Sequence Tabs */}
+        {/* Interactive Sequence Tabs */}
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em]">
           {PROCESS_PHASES.map((phase, idx) => (
             <React.Fragment key={phase.step}>
-              <button
+              <motion.button
                 type="button"
+                whileHover={reducedMotion ? undefined : { y: -2 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
                 onClick={() => setActiveIndex(idx)}
                 className={`px-3.5 py-1.5 rounded-full border transition-colors ${
                   idx === activeIndex
@@ -38,7 +43,7 @@ export const ProcessSection: React.FC = () => {
                 }`}
               >
                 {phase.step} · {phase.title}
-              </button>
+              </motion.button>
               {idx < PROCESS_PHASES.length - 1 && (
                 <span className="text-[#a8a29e] hidden sm:inline">→</span>
               )}
@@ -50,12 +55,16 @@ export const ProcessSection: React.FC = () => {
           {PROCESS_PHASES.map((phase, idx) => {
             const active = idx === activeIndex;
             return (
-              <div
+              <motion.div
                 key={phase.step}
+                initial={reducedMotion ? false : { opacity: 0, x: -12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.04 }}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => setActiveIndex(idx)}
-                className={`cursor-pointer py-5 sm:py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline transition-colors px-3 rounded-xl ${
-                  active ? 'bg-white shadow-sm' : 'opacity-70 hover:opacity-100'
+                className={`cursor-pointer py-5 sm:py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline transition-all duration-300 px-3 rounded-xl ${
+                  active ? 'bg-white shadow-sm translate-x-1' : 'opacity-70 hover:opacity-100 hover:translate-x-1'
                 }`}
               >
                 <div className="md:col-span-3 flex items-center gap-3 font-mono text-xs">
@@ -78,7 +87,7 @@ export const ProcessSection: React.FC = () => {
                     {phase.description}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

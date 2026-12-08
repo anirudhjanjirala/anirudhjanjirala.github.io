@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { WORKS_DATA } from '../../data/worksData';
 import { ProjectCategory, ProjectWork } from '../../types/portfolio';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 interface WorksShowcaseProps {
   onSelectProject: (project: ProjectWork) => void;
@@ -11,92 +13,155 @@ const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'AI / ML', 'Open Sou
 
 export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject }) => {
   const [filter, setFilter] = useState<ProjectCategory>('All');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   const items = useMemo(
     () => (filter === 'All' ? WORKS_DATA : WORKS_DATA.filter((w) => w.category === filter)),
     [filter],
   );
 
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const numeralY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [22, -22]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [filter]);
+
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll('[data-work-card]')) as HTMLElement[];
+    if (cards.length === 0) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number((entry.target as HTMLElement).dataset.workIndex || 0);
+            setActiveIndex(idx);
+          }
+        });
+      },
+      { threshold: 0.45 },
+    );
+
+    cards.forEach((c) => obs.observe(c));
+    return () => obs.disconnect();
+  }, [items]);
+
+  const activeWork = items[activeIndex] ?? items[0];
+
   return (
     <section
       id="works"
+      ref={sectionRef}
       data-section-index="2"
       className="relative z-10 w-full px-5 sm:px-8 md:px-14 py-20 md:py-28 border-t border-black/8"
     >
-      <div className="max-w-7xl mx-auto space-y-10">
-        {/* Heading + Clean Working Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-black/10 pb-6">
-          <div>
-            <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#e13c14] mb-3">
-              <span>03</span>
-              <span className="h-px w-8 bg-[#e13c14]/50" />
-              <span>THE WORKS · GITHUB PROJECTS &amp; OPEN SOURCE</span>
-            </div>
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#141413]">
-              Verified{' '}
-              <span className="font-organic-serif font-medium text-[#57534e]">
-                Repositories &amp; PRs
-              </span>
-            </h2>
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Sticky Left Editorial Rail (Desktop) */}
+        <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+          <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#e13c14]">
+            <span>03</span>
+            <span className="h-px w-8 bg-[#e13c14]/50" />
+            <span>THE WORKS · VERIFIED CODE</span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#141413] leading-[1.04]">
+            GitHub{' '}
+            <span className="font-organic-serif font-medium text-[#57534e] block">
+              Repositories &amp; PRs
+            </span>
+          </h2>
+
+          {/* Dynamic Oversized Counter Synced with Scroll */}
+          {activeWork && (
+            <motion.div
+              style={{ y: numeralY }}
+              className="hidden lg:block pt-2 border-t border-black/10 will-change-transform"
+            >
+              <div className="font-display text-7xl font-extrabold tracking-tighter text-[#141413]/12 select-none">
+                {activeWork.num}
+              </div>
+              <p className="font-mono text-xs text-[#e13c14] -mt-3 font-medium">
+                NOW VIEWING · {activeWork.codename}
+              </p>
+            </motion.div>
+          )}
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap gap-2 pt-2">
             {CATEGORIES.map((cat) => (
-              <button
+              <motion.button
                 key={cat}
                 type="button"
+                whileHover={reducedMotion ? undefined : { y: -2 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
                 onClick={() => setFilter(cat)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   filter === cat
                     ? 'bg-[#141413] text-[#f5f3ee] border-[#141413]'
-                    : 'bg-white text-[#57534e] border-black/10 hover:text-[#141413] hover:border-black/30'
+                    : 'bg-white text-[#57534e] border-black/10 hover:text-[#141413] hover:border-black/35'
                 }`}
               >
                 {cat}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
 
-        {/* Clean Responsive Grid (zero horizontal trap, zero overflow) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {items.map((project, idx) => {
-            const isFullWidthHero = filter === 'All' && idx === 0;
-            return (
-              <article
+        {/* Right Architectural Card Stack with Hover Sweep & Scroll Reveal */}
+        <div className="lg:col-span-8 space-y-6">
+          <AnimatePresence mode="popLayout">
+            {items.map((project, idx) => (
+              <motion.article
                 key={project.id}
-                className={`group rounded-3xl border border-black/10 bg-white p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_6px_28px_rgba(20,20,19,0.03)] hover:border-black/25 hover:shadow-[0_14px_40px_rgba(20,20,19,0.07)] transition-all ${
-                  isFullWidthHero ? 'md:col-span-2' : ''
-                }`}
+                layout
+                data-work-card
+                data-work-index={idx}
+                initial={reducedMotion ? false : { opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative rounded-3xl border border-black/10 bg-white p-6 sm:p-8 overflow-hidden shadow-[0_6px_28px_rgba(20,20,19,0.03)] hover:border-[#e13c14]/45 hover:-translate-y-1 hover:shadow-[0_18px_48px_rgba(20,20,19,0.08)] transition-all duration-300"
               >
-                <div className="space-y-4">
+                {/* Smooth Animated Vermilion Top Edge Sweep on Hover */}
+                <div className="absolute top-0 inset-x-0 h-[3px] bg-[#e13c14] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out" />
+
+                <div className="flex flex-col gap-5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
                         <span className="text-[#e13c14] font-semibold">{project.num}</span>
                         <span className="text-[#78716c]">· {project.statusTag}</span>
                       </div>
-                      <h3 className="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#141413] mt-1.5 break-words">
+                      <h3 className="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-[#141413] mt-1.5 break-words group-hover:text-[#e13c14] transition-colors">
                         {project.codename}
                       </h3>
                       <p className="text-sm font-medium text-[#57534e] mt-0.5">{project.tagline}</p>
                     </div>
 
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={reducedMotion ? undefined : { rotate: 12, scale: 1.08 }}
+                      whileTap={reducedMotion ? undefined : { scale: 0.94 }}
                       onClick={() => onSelectProject(project)}
                       aria-label={`Read details for ${project.codename}`}
-                      className="h-10 w-10 shrink-0 rounded-full border border-black/12 bg-[#f5f3ee] flex items-center justify-center text-[#141413] group-hover:bg-[#141413] group-hover:text-white transition-colors"
+                      className="h-11 w-11 shrink-0 rounded-full border border-black/12 bg-[#f5f3ee] flex items-center justify-center text-[#141413] group-hover:bg-[#141413] group-hover:text-white transition-colors"
                     >
                       <ArrowUpRight className="w-4 h-4" />
-                    </button>
+                    </motion.button>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-[#44403c]">
+                  <p className="text-sm sm:text-base leading-relaxed text-[#44403c]">
                     {project.shortDescription}
                   </p>
 
-                  <ul className="space-y-1.5 border-t border-black/8 pt-3 text-xs sm:text-sm text-[#57534e]">
+                  <ul className="space-y-1.5 border-t border-black/8 pt-3.5 text-xs sm:text-sm text-[#57534e]">
                     {project.highlights.map((h) => (
                       <li key={h} className="flex items-start gap-2">
                         <span className="text-[#e13c14] mt-1">•</span>
@@ -104,23 +169,22 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
                       </li>
                     ))}
                   </ul>
-                </div>
 
-                <div className="space-y-4 pt-2 border-t border-black/8">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-1 rounded-full bg-[#f5f3ee] border border-black/8 font-mono text-[10px] text-[#44403c]"
+                        className="px-2.5 py-1 rounded-full bg-[#f5f3ee] border border-black/8 font-mono text-[10px] text-[#44403c] group-hover:border-[#e13c14]/25 transition-colors"
                       >
                         {tech}
                       </span>
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-black/8">
                     <div className="flex flex-wrap items-center gap-3">
-                      <a
+                      <motion.a
+                        whileHover={reducedMotion ? undefined : { y: -1 }}
                         href={project.githubUrl}
                         target="_blank"
                         rel="noreferrer"
@@ -128,32 +192,33 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
                       >
                         <Github className="w-3.5 h-3.5" />
                         <span>{project.githubLabel}</span>
-                      </a>
+                      </motion.a>
                       {project.liveUrl && (
-                        <a
+                        <motion.a
+                          whileHover={reducedMotion ? undefined : { y: -1 }}
                           href={project.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-black/15 px-4 py-2 text-xs font-medium text-[#141413] hover:border-black/40 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-full border border-black/15 px-4 py-2 text-xs font-medium text-[#141413] hover:border-black/45 transition-colors"
                         >
                           <span>{project.id === 'openvino-keras-prs' ? 'Keras PR #24409' : 'Live Demo'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
+                        </motion.a>
                       )}
                     </div>
 
                     <button
                       type="button"
                       onClick={() => onSelectProject(project)}
-                      className="font-mono text-[11px] uppercase tracking-wider text-[#57534e] hover:text-[#141413]"
+                      className="font-mono text-[11px] uppercase tracking-wider text-[#57534e] hover:text-[#e13c14] transition-colors"
                     >
-                      Details →
+                      Inspect Details →
                     </button>
                   </div>
                 </div>
-              </article>
-            );
-          })}
+              </motion.article>
+            ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>
