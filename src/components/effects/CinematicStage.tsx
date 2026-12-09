@@ -113,7 +113,7 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
       {/* Right-Edge Slider Revolution Bullet Rail (Desktop/Tablet md+) */}
       <nav
         aria-label="Slide pagination"
-        className="hidden md:flex fixed right-2.5 lg:right-4 top-1/2 -translate-y-1/2 z-50 flex-col items-end gap-2 pointer-events-auto"
+        className="hidden md:flex fixed right-2.5 lg:right-4 top-1/2 -translate-y-1/2 z-50 flex-col items-end gap-1.5 pointer-events-auto"
       >
         {SECTION_INDEX.map((sec) => {
           const active = sec.id === activeSection;
@@ -121,13 +121,12 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
             <button
               key={sec.id}
               type="button"
-              data-magnetic
               onClick={() => onSelectSection(sec.id)}
               aria-label={`Go to Slide ${sec.num}: ${sec.label}`}
               aria-current={active ? 'step' : undefined}
-              className="group flex items-center gap-2 focus:outline-none"
+              className="group relative flex items-center justify-center p-1 focus:outline-none"
             >
-              <span className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider transition-all duration-200 bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/50 opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0">
+              <span className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider transition-all duration-200 bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/50 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 shadow-md">
                 {sec.num} · {sec.label}
               </span>
               <span
