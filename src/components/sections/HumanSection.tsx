@@ -41,7 +41,7 @@ export const HumanSection: React.FC = () => {
             06 // HUMAN SIDE
           </div>
 
-          <h2 data-magnetic className="font-comic-display tracking-wider uppercase text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-[#FFF8E8] leading-[0.98] cursor-default">
+          <h2 className="font-comic-display tracking-wider uppercase text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-[#FFF8E8] leading-[0.98]">
             A builder wired for{' '}
             <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 -rotate-1">
               applied AI

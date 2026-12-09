@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SECTION_INDEX, SectionId } from './types/portfolio';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
-import { SymbioteGooBridge, SymbioteSvgFilters, useMagneticHover } from './components/effects/MotionPrimitives';
+import { SymbioteSvgFilters, useMagneticHover } from './components/effects/MotionPrimitives';
 import { CinematicCurtain, CinematicHUD } from './components/effects/CinematicStage';
 import { VoidNavigation } from './components/layout/VoidNavigation';
 import { CommandPalette } from './components/layout/CommandPalette';
@@ -37,27 +37,24 @@ function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
 
 const SLIDE_VARIANTS = {
   enter: (dir: number) => ({
-    y: dir >= 0 ? '100%' : '-100%',
-    scale: 0.9,
-    rotateX: dir >= 0 ? 7 : -7,
-    clipPath: dir >= 0 ? 'inset(14% 0% 0% 0%)' : 'inset(0% 0% 14% 0%)',
-    opacity: 0.45,
-    zIndex: 2,
+    y: dir >= 0 ? '14%' : '-14%',
+    scale: 1.06,
+    clipPath: dir >= 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)',
+    opacity: 1,
+    zIndex: 3,
   }),
   center: {
     y: '0%',
     scale: 1,
-    rotateX: 0,
     clipPath: 'inset(0% 0% 0% 0%)',
     opacity: 1,
-    zIndex: 2,
+    zIndex: 3,
   },
   exit: (dir: number) => ({
-    y: dir >= 0 ? '-34%' : '34%',
-    scale: 0.85,
-    rotateX: dir >= 0 ? -7 : 7,
+    y: dir >= 0 ? '-12%' : '12%',
+    scale: 0.9,
     clipPath: 'inset(0% 0% 0% 0%)',
-    opacity: 0.12,
+    opacity: 0.2,
     zIndex: 1,
   }),
 };
@@ -210,7 +207,6 @@ export function App() {
         onNext={() => stepSlide(1)}
       />
       <SymbioteSvgFilters />
-      <SymbioteGooBridge activeSection={activeSection} />
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
       <CommandPalette onNavigate={navigateToSection} />
@@ -227,7 +223,7 @@ export function App() {
             transition={
               reducedMotion
                 ? { duration: 0.2 }
-                : { duration: 0.72, ease: [0.77, 0, 0.175, 1] }
+                : { duration: 0.58, ease: [0.16, 1, 0.3, 1] }
             }
             className="absolute inset-0 w-full h-[100dvh] overflow-hidden will-change-transform origin-center"
           >

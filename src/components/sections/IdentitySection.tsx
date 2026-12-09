@@ -43,7 +43,7 @@ export const IdentitySection: React.FC = () => {
             02 // IDENTITY
           </div>
 
-          <h2 data-magnetic className="font-comic-display tracking-wider text-[#FFF8E8] leading-[0.94] text-[clamp(1.85rem,4.6vw,4.2rem)] cursor-default">
+          <h2 className="font-comic-display tracking-wider text-[#FFF8E8] leading-[0.94] text-[clamp(1.85rem,4.6vw,4.2rem)]">
             CURIOUS ABOUT HOW{' '}
             <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 -rotate-1">
               INTELLIGENCE

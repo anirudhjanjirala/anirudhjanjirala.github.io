@@ -120,7 +120,7 @@ export const ContactExitSection: React.FC = () => {
               07 // EXIT · CONTACT
             </div>
 
-            <h2 data-magnetic className="font-comic-display uppercase tracking-wider text-[#080908] leading-[0.92] text-[clamp(1.9rem,4.6vw,4.3rem)] drop-shadow-[3px_3px_0_#FFF8E8] break-words cursor-default">
+            <h2 className="font-comic-display uppercase tracking-wider text-[#080908] leading-[0.92] text-[clamp(1.9rem,4.6vw,4.3rem)] drop-shadow-[3px_3px_0_#FFF8E8] break-words">
               LET&apos;S BUILD SOMETHING THAT{' '}
               <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 -rotate-1">
                 COMES ALIVE.

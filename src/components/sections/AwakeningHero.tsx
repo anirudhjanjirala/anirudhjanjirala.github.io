@@ -61,7 +61,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
             AI &amp; FULL-STACK ENGINEER · OPEN FOR FREELANCE
           </motion.div>
 
-          <h1 data-magnetic className="font-comic-display uppercase tracking-wider leading-[0.86] text-[#080908] text-[clamp(2.35rem,7vw,6.8rem)] cursor-default">
+          <h1 className="font-comic-display uppercase tracking-wider leading-[0.86] text-[#080908] text-[clamp(2.35rem,7vw,6.8rem)]">
             <motion.span
               initial={reducedMotion ? false : { scale: 0.82, rotate: -3, y: 24, opacity: 0 }}
               animate={{ scale: 1, rotate: -1, y: 0, opacity: 1 }}
@@ -125,9 +125,27 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
         </div>
 
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.9, rotate: 2 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.24 }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.88, y: 24, rotate: 2 }}
+          animate={
+            reducedMotion
+              ? { opacity: 1, scale: 1, y: 0, rotate: 0 }
+              : {
+                  opacity: 1,
+                  scale: 1,
+                  rotate: 0,
+                  y: [0, -7, 0],
+                }
+          }
+          transition={
+            reducedMotion
+              ? { duration: 0.25 }
+              : {
+                  opacity: { duration: 0.45, delay: 0.2 },
+                  scale: { type: 'spring', stiffness: 210, damping: 18, delay: 0.2 },
+                  rotate: { type: 'spring', stiffness: 210, damping: 18, delay: 0.2 },
+                  y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 },
+                }
+          }
           className="md:col-span-5 flex justify-center md:justify-start"
         >
           <div className="group w-full max-w-[225px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[360px] rounded-[1.5rem] sm:rounded-[1.75rem] comic-panel bg-[#DFFF00] overflow-hidden">

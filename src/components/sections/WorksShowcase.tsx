@@ -50,12 +50,17 @@ export const WorksShowcase: React.FC = () => {
     >
       <div className="max-w-6xl w-full mx-auto space-y-2.5 sm:space-y-3.5 my-auto py-1">
         {/* Top Row: Section Heading + Category Filter Pills */}
-        <div className="flex flex-wrap items-end justify-between gap-2.5 border-b-2 border-[#080908]/20 pb-2.5">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-end justify-between gap-2.5 border-b-2 border-[#080908]/20 pb-2.5"
+        >
           <div>
             <div className="inline-block bg-[#080908] text-[#DFFF00] px-2.5 py-0.5 -rotate-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
               03 // WORKS &amp; PULL REQUESTS
             </div>
-            <h2 data-magnetic className="font-comic-display tracking-wider uppercase text-2xl sm:text-4xl md:text-5xl text-[#080908] drop-shadow-[3px_3px_0_#FFF8E8] leading-none cursor-default">
+            <h2 className="font-comic-display tracking-wider uppercase text-2xl sm:text-4xl md:text-5xl text-[#080908] drop-shadow-[3px_3px_0_#FFF8E8] leading-none">
               Verified Repositories
             </h2>
           </div>
@@ -78,7 +83,7 @@ export const WorksShowcase: React.FC = () => {
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Sub-Deck Selector Strip: Repo Switch Tabs + Prev/Next Controls */}
         <div className="flex items-center justify-between gap-2">

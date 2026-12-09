@@ -32,12 +32,17 @@ export const LaboratorySection: React.FC = () => {
     >
       <div className="max-w-6xl w-full mx-auto my-auto space-y-3 sm:space-y-4 py-1">
         {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-2.5 border-b border-white/15 pb-2.5">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-end justify-between gap-2.5 border-b border-white/15 pb-2.5"
+        >
           <div>
             <div className="inline-block bg-[#DFFF00] text-[#080908] px-2.5 py-0.5 -rotate-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
               04 // LABORATORY
             </div>
-            <h2 data-magnetic className="font-comic-display tracking-wider uppercase text-2xl sm:text-4xl md:text-5xl text-[#FFF8E8] leading-none cursor-default">
+            <h2 className="font-comic-display tracking-wider uppercase text-2xl sm:text-4xl md:text-5xl text-[#FFF8E8] leading-none">
               Technical{' '}
               <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 rotate-1">
                 Capabilities
@@ -48,7 +53,7 @@ export const LaboratorySection: React.FC = () => {
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#DFFF00]/80">
             VERIFIED STACK · 06 NODES ACTIVE
           </span>
-        </div>
+        </motion.div>
 
         {/* Interactive Master-Detail Blueprint Console (Tablet & PC 2-column, Mobile stacked) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-stretch">
