@@ -886,12 +886,14 @@ export const VenomWebGLStage: React.FC = () => {
       <canvas
         ref={glRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[52] w-full h-full"
+        style={{ zIndex: 52 }}
+        className="pointer-events-none fixed inset-0 w-full h-full"
       />
       <canvas
         ref={fxRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[53] w-full h-full"
+        style={{ zIndex: 53 }}
+        className="pointer-events-none fixed inset-0 w-full h-full"
       />
       {overlayTarget && (() => {
         const initRect = overlayTarget.el.getBoundingClientRect();
@@ -899,10 +901,11 @@ export const VenomWebGLStage: React.FC = () => {
           <div
             ref={labelRef}
             aria-hidden="true"
-            className={`pointer-events-none fixed z-[55] inline-flex items-center justify-center gap-1.5 font-mono font-bold uppercase tracking-[0.14em] select-none ${
+            className={`pointer-events-none fixed inline-flex items-center justify-center gap-1.5 font-mono font-bold uppercase tracking-[0.14em] select-none ${
               overlayTarget.onDark ? 'text-[#080908]' : 'text-[#DFFF00]'
             } ${overlayTarget.sizeClass}`}
             style={{
+              zIndex: 55,
               left: initRect.left,
               top: initRect.top,
               width: initRect.width,
