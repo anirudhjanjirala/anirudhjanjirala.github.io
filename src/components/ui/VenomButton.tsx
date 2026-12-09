@@ -207,6 +207,8 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const btnRef = useRef<HTMLElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
+  const onDarkRef = useRef(onDark);
+  onDarkRef.current = onDark;
   const reduced = !!useReducedMotion();
   const [fallback, setFallback] = useState(!enableWebGL || disabled || reduced);
 
@@ -764,7 +766,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       gl.uniform4f(U.uMound, me.x - me.nx * 6, me.y - me.ny * 6, mtx, mty);
       gl.uniform2f(U.uMoundR, mr, mr * 0.45);
       gl.uniform1f(U.uLean, lean);
-      gl.uniform1f(U.uAcidMode, onDark ? 1.0 : 0.0);
+      gl.uniform1f(U.uAcidMode, onDarkRef.current ? 1.0 : 0.0);
 
       const pad = 34;
       const x0 = Math.max(0, minX - pad);
@@ -777,12 +779,13 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       gl.bufferData(gl.ARRAY_BUFFER, quadData, gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
+      const isDarkBg = onDarkRef.current;
       fx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fx.clearRect(0, 0, w, h);
       fx.lineCap = 'round';
       fx.lineJoin = 'round';
       if (list.length && (holding || mode === 'snap')) {
-        fx.strokeStyle = onDark ? 'rgba(223,255,0,0.9)' : 'rgba(6,6,8,0.9)';
+        fx.strokeStyle = isDarkBg ? 'rgba(223,255,0,0.9)' : 'rgba(6,6,8,0.9)';
         for (const st of list) {
           if (!st.hair) continue;
           fx.lineWidth = 0.7 * thin;
@@ -800,7 +803,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
           fx.stroke();
         }
         if (mode === 'hold') {
-          fx.strokeStyle = onDark ? 'rgba(223,255,0,0.55)' : 'rgba(10,10,12,0.6)';
+          fx.strokeStyle = isDarkBg ? 'rgba(223,255,0,0.55)' : 'rgba(10,10,12,0.6)';
           fx.lineWidth = 0.5;
           for (const [a, b, i, j, kink] of webs) {
             const A = list[a];
@@ -844,13 +847,8 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
       glc.removeEventListener('webglcontextlost', onContextLost);
       disposeGL();
-      try {
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-      } catch {
-        // ignore
-      }
     };
-  }, [strands, sense, reach, release, reduced, disabled, enableWebGL, onDark]);
+  }, [strands, sense, reach, release, reduced, disabled, enableWebGL]);
 
   const sizeClass =
     size === 'xs'
