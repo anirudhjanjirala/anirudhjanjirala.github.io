@@ -9,11 +9,11 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'AI / ML', 'Open Source'];
 
 const SHORT_NAMES: Record<string, string> = {
-  'agam-paper-trading': 'Agam Trading',
-  'openvino-keras-prs': 'OpenVINO / Keras',
-  'commodity-forecasting': '7-AutoML Forecast',
-  'redhat-aap-demo': 'Red Hat AAP',
-  'commodity-market-analysis': 'Market SQL AI',
+  'agam-paper-trading': 'Agam',
+  'openvino-keras-prs': 'OpenVINO',
+  'commodity-forecasting': 'AutoML',
+  'redhat-aap-demo': 'Red Hat',
+  'commodity-market-analysis': 'Market SQL',
 };
 
 export const WorksShowcase: React.FC = () => {
@@ -82,7 +82,7 @@ export const WorksShowcase: React.FC = () => {
 
         {/* Sub-Deck Selector Strip: Repo Switch Tabs + Prev/Next Controls */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 py-0.5">
             {items.map((w, idx) => {
               const active = idx === safeIndex;
               return (

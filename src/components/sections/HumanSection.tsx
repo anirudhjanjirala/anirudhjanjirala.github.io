@@ -21,7 +21,7 @@ export const HumanSection: React.FC = () => {
           transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           className="md:col-start-1 md:col-span-6 md:row-start-1 relative"
         >
-          <div className="relative w-full max-w-[145px] sm:max-w-[215px] md:max-w-[320px] lg:max-w-[400px] mx-auto md:mx-0 aspect-[4/5] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
+          <div className="relative w-full max-w-[170px] sm:max-w-[220px] md:max-w-[320px] lg:max-w-[400px] mx-auto md:mx-0 aspect-[4/5] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
             <img
               src="./anirudh-human.webp"
               alt="Anirudh Janjirala portrait"
@@ -58,26 +58,26 @@ export const HumanSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/15 font-mono text-[10px] sm:text-xs">
-            <div className="rounded-xl border border-white/15 bg-[#111310] p-2.5 sm:p-3">
-              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2.5 border-t border-white/15 font-mono text-[10px] sm:text-xs">
+            <div className="rounded-xl border border-white/15 bg-[#111310] p-2 sm:p-3">
+              <span className="block text-[8px] sm:text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
                 Base
               </span>
-              <span className="text-[#FFF8E8] font-bold mt-0.5 block truncate">{VOID_PROFILE.location}</span>
+              <span className="text-[#FFF8E8] font-bold mt-0.5 block leading-tight">{VOID_PROFILE.location}</span>
             </div>
 
-            <div className="rounded-xl border border-white/15 bg-[#111310] p-2.5 sm:p-3">
-              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
+            <div className="rounded-xl border border-white/15 bg-[#111310] p-2 sm:p-3">
+              <span className="block text-[8px] sm:text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
                 Specialty
               </span>
-              <span className="text-[#DFFF00] font-bold mt-0.5 block truncate">AI · ML · Web</span>
+              <span className="text-[#DFFF00] font-bold mt-0.5 block leading-tight">AI · ML · Web</span>
             </div>
 
-            <div className="rounded-xl border border-[#DFFF00]/45 bg-[#111310] p-2.5 sm:p-3">
-              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
+            <div className="rounded-xl border border-[#DFFF00]/45 bg-[#111310] p-2 sm:p-3">
+              <span className="block text-[8px] sm:text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
                 Status
               </span>
-              <span className="text-[#DFFF00] font-bold mt-0.5 block truncate">Freelance Open</span>
+              <span className="text-[#DFFF00] font-bold mt-0.5 block leading-tight">Freelance Open</span>
             </div>
           </div>
         </motion.div>

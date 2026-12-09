@@ -55,7 +55,7 @@ export const ProcessSection: React.FC = () => {
             />
           </div>
 
-          <div className="relative z-10 flex items-center md:justify-between gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <div className="relative z-10 flex flex-wrap items-center md:justify-between gap-1.5 sm:gap-2">
             {PROCESS_PHASES.map((item, idx) => {
               const active = idx === activeIndex;
               const passed = idx <= activeIndex;

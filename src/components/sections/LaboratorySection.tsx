@@ -52,8 +52,8 @@ export const LaboratorySection: React.FC = () => {
 
         {/* Interactive Master-Detail Blueprint Console (Tablet & PC 2-column, Mobile stacked) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 md:gap-5 items-stretch">
-          {/* Left Column: 6-Node Selector List */}
-          <div className="md:col-span-5 flex md:flex-col gap-1.5 sm:gap-2 overflow-x-auto md:overflow-visible no-scrollbar pb-1 md:pb-0">
+          {/* Left Column: 6-Node Selector List (2-col grid on mobile, vertical menu on tablet/PC) */}
+          <div className="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-col gap-1.5 sm:gap-2">
             {LAB_DISCIPLINES.map((item, idx) => {
               const active = idx === focusedIndex;
               const nodeAi = item.id === 'genai' || item.id === 'ai-ml';

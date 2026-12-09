@@ -87,7 +87,7 @@ export const IdentitySection: React.FC = () => {
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             style={{ rotateX, rotateY }}
-            className="group relative w-full max-w-[145px] sm:max-w-[210px] md:max-w-[290px] lg:max-w-[350px] will-change-transform"
+            className="group relative w-full max-w-[185px] sm:max-w-[225px] md:max-w-[290px] lg:max-w-[350px] will-change-transform"
           >
             <svg
               aria-hidden="true"
@@ -110,7 +110,7 @@ export const IdentitySection: React.FC = () => {
               <img
                 src="./anirudh-avatar.png"
                 alt="Anirudh Janjirala stylized character portrait"
-                className="w-full h-auto max-h-[135px] sm:max-h-[200px] md:max-h-[300px] lg:max-h-[380px] object-contain mx-auto block select-none group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                className="w-full h-auto max-h-[175px] sm:max-h-[220px] md:max-h-[300px] lg:max-h-[380px] object-contain mx-auto block select-none group-hover:scale-[1.03] transition-transform duration-500 ease-out"
               />
             </div>
           </motion.div>

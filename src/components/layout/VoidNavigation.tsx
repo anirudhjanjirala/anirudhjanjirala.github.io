@@ -42,8 +42,7 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
 
         <nav
           aria-label="Primary Navigation"
-          style={reducedMotion ? undefined : { filter: 'url(#symbiote-goo)' }}
-          className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5"
+          className="pointer-events-auto flex items-center gap-2 sm:gap-2.5"
         >
           <button
             type="button"

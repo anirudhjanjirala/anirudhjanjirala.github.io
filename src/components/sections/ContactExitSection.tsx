@@ -93,7 +93,7 @@ export const ContactExitSection: React.FC = () => {
       id="exit"
       data-section-index="6"
       data-slide-scroll="true"
-      className="relative w-full h-full bg-[#DFFF00] text-[#080908] pt-14 sm:pt-16 pb-16 symbiote-grid-acid overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-between"
+      className="relative w-full h-full bg-[#DFFF00] text-[#080908] pt-16 sm:pt-16 pb-16 symbiote-grid-acid overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-between"
     >
       {/* Full-Width Cinema Ticker Ribbon */}
       <div className="w-full bg-[#080908] text-[#DFFF00] border-y-2 border-[#080908] py-1.5 sm:py-2 overflow-hidden shrink-0 select-none">

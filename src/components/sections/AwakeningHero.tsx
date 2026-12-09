@@ -86,8 +86,8 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
             transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.28 }}
             className="space-y-2.5 sm:space-y-3"
           >
-            <div className="relative inline-block comic-panel bg-[#FFF8E8] text-[#080908] rounded-xl sm:rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 -rotate-[0.5deg] max-w-full sm:max-w-lg">
-              <p className="font-display text-xs sm:text-base md:text-lg lg:text-xl font-extrabold uppercase tracking-tight leading-[1.2]">
+            <div className="relative inline-block comic-panel bg-[#FFF8E8] text-[#080908] rounded-xl sm:rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 -rotate-[0.5deg] max-w-full sm:max-w-lg">
+              <p className="font-display text-xs sm:text-base md:text-lg lg:text-xl font-extrabold uppercase tracking-tight leading-[1.3]">
                 &ldquo;I build intelligent things that{' '}
                 <span className="inline-block bg-[#080908] text-[#DFFF00] px-1.5 py-0.5 rotate-1 whitespace-nowrap">
                   come alive.
@@ -130,11 +130,11 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
           transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.24 }}
           className="md:col-span-5 flex justify-center md:justify-start"
         >
-          <div className="group w-full max-w-[165px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[360px] rounded-[1.5rem] sm:rounded-[1.75rem] comic-panel bg-[#DFFF00] overflow-hidden">
+          <div className="group w-full max-w-[225px] sm:max-w-[250px] md:max-w-[300px] lg:max-w-[360px] rounded-[1.5rem] sm:rounded-[1.75rem] comic-panel bg-[#DFFF00] overflow-hidden">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"
-              className="w-full h-auto max-h-[165px] sm:max-h-[220px] md:max-h-[340px] lg:max-h-[420px] object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className="w-full h-auto max-h-[225px] sm:max-h-[250px] md:max-h-[340px] lg:max-h-[420px] object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           </div>
         </motion.div>
