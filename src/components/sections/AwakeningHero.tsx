@@ -99,7 +99,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"
-              className="w-full h-auto max-h-[480px] object-cover block mix-blend-multiply"
+              className="w-full h-auto max-h-[480px] object-cover block"
             />
           </div>
         </motion.div>
