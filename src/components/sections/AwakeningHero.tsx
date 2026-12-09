@@ -91,9 +91,8 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
               <p className="font-display text-xs sm:text-base md:text-lg lg:text-xl font-extrabold uppercase tracking-tight leading-[1.3]">
                 &ldquo;I build intelligent things that{' '}
                 <span className="inline-block bg-[#080908] text-[#DFFF00] px-1.5 py-0.5 rotate-1 whitespace-nowrap">
-                  come alive.
+                  come alive.&rdquo;
                 </span>
-                &rdquo;
               </p>
               <span
                 aria-hidden="true"
@@ -109,9 +108,9 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
               <VenomButton
                 size="md"
                 strands={7}
-                sense={135}
-                reach={65}
-                release={100}
+                sense={82}
+                reach={40}
+                release={74}
                 onClick={onExploreWorks}
               >
                 <span>Explore Projects</span>

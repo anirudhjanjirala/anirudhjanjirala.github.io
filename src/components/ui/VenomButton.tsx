@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-/* With the system pointer, strands gather around the cursor hotspot. */
+/* With the system pointer, strands gather tightly at the cursor tip (no downward droop). */
 const NATIVE_GRIPS: [number, number][] = [
   [0, 0],
-  [5, 7],
-  [-4, 6],
-  [8, 13],
-  [-2, 12],
-  [3, 3],
-  [6, 18],
-  [0, 16],
+  [3, 2],
+  [-3, 2],
+  [4, -2],
+  [-4, -2],
+  [2, 4],
+  [-2, 4],
+  [0, -3],
 ];
 
 const MS = 7;
@@ -453,7 +453,7 @@ export const VenomWebGLStage: React.FC = () => {
       mode = 'snap';
       violentSnap = violent;
       if (!violent) return;
-      moundV -= 75;
+      moundV -= 95;
       const seen = new Set<number>();
       for (const st of list) {
         if (st.hair) continue;
@@ -462,20 +462,20 @@ export const VenomWebGLStage: React.FC = () => {
         seen.add(key);
         spikes.push({
           s: st.s,
-          tilt: (Math.random() - 0.5) * 0.8,
-          len: 7 + Math.random() * 12,
+          tilt: (Math.random() - 0.5) * 0.7,
+          len: 5 + Math.random() * 8,
           age: 0,
-          life: 0.95 + Math.random() * 0.5,
+          life: 0.45 + Math.random() * 0.25,
         });
-        if (Math.random() < 0.55 && drops.length < MDROP) {
+        if (Math.random() < 0.45 && drops.length < MDROP) {
           const i = 4 + Math.floor(Math.random() * 4);
           const root = at(st.s);
           drops.push({
             x: st.x[i],
             y: st.y[i],
-            vx: (root.x - st.x[i]) * 2,
-            vy: (root.y - st.y[i]) * 2 - 35,
-            r: 1.6 + Math.random() * 1.8,
+            vx: (root.x - st.x[i]) * 2.5,
+            vy: (root.y - st.y[i]) * 2.5 - 25,
+            r: 1.4 + Math.random() * 1.4,
             age: 0,
           });
         }
@@ -559,7 +559,7 @@ export const VenomWebGLStage: React.FC = () => {
         Math.min(1, dt * 4);
 
       if (mode === 'snap' && !violentSnap && live && D < sense) mode = 'seek';
-      else if (mode === 'seek' && (!live || D > sense + 18)) snap(false);
+      else if (mode === 'seek' && (!live || D > sense + 12)) snap(false);
       else if (mode === 'seek' && D < reach) {
         mode = 'grow';
         grow = 0;
@@ -628,21 +628,21 @@ export const VenomWebGLStage: React.FC = () => {
           pinTip = true;
           st.seg = (Math.hypot(st.ex - rx, st.ey - ry) * st.slack) / (NP - 1);
         } else {
-          st.seg *= Math.exp(-dt * 5.8);
-          if (st.seg * (NP - 1) > 1.5) alive++;
+          st.seg *= Math.exp(-dt * 11.5);
+          if (st.seg * (NP - 1) > 1.0) alive++;
         }
 
-        const damp = mode === 'snap' ? 0.86 : 0.92;
+        const damp = mode === 'snap' ? 0.78 : 0.9;
         for (let i = 1; i < NP; i++) {
           const vx = (st.x[i] - st.px[i]) * damp;
           const vy = (st.y[i] - st.py[i]) * damp;
           st.px[i] = st.x[i];
           st.py[i] = st.y[i];
           const mid = Math.sin((i / (NP - 1)) * Math.PI);
-          const wx = Math.sin(time * 1.6 + st.phase + i * 0.55) * 12 * mid;
-          const wy = Math.cos(time * 1.3 + st.phase * 1.3 + i * 0.45) * 12 * mid;
+          const wx = Math.sin(time * 1.6 + st.phase + i * 0.55) * 10 * mid;
+          const wy = Math.cos(time * 1.3 + st.phase * 1.3 + i * 0.45) * 10 * mid;
           st.x[i] += vx + wx * dt * dt;
-          st.y[i] += vy + (220 + wy) * dt * dt;
+          st.y[i] += vy + wy * dt * dt;
         }
         st.x[0] = st.px[0] = rx;
         st.y[0] = st.py[0] = ry;
@@ -686,6 +686,8 @@ export const VenomWebGLStage: React.FC = () => {
         mode = 'idle';
         list = [];
         webs = [];
+        mound = 0;
+        moundV = 0;
         setActiveTarget(null);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -694,9 +696,12 @@ export const VenomWebGLStage: React.FC = () => {
         return;
       }
 
-      const moundTarget = holding ? 4 + 12 * stretch : seeking ? 2 + 7 * seekF : 0;
-      moundV += ((moundTarget - mound) * 150 - moundV * 9) * dt;
+      // Only swell outward when pulling outside the button edge (D > 2); when inside, stay a crisp pill!
+      const moundTarget =
+        holding && D > 2 ? 3 + 11 * stretch : seeking && D > 2 ? 1.5 + 6 * seekF : 0;
+      moundV += ((moundTarget - mound) * 260 - moundV * 18) * dt;
       mound += moundV * dt;
+      if (Math.abs(mound) < 0.15 && moundTarget === 0) mound = 0;
       if (holding || seeking) {
         moundS += loopDiff(moundS, near.s) * Math.min(1, dt * 6);
         const e = at(moundS);
@@ -954,9 +959,9 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   size = 'sm',
   onDark = false,
   strands = 6,
-  sense = 115,
-  reach = 56,
-  release = 86,
+  sense = 72,
+  reach = 36,
+  release = 68,
   className = '',
 }) => {
   const elRef = useRef<HTMLElement>(null);
