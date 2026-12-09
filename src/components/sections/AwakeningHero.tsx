@@ -48,7 +48,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       id="awakening"
       ref={heroRef}
       data-section-index="0"
-      className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-20 sm:pt-24 pb-8 sm:pb-10 px-4 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
+      className="relative min-h-[100svh] w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-16 sm:pt-24 pb-6 sm:pb-10 px-4 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
     >
       {/* Giant Scroll-Reactive Cinema Watermark */}
       <motion.div
@@ -125,7 +125,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
           transition={{ duration: 0.65, delay: 0.12 }}
           className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <div className="group w-full max-w-[270px] sm:max-w-[380px] rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[6px_6px_0_#080908] sm:shadow-[8px_8px_0_#080908]">
+          <div className="group w-full max-w-[210px] sm:max-w-[380px] rounded-[1.75rem] sm:rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[5px_5px_0_#080908] sm:shadow-[8px_8px_0_#080908]">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"

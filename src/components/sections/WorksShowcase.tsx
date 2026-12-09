@@ -69,7 +69,7 @@ export const WorksShowcase: React.FC = () => {
       id="works"
       ref={sectionRef}
       data-section-index="2"
-      className="relative z-20 w-full lg:min-h-screen bg-[#DFFF00] text-[#080908] pt-20 pb-14 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip flex flex-col justify-center"
+      className="relative z-20 w-full lg:min-h-screen bg-[#DFFF00] text-[#080908] pt-14 sm:pt-20 pb-12 sm:pb-14 px-4 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip flex flex-col justify-center"
     >
       <div className="max-w-7xl w-full mx-auto space-y-6">
         {/* Header + Filter Controls */}
@@ -132,7 +132,7 @@ export const WorksShowcase: React.FC = () => {
                 onPointerLeave={(e) => {
                   e.currentTarget.style.transform = '';
                 }}
-                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 ease-out will-change-transform"
+                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-2xl sm:rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-300 ease-out will-change-transform"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   <div className="lg:col-span-6 space-y-4">

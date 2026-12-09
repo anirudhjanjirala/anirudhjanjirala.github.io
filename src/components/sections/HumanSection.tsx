@@ -20,12 +20,12 @@ export const HumanSection: React.FC = () => {
       id="human"
       ref={secRef}
       data-section-index="5"
-      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-24 sm:py-32 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] overflow-x-clip"
+      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-14 sm:py-32 px-4 sm:px-8 md:px-14 border-t-2 border-[#080908] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center">
         {/* Back Editorial Portrait Plane */}
         <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 relative">
-          <div className="relative w-full max-w-[340px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2.25rem] overflow-hidden border-2 border-[#DFFF00] bg-[#DFFF00] group">
+          <div className="relative w-full max-w-[260px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2rem] sm:rounded-[2.25rem] overflow-hidden border-2 border-[#DFFF00] bg-[#DFFF00] group">
             <motion.div style={{ y: photoY }} className="w-full h-full pt-4 px-2 will-change-transform">
               <img
                 src="./anirudh-human.webp"

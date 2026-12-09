@@ -32,7 +32,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
 
   if (projectId === 'agam-paper-trading') {
     return (
-      <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-4 flex flex-col justify-between overflow-hidden">
+      <div className="relative h-40 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
           <span>MULTI-ASSET TERMINAL STREAM</span>
           <span className="inline-flex items-center gap-1.5 text-[#DFFF00]">
@@ -108,7 +108,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
 
   if (projectId === 'commodity-forecasting') {
     return (
-      <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-4 flex flex-col justify-between overflow-hidden">
+      <div className="relative h-40 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
           <span>26-WEEK WALK-FORWARD HOLDOUT</span>
           <span className="text-[#DFFF00]">7 AUTOML FAMILIES</span>

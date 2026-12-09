@@ -35,7 +35,7 @@ export const LaboratorySection: React.FC = () => {
       id="laboratory"
       ref={secRef}
       data-section-index="3"
-      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-24 sm:py-28 px-5 sm:px-8 md:px-14 border-t-2 border-[#DFFF00] overflow-x-clip"
+      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-14 sm:py-28 px-4 sm:px-8 md:px-14 border-t-2 border-[#DFFF00] overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">

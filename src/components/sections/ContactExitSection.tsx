@@ -95,7 +95,7 @@ export const ContactExitSection: React.FC = () => {
       className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-0 pb-12 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
     >
       {/* Full-Width Cinema Ticker Ribbon */}
-      <div className="w-full bg-[#080908] text-[#DFFF00] border-b-2 border-[#080908] py-3 overflow-hidden mb-16 select-none">
+      <div className="w-full bg-[#080908] text-[#DFFF00] border-b-2 border-[#080908] py-2.5 sm:py-3 overflow-hidden mb-10 sm:mb-16 select-none">
         <div className="flex w-max whitespace-nowrap animate-cinema-marquee font-mono text-xs font-bold uppercase tracking-[0.22em]">
           <span className="pr-10">
             OPEN FOR FREELANCE PROJECTS · AI SYSTEMS &amp; ENGINEERING ROLES · LET&apos;S BUILD SOMETHING THAT COMES ALIVE ·
