@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-acid: #dfff00;
+  --color-orange-hot: #ff5a1f;
+  --color-void: #080908;
+  --color-ivory: #fff8e8;
+  --color-graphite: #20221c;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #f5f3ee;
-    color: #141413;
-    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    scroll-behavior: smooth;
+    background-color: #dfff00;
+    color: #080908;
+    font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -21,34 +25,67 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #f5f3ee;
-    color: #141413;
+    background-color: #dfff00;
+    color: #080908;
     overflow-x: clip;
   }
 
   ::selection {
-    background-color: #e13c14;
-    color: #ffffff;
+    background-color: #ff5a1f;
+    color: #080908;
   }
 }
 
-.font-organic-serif {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
+/* Custom Organic Display Flourishes */
+.symbiote-display-outline {
+  -webkit-text-stroke: 1.5px currentColor;
+  color: transparent;
+}
+
+.symbiote-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(8, 9, 8, 0.04) 0px,
+    rgba(8, 9, 8, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.symbiote-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(223, 255, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(223, 255, 0, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.symbiote-grid-acid {
+  background-image:
+    linear-gradient(to right, rgba(8, 9, 8, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 9, 8, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .studio-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 .studio-scroll::-webkit-scrollbar-track {
-  background: #f5f3ee;
+  background: #080908;
 }
 
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: rgba(20, 20, 19, 0.22);
+  background: #dfff00;
   border-radius: 9999px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.symbiote-cursor-active,
+  body.symbiote-cursor-active a,
+  body.symbiote-cursor-active button {
+    cursor: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

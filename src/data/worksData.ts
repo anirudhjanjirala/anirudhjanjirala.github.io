@@ -4,7 +4,7 @@ export const VOID_PROFILE = {
   name: 'Anirudh Janjirala',
   shortName: 'ANIRUDH',
   location: 'Hyderabad, India',
-  availability: 'OPEN FOR FREELANCE PROJECTS · AI BUILDS & ENGINEERING ROLES',
+  availability: 'OPEN FOR FREELANCE PROJECTS · AI SYSTEMS & ENGINEERING ROLES',
   email: 'anirudhjanjirala@gmail.com',
   github: 'https://github.com/anirudhjanjirala',
   education: 'B.Tech in Computer Science & Engineering (2021–2025) · Vaagdevi College of Engineering (JNTUH)',
@@ -15,11 +15,16 @@ export const WORKS_DATA: ProjectWork[] = [
     id: 'agam-paper-trading',
     num: '01',
     category: 'Full-Stack',
-    statusTag: 'FLAGSHIP · AI + FULL-STACK REPO',
+    visualTheme: 'void',
+    statusTag: 'FLAGSHIP · AI + FULL-STACK SYSTEM',
     codename: 'Agam-Paper-Trading',
     tagline: 'AI-Assisted Multi-Asset Paper Trading Terminal',
     shortDescription:
       'Open-source paper trading platform covering 40,800+ Equities, 24/7 Crypto, Global Forex, Strategy Backtester, Statutory Tax Engine, and LLM market sentiment workflows.',
+    problemStatement:
+      'Retail & algorithmic builders lack a zero-lock-in, local-PC multi-asset simulator combining equities, crypto, tax logic, and LLM sentiment reasoning.',
+    architectureNote:
+      'Next.js 16 + React 19 terminal frontend backed by FastAPI async execution routes, Polars dataframes, SQLAlchemy persistence, and modular LLM agents.',
     highlights: [
       'Next.js 16 + React 19 + Tailwind v4 frontend wired to a high-throughput FastAPI, SQLAlchemy, and Polars engine',
       'Automated LLM-assisted market sentiment reasoning and portfolio risk checks for strategy testing',
@@ -33,11 +38,16 @@ export const WORKS_DATA: ProjectWork[] = [
     id: 'openvino-keras-prs',
     num: '02',
     category: 'Open Source',
-    statusTag: 'AI CORE · PR #5081 · #24409',
+    visualTheme: 'orange',
+    statusTag: 'UPSTREAM AI CORE · PR #5081 · #24409',
     codename: 'OpenVINO GenAI & Keras PRs',
-    tagline: 'Upstream Contributions to Intel OpenVINO & Keras',
+    tagline: 'Upstream Fixes for Intel OpenVINO & Keras',
     shortDescription:
       'Targeted upstream Pull Requests solving LLM single-token prompt benchmarking failures in Intel OpenVINO GenAI and dynamic tensor shape validation in Keras.',
+    problemStatement:
+      'Edge-case tensor shape assertions and single-token prompt arrays caused runtime crashes during LLM benchmarking and graph rearrangement.',
+    architectureNote:
+      'Diagnosed C++/Python boundary conditions in OpenVINO GenAI benchmark loops and corrected symbolic dimension handling inside Keras ops.rearrange.',
     highlights: [
       'openvinotoolkit/openvino.genai #5081: Resolved single-token prompt IndexError during LLM inference benchmarking',
       'keras-team/keras #24409: Fixed ops.rearrange dynamic tensor shape validation across deep learning graphs',
@@ -51,11 +61,16 @@ export const WORKS_DATA: ProjectWork[] = [
     id: 'commodity-forecasting',
     num: '03',
     category: 'AI / ML',
-    statusTag: 'TIME-SERIES & AUTOML BENCHMARK',
+    visualTheme: 'graphite',
+    statusTag: 'TIME-SERIES & 7-FAMILY AUTOML',
     codename: 'food-commodity-price-forecasting',
     tagline: 'Reproducible Baselines vs. 7 AutoML Families',
     shortDescription:
       '1-week & 4-week commodity price forecasting suite benchmarking classical statistical models against 7 AutoML model families under strict chronological holdout evaluation.',
+    problemStatement:
+      'Time-series ML benchmarks frequently suffer from lookahead data leakage and irreproducible preprocessing across random splits.',
+    architectureNote:
+      'Strict 26-week chronological walk-forward holdouts enforced via pytest leakage guards and SHA-256 dataset hashing.',
     highlights: [
       '26-week leak-free chronological holdout evaluation across MAE, RMSE, MAPE, and MASE metrics',
       'SHA-256 dataset hashing and automated pytest temporal-leakage guards for reproducible AI experiments',
@@ -68,11 +83,16 @@ export const WORKS_DATA: ProjectWork[] = [
     id: 'redhat-aap-demo',
     num: '04',
     category: 'Open Source',
-    statusTag: '3 MERGED UPSTREAM PRs',
+    visualTheme: 'ivory',
+    statusTag: '3 MERGED UPSTREAM PRs · RED HAT',
     codename: 'RedHatOfficial / aap-demo',
-    tagline: 'Upstream Fixes for Ansible Automation Platform Tooling',
+    tagline: 'Merged Fixes for Ansible Automation Platform Tooling',
     shortDescription:
       'Three merged upstream Pull Requests strengthening diagnostic reporting and configuration precedence in Red Hat AAP automation tooling.',
+    problemStatement:
+      'Signature failures masked offending catalog sources, and legacy environment variables silently overrode canonical modern configuration keys.',
+    architectureNote:
+      'Propagated catalog_name context through error reporters and enforced deterministic canonical > legacy precedence with schema default protection.',
     highlights: [
       'PR #390: Forwarded catalog_name in has_signature_failure() for accurate CatalogSource error detection',
       'PR #391: Fixed canonical x-env precedence over legacy x-env-legacy environment variables',
@@ -86,11 +106,16 @@ export const WORKS_DATA: ProjectWork[] = [
     id: 'commodity-market-analysis',
     num: '05',
     category: 'Full-Stack',
+    visualTheme: 'acid',
     statusTag: 'AI-VERIFIED SQL ANALYTICS',
     codename: 'food-commodity-market-analysis',
     tagline: '5-Table SQLite Pipeline & USDA/MLA Fact-Checked Reporting',
     shortDescription:
       'End-to-end agricultural commodity research pipeline fusing World Bank Open Data, FX normalization, SQLite aggregations, and AI-assisted source verification.',
+    problemStatement:
+      'Raw global commodity series mix currencies and units while LLM-written market summaries often drift from primary USDA records.',
+    architectureNote:
+      'Normalized 5-table SQLite analytical warehouse driving FX attribution SQL queries, IQR/Z-score outlier detection, and cross-checked AI narratives.',
     highlights: [
       'Quarterly FX Impact Attribution queries structured across a normalized 5-table SQLite schema',
       'IQR & Z-score statistical anomaly checks plus automated AI summary cross-verification against USDA WASDE & MLA',
@@ -152,7 +177,7 @@ export const LAB_DISCIPLINES: LabDiscipline[] = [
     num: '06',
     category: 'Freelance Delivery & Frontend',
     essence: 'Shipping fast React / Next.js websites and custom AI tools ready for real users.',
-    tokens: ['Next.js 16', 'React 19', 'Tailwind CSS v4', 'Framer Motion', 'GitHub Actions CI', 'pytest Automation'],
+    tokens: ['Next.js 16', 'React 19', 'Tailwind CSS v4', 'Three.js & GSAP', 'GitHub Actions CI', 'pytest Automation'],
     proofNote: 'Open for freelance AI integrations, custom web apps, and end-to-end product builds.',
   },
 ];
@@ -161,37 +186,43 @@ export const PROCESS_PHASES: ProcessPhase[] = [
   {
     step: '01',
     title: 'IDEA',
-    verb: 'PROBLEM FRAMING',
-    description: 'Isolate the core manual bottleneck or AI workflow opportunity before touching any framework.',
+    verb: 'SIGNAL EXTRACTION',
+    description: 'Isolate the core manual bottleneck or AI automation edge before choosing any stack.',
   },
   {
     step: '02',
     title: 'RESEARCH',
-    verb: 'SOURCE VERIFICATION',
-    description: 'Audit primary datasets, model failure modes, API limits, and real constraints without guesswork.',
+    verb: 'PRIMARY AUDIT',
+    description: 'Inspect primary datasets, model failure modes, API contracts, and real runtime constraints.',
   },
   {
     step: '03',
     title: 'ARCHITECTURE',
-    verb: 'TYPED & AI DESIGN',
-    description: 'Structure clean schemas, deterministic AI tool contracts, state flows, and responsive motion budgets.',
+    verb: 'SYSTEM TOPOLOGY',
+    description: 'Design typed schemas, deterministic AI tool routing, WebGL/motion budgets, and state boundaries.',
   },
   {
     step: '04',
     title: 'BUILD',
-    verb: 'CLEAN EXECUTION',
-    description: 'Write maintainable React/Next.js frontends paired cleanly with FastAPI, ML models, or LLM agents.',
+    verb: 'KINETIC EXECUTION',
+    description: 'Craft responsive Next.js/React frontends wired cleanly to FastAPI backends, ML pipelines, or LLMs.',
   },
   {
     step: '05',
-    title: 'VERIFY',
-    verb: 'EVALUATION & QA',
-    description: 'Run chronological leakage guards, pytest edge checks, and real desktop/mobile browser passes.',
+    title: 'TEST',
+    verb: 'EDGE VERIFICATION',
+    description: 'Enforce pytest temporal-leakage checks, strict TypeScript builds, and cross-device browser QA.',
   },
   {
     step: '06',
-    title: 'SHIP',
-    verb: 'FREELANCE DELIVERY',
-    description: 'Deploy fast, reliable websites or AI systems cleanly on GitHub Pages or your preferred stack.',
+    title: 'REFINE',
+    verb: 'PRECISION POLISH',
+    description: 'Tune motion curves, eliminate layout shifts, tighten contrast, and strip unnecessary complexity.',
+  },
+  {
+    step: '07',
+    title: 'DEPLOY',
+    verb: 'LIVE DELIVERY',
+    description: 'Ship resilient production builds on GitHub Pages or client infrastructure ready for real users.',
   },
 ];

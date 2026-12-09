@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, useMotionTemplate, useMotionValue, useScroll, useTransform } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { WORKS_DATA } from '../../data/worksData';
 import { ProjectCategory, ProjectWork } from '../../types/portfolio';
+import { ProjectVisualPreview } from './ProjectVisualPreview';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface WorksShowcaseProps {
   onSelectProject: (project: ProjectWork) => void;
@@ -11,147 +15,12 @@ interface WorksShowcaseProps {
 
 const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'AI / ML', 'Open Source'];
 
-interface WorkCardItemProps {
-  project: ProjectWork;
-  idx: number;
-  reducedMotion: boolean;
-  onSelectProject: (project: ProjectWork) => void;
-}
-
-const WorkCardItem: React.FC<WorkCardItemProps> = ({
-  project,
-  idx,
-  reducedMotion,
-  onSelectProject,
-}) => {
-  const spotX = useMotionValue(-300);
-  const spotY = useMotionValue(-300);
-  const sheen = useMotionTemplate`radial-gradient(420px circle at ${spotX}px ${spotY}px, rgba(225, 60, 20, 0.08), transparent 70%)`;
-
-  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (reducedMotion || e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    spotX.set(e.clientX - rect.left);
-    spotY.set(e.clientY - rect.top);
-  };
-
-  return (
-    <motion.article
-      layout
-      data-work-card
-      data-work-index={idx}
-      onPointerMove={onPointerMove}
-      initial={reducedMotion ? false : { opacity: 0, y: 36, scale: 0.985 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      viewport={{ once: true, amount: 0.16 }}
-      transition={{ duration: 0.55, delay: Math.min(idx * 0.05, 0.2), ease: [0.22, 1, 0.36, 1] }}
-      className="group relative rounded-3xl border border-black/10 bg-white p-6 sm:p-8 overflow-hidden shadow-[0_6px_28px_rgba(20,20,19,0.03)] hover:border-[#e13c14]/45 hover:-translate-y-1.5 hover:shadow-[0_22px_54px_rgba(20,20,19,0.09)] transition-all duration-300"
-    >
-      {/* Pointer-following subtle vermilion spotlight */}
-      {!reducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          style={{ background: sheen }}
-          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        />
-      )}
-
-      {/* Smooth Animated Vermilion Top Edge Sweep on Hover */}
-      <div className="absolute top-0 inset-x-0 h-[3px] bg-[#e13c14] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out" />
-
-      <div className="relative z-10 flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
-              <span className="text-[#e13c14] font-semibold">{project.num}</span>
-              <span className="text-[#78716c]">· {project.statusTag}</span>
-            </div>
-            <h3 className="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-[#141413] mt-1.5 break-words group-hover:text-[#e13c14] transition-colors">
-              {project.codename}
-            </h3>
-            <p className="text-sm font-medium text-[#57534e] mt-0.5">{project.tagline}</p>
-          </div>
-
-          <motion.button
-            type="button"
-            whileHover={reducedMotion ? undefined : { rotate: 14, scale: 1.1 }}
-            whileTap={reducedMotion ? undefined : { scale: 0.94 }}
-            onClick={() => onSelectProject(project)}
-            aria-label={`Read details for ${project.codename}`}
-            className="h-11 w-11 shrink-0 rounded-full border border-black/12 bg-[#f5f3ee] flex items-center justify-center text-[#141413] group-hover:bg-[#141413] group-hover:text-white transition-colors"
-          >
-            <ArrowUpRight className="w-4 h-4" />
-          </motion.button>
-        </div>
-
-        <p className="text-sm sm:text-base leading-relaxed text-[#44403c]">
-          {project.shortDescription}
-        </p>
-
-        <ul className="space-y-1.5 border-t border-black/8 pt-3.5 text-xs sm:text-sm text-[#57534e]">
-          {project.highlights.map((h) => (
-            <li key={h} className="flex items-start gap-2">
-              <span className="text-[#e13c14] mt-1">•</span>
-              <span>{h}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="px-2.5 py-1 rounded-full bg-[#f5f3ee] border border-black/8 font-mono text-[10px] text-[#44403c] group-hover:border-[#e13c14]/25 group-hover:bg-white transition-colors"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-black/8">
-          <div className="flex flex-wrap items-center gap-3">
-            <motion.a
-              whileHover={reducedMotion ? undefined : { y: -2, scale: 1.02 }}
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-2 text-xs font-medium text-white hover:bg-[#e13c14] transition-colors"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>{project.githubLabel}</span>
-            </motion.a>
-            {project.liveUrl && (
-              <motion.a
-                whileHover={reducedMotion ? undefined : { y: -2, scale: 1.02 }}
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-black/15 px-4 py-2 text-xs font-medium text-[#141413] hover:border-black/45 transition-colors"
-              >
-                <span>{project.id === 'openvino-keras-prs' ? 'Keras PR #24409' : 'Open Link'}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </motion.a>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onSelectProject(project)}
-            className="font-mono text-[11px] uppercase tracking-wider text-[#57534e] hover:text-[#e13c14] transition-colors"
-          >
-            Inspect Details →
-          </button>
-        </div>
-      </div>
-    </motion.article>
-  );
-};
-
 export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject }) => {
   const [filter, setFilter] = useState<ProjectCategory>('All');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   const items = useMemo(
@@ -159,123 +28,191 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
     [filter],
   );
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const numeralY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [40, -40]);
-  const railScaleY = useTransform(scrollYProgress, [0.1, 0.9], [0, 1]);
-
+  // Desktop-only GSAP ScrollTrigger pinned horizontal expedition
   useEffect(() => {
-    setActiveIndex(0);
-  }, [filter]);
+    setProgress(0);
+    if (reducedMotion || typeof window === 'undefined') return;
+    const sectionEl = sectionRef.current;
+    const stageEl = stageRef.current;
+    const trackEl = trackRef.current;
+    if (!sectionEl || !stageEl || !trackEl) return;
 
-  useEffect(() => {
-    const cards = Array.from(document.querySelectorAll('[data-work-card]')) as HTMLElement[];
-    if (cards.length === 0) return;
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      const getDistance = () => Math.max(0, trackEl.scrollWidth - stageEl.clientWidth);
+      if (getDistance() <= 20) return;
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = Number((entry.target as HTMLElement).dataset.workIndex || 0);
-            setActiveIndex(idx);
-          }
-        });
-      },
-      { threshold: 0.4 },
-    );
+      gsap.to(trackEl, {
+        x: () => -getDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: 'top top',
+          end: () => `+=${Math.max(getDistance(), 700)}`,
+          pin: true,
+          scrub: 0.75,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            setProgress(self.progress);
+          },
+        },
+      });
+    });
 
-    cards.forEach((c) => obs.observe(c));
-    return () => obs.disconnect();
-  }, [items]);
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 80);
 
-  const activeWork = items[activeIndex] ?? items[0];
+    return () => {
+      window.clearTimeout(timer);
+      mm.revert();
+    };
+  }, [items, reducedMotion]);
 
   return (
     <section
       id="works"
       ref={sectionRef}
       data-section-index="2"
-      className="relative z-10 w-full px-5 sm:px-8 md:px-14 py-20 md:py-28 border-t border-black/8"
+      className="relative z-20 w-full lg:min-h-screen bg-[#DFFF00] text-[#080908] pt-20 pb-14 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip flex flex-col justify-center"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        {/* Sticky Left Editorial Rail (Desktop) */}
-        <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-          <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#e13c14]">
-            <span>03</span>
-            <span className="h-px w-8 bg-[#e13c14]/50" />
-            <span>THE WORKS · VERIFIED CODE</span>
+      <div className="max-w-7xl w-full mx-auto space-y-6">
+        {/* Header + Filter Controls */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#080908]/20 pb-5">
+          <div>
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#080908]/75 mb-2">
+              03 // WORKS &amp; PULL REQUESTS
+            </div>
+            <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-5xl text-[#080908]">
+              Verified Repositories
+            </h2>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#141413] leading-[1.04]">
-            GitHub{' '}
-            <span className="font-organic-serif font-medium text-[#57534e] block">
-              Repositories &amp; PRs
-            </span>
-          </h2>
-
-          {/* Dynamic Oversized Counter Synced with Scroll */}
-          {activeWork && (
-            <motion.div
-              style={{ y: numeralY }}
-              className="hidden lg:block pt-3 border-t border-black/10 will-change-transform"
-            >
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <div className="font-display text-7xl font-extrabold tracking-tighter text-[#141413]/12 select-none">
-                    {activeWork.num}
-                  </div>
-                  <p className="font-mono text-xs text-[#e13c14] -mt-3 font-medium">
-                    NOW VIEWING · {activeWork.codename}
-                  </p>
-                </div>
-
-                {/* Vertical scroll progression spine within Section 03 */}
-                <div className="w-1 h-16 rounded-full bg-black/8 overflow-hidden shrink-0">
-                  <motion.div
-                    style={{ scaleY: railScaleY }}
-                    className="w-full h-full bg-[#e13c14] origin-top"
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2">
             {CATEGORIES.map((cat) => (
-              <motion.button
+              <button
                 key={cat}
                 type="button"
-                whileHover={reducedMotion ? undefined : { y: -2 }}
-                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+                data-cursor-label="FILTER"
                 onClick={() => setFilter(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 transition-colors ${
                   filter === cat
-                    ? 'bg-[#141413] text-[#f5f3ee] border-[#141413]'
-                    : 'bg-white text-[#57534e] border-black/10 hover:text-[#141413] hover:border-black/35'
+                    ? 'bg-[#080908] text-[#DFFF00] border-[#080908]'
+                    : 'bg-transparent text-[#080908] border-[#080908]/30 hover:border-[#080908]'
                 }`}
               >
                 {cat}
-              </motion.button>
+              </button>
             ))}
           </div>
         </div>
 
-        {/* Right Architectural Card Stack with Hover Sweep & Scroll Reveal */}
-        <div className="lg:col-span-8 space-y-6">
-          <AnimatePresence mode="popLayout">
-            {items.map((project, idx) => (
-              <WorkCardItem
+        {/* Desktop Scrub Telemetry Bar */}
+        <div className="hidden lg:flex items-center justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]/75">
+          <span>SCROLL TO GLIDE ACROSS PROJECTS ({items.length})</span>
+          <div className="w-56 h-1.5 rounded-full bg-[#080908]/15 overflow-hidden">
+            <div
+              style={{ width: `${Math.max(10, Math.round(progress * 100))}%` }}
+              className="h-full bg-[#080908] transition-[width] duration-75"
+            />
+          </div>
+        </div>
+
+        {/* Pinned Horizontal Viewport (Desktop lg+) / Responsive Vertical Stack (Mobile/Tablet) */}
+        <div ref={stageRef} className="w-full overflow-x-clip">
+          <div
+            ref={trackRef}
+            className="flex flex-col lg:flex-row lg:w-max gap-6 lg:gap-8 items-stretch will-change-transform"
+          >
+            {items.map((project) => (
+              <article
                 key={project.id}
-                project={project}
-                idx={idx}
-                reducedMotion={reducedMotion}
-                onSelectProject={onSelectProject}
-              />
+                onClick={() => onSelectProject(project)}
+                data-cursor-label="INSPECT"
+                className="group cursor-pointer w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 lg:hover:-translate-y-1"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-6 space-y-4">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
+                      <span className="font-bold text-[#080908] bg-[#DFFF00] px-2.5 py-0.5 rounded-full">
+                        {project.num}
+                      </span>
+                      <span className="text-[#DFFF00]/80 font-semibold">{project.statusTag}</span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#DFFF00] break-words">
+                        {project.codename}
+                      </h3>
+                      <p className="text-sm font-semibold mt-1 text-[#FFF8E8]/90">{project.tagline}</p>
+                    </div>
+
+                    <p className="text-sm leading-relaxed text-[#FFF8E8]/78">
+                      {project.shortDescription}
+                    </p>
+
+                    <ul className="space-y-1.5 text-xs text-[#FFF8E8]/75">
+                      {project.highlights.map((h) => (
+                        <li key={h} className="flex items-start gap-2">
+                          <span className="text-[#DFFF00] font-bold">▸</span>
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="lg:col-span-6 space-y-4">
+                    <ProjectVisualPreview projectId={project.id} reducedMotion={reducedMotion} />
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2.5 py-1 rounded-full border border-[#DFFF00]/25 bg-[#141612] font-mono text-[10px] font-medium text-[#DFFF00]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      data-cursor-label="GITHUB"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#DFFF00] text-[#080908] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#FFF8E8] transition-colors"
+                    >
+                      <Github className="w-3.5 h-3.5" />
+                      <span>{project.githubLabel}</span>
+                    </a>
+
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        data-cursor-label="PR"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#DFFF00]/45 text-[#DFFF00] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+                      >
+                        <span>{project.id === 'openvino-keras-prs' ? 'Keras PR #24409' : 'Inspect Link'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#DFFF00] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    <span>Open Dossier</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </article>
             ))}
-          </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

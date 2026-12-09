@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { LAB_DISCIPLINES } from '../../data/worksData';
@@ -7,20 +7,19 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 const MARQUEE_TAGS = [
   'OpenAI / Gemini APIs',
   'LangChain & RAG',
-  'OpenVINO GenAI',
+  'OpenVINO GenAI C++',
   'Keras Tensor Ops',
   'AutoML (7 Families)',
-  'Python',
-  'TypeScript',
-  'Next.js 16',
-  'React 19',
-  'FastAPI',
-  'Polars',
+  'Next.js 16 + React 19',
+  'FastAPI + Polars',
+  'Three.js + GLSL Shaders',
+  'GSAP ScrollTrigger',
   'SQLite / MySQL',
 ];
 
 export const LaboratorySection: React.FC = () => {
   const secRef = useRef<HTMLElement>(null);
+  const [focusedId, setFocusedId] = useState<string>(LAB_DISCIPLINES[0].id);
   const reducedMotion = usePrefersReducedMotion();
 
   const { scrollYProgress } = useScroll({
@@ -30,38 +29,32 @@ export const LaboratorySection: React.FC = () => {
 
   const ribbonX1 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [95, -95]);
   const ribbonX2 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-95, 95]);
-  const centerColY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [22, -22]);
-  const outerColY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-10, 10]);
 
   return (
     <section
       id="laboratory"
       ref={secRef}
       data-section-index="3"
-      className="relative z-10 w-full px-5 sm:px-8 md:px-14 py-20 md:py-28 border-t border-black/8 overflow-x-clip"
+      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-24 sm:py-28 px-5 sm:px-8 md:px-14 border-t-2 border-[#DFFF00] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto space-y-10">
-        {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-black/10 pb-6">
+      <div className="max-w-7xl mx-auto space-y-12">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
           <div>
-            <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#e13c14] mb-3">
-              <span>04</span>
-              <span className="h-px w-8 bg-[#e13c14]/50" />
-              <span>AI DEPTH &amp; ENGINEERING STACK</span>
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#DFFF00] mb-3">
+              04 // LABORATORY
             </div>
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#141413]">
-              Disciplines in{' '}
-              <span className="font-organic-serif font-medium text-[#57534e]">Practice</span>
+            <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-5xl text-[#FFF8E8]">
+              Technical <span className="text-[#DFFF00]">Capabilities</span>
             </h2>
           </div>
 
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#78716c]">
-            AI SYSTEMS · FULL-STACK · FREELANCE
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FFF8E8]/60">
+            VERIFIED STACK · ALL NODES ACTIVE
           </span>
         </div>
 
-        {/* Dual Opposite-Direction Scroll-Driven Parallax Ribbon */}
-        <div className="space-y-2.5 overflow-hidden py-2 select-none">
+        {/* High-Contrast Acid Yellow & Void Black Scroll Ribbons */}
+        <div className="space-y-2.5 overflow-hidden py-1 select-none">
           <motion.div
             style={{ x: ribbonX1 }}
             className="flex items-center gap-3 whitespace-nowrap will-change-transform"
@@ -69,7 +62,7 @@ export const LaboratorySection: React.FC = () => {
             {[...MARQUEE_TAGS, ...MARQUEE_TAGS].map((tag, i) => (
               <span
                 key={`r1-${tag}-${i}`}
-                className="px-4 py-1.5 rounded-full border border-black/10 bg-white font-mono text-xs text-[#44403c] shadow-xs hover:border-[#e13c14] hover:text-[#e13c14] transition-colors"
+                className="px-4 py-1.5 rounded-full bg-[#DFFF00] text-[#080908] font-mono text-xs font-bold uppercase tracking-wider"
               >
                 {tag}
               </span>
@@ -83,7 +76,7 @@ export const LaboratorySection: React.FC = () => {
             {[...MARQUEE_TAGS.slice().reverse(), ...MARQUEE_TAGS.slice().reverse()].map((tag, i) => (
               <span
                 key={`r2-${tag}-${i}`}
-                className="px-4 py-1.5 rounded-full border border-black/8 bg-[#ece9e0] font-mono text-xs text-[#57534e]"
+                className="px-4 py-1.5 rounded-full border border-white/20 bg-[#111310] text-[#FFF8E8] font-mono text-xs uppercase tracking-wider"
               >
                 {tag}
               </span>
@@ -91,72 +84,86 @@ export const LaboratorySection: React.FC = () => {
           </motion.div>
         </div>
 
-        {/* 3-Column Parallax Bento Grid */}
+        {/* Clean Interactive Capability Matrix */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {LAB_DISCIPLINES.map((item, idx) => {
+            const active = focusedId === item.id;
             const isAiCore = item.id === 'genai' || item.id === 'ai-ml';
-            const colY = idx % 3 === 1 ? centerColY : outerColY;
 
             return (
               <motion.div
                 key={item.id}
-                style={{ y: colY }}
-                initial={reducedMotion ? false : { opacity: 0, y: 28 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.14 }}
-                transition={{ duration: 0.5, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="will-change-transform"
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.05 }}
+                onMouseEnter={() => setFocusedId(item.id)}
+                onClick={() => setFocusedId(item.id)}
+                data-cursor-label="NODE"
+                className={`group cursor-pointer relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 border-2 transition-all duration-300 ${
+                  active
+                    ? 'bg-[#141612] border-[#DFFF00] -translate-y-1'
+                    : 'bg-[#0c0d0c] border-white/15 hover:border-[#DFFF00]/60'
+                }`}
               >
-                <div className="group relative h-full rounded-3xl border border-black/10 bg-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_6px_26px_rgba(20,20,19,0.03)] hover:-translate-y-1.5 hover:border-[#e13c14]/50 hover:shadow-[0_22px_50px_rgba(20,20,19,0.09)] transition-all duration-300">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#e13c14]">
-                        {item.num}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-[#DFFF00]">
+                      {item.num}
+                    </span>
+                    {isAiCore ? (
+                      <span className="rounded-full bg-[#DFFF00] text-[#080908] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider">
+                        AI CORE
                       </span>
-                      {isAiCore ? (
-                        <span className="rounded-full bg-[#e13c14]/10 border border-[#e13c14]/25 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e13c14]">
-                          AI Core
-                        </span>
-                      ) : (
-                        <span className="h-2 w-2 rounded-full bg-black/10 group-hover:bg-[#e13c14] transition-colors" />
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#141413] group-hover:text-[#e13c14] transition-colors">
-                        {item.category}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#57534e]">
-                        {item.essence}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {item.tokens.map((token) => (
-                        <span
-                          key={token}
-                          className="px-2.5 py-1 rounded-full bg-[#f5f3ee] border border-black/8 font-mono text-[11px] text-[#292524] group-hover:border-[#e13c14]/30 group-hover:bg-white transition-colors"
-                        >
-                          {token}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-black/8 space-y-2">
-                    <p className="text-xs leading-relaxed text-[#57534e]">{item.proofNote}</p>
-                    {item.proofUrl && (
-                      <a
-                        href={item.proofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-[#e13c14] hover:underline font-semibold"
-                      >
-                        <span>Verify on GitHub</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </a>
+                    ) : (
+                      <span
+                        className={`h-2 w-2 rounded-full transition-colors ${
+                          active ? 'bg-[#FF5A1F]' : 'bg-white/20 group-hover:bg-[#DFFF00]'
+                        }`}
+                      />
                     )}
                   </div>
+
+                  <div>
+                    <h3 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#FFF8E8] group-hover:text-[#DFFF00] transition-colors">
+                      {item.category}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#FFF8E8]/75">
+                      {item.essence}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {item.tokens.map((token) => (
+                      <span
+                        key={token}
+                        className={`px-2.5 py-1 rounded-full border font-mono text-[11px] transition-colors ${
+                          active
+                            ? 'bg-[#080908] border-[#DFFF00]/45 text-[#DFFF00]'
+                            : 'bg-[#080908]/80 border-white/10 text-[#FFF8E8]/80'
+                        }`}
+                      >
+                        {token}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/10 space-y-2">
+                  <p className="text-xs leading-relaxed text-[#FFF8E8]/70">{item.proofNote}</p>
+                  {item.proofUrl && (
+                    <a
+                      href={item.proofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      data-cursor-label="VERIFY"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-[#DFFF00] hover:underline font-bold"
+                    >
+                      <span>Verify on GitHub</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
                 </div>
               </motion.div>
             );

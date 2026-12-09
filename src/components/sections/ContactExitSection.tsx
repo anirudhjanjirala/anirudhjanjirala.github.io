@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, Github, Mail, Send, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Mail, Send } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
@@ -49,7 +49,7 @@ export const ContactExitSection: React.FC = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard permission declined — ignored cleanly
+      // Clipboard declined
     }
   };
 
@@ -57,7 +57,7 @@ export const ContactExitSection: React.FC = () => {
     e.preventDefault();
     setError(null);
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setError('Please complete your name, email address, and message — or click Open in Gmail below.');
+      setError('Please enter your name, email address, and message — or click Open in Gmail.');
       return;
     }
 
@@ -82,7 +82,7 @@ export const ContactExitSection: React.FC = () => {
       setEmail('');
       setMessage('');
     } catch {
-      setError('Direct delivery hit a network block — click "Open in Gmail" right below for instant pre-filled compose.');
+      setError('Direct delivery hit a network block — click "Open in Gmail" below for instant compose.');
     } finally {
       setSending(false);
     }
@@ -92,10 +92,10 @@ export const ContactExitSection: React.FC = () => {
     <footer
       id="exit"
       data-section-index="6"
-      className="relative z-10 w-full px-5 sm:px-8 md:px-14 pt-20 pb-12 border-t border-black/10 bg-[#efede6]"
+      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-24 pb-12 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        {/* Left: Strictly Bounded Display Text + Instant Direct Email Controls */}
+        {/* Left: Closing Statement & Single Non-Duplicated Contact Links */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -103,42 +103,26 @@ export const ContactExitSection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="lg:col-span-6 space-y-6 min-w-0"
         >
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em]">
-            <span className="text-[#e13c14] font-semibold">07</span>
-            <span className="h-px w-8 bg-[#e13c14]/50" />
-            <span className="text-[#e13c14]">CONTACT · DIRECT GMAIL</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#16a34a]/10 border border-[#16a34a]/25 px-3 py-1 text-[10px] font-semibold text-[#15803d]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
-              Open for Freelance
-            </span>
+          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#080908]/75">
+            07 // EXIT · CONTACT
           </div>
 
-          <h2 className="font-display font-extrabold tracking-tight text-[#141413] leading-[0.98] text-[clamp(2.25rem,4.5vw,4.1rem)] break-words">
+          <h2 className="font-display font-extrabold uppercase tracking-tight text-[#080908] leading-[0.92] text-[clamp(2.4rem,5vw,4.5rem)] break-words">
             LET&apos;S BUILD SOMETHING THAT{' '}
-            <span className="font-organic-serif lowercase font-medium text-[#e13c14]">
-              ships cleanly.
+            <span className="inline-block bg-[#080908] text-[#DFFF00] px-2.5">
+              COMES ALIVE.
             </span>
           </h2>
 
-          <p className="text-sm sm:text-base text-[#57534e] leading-relaxed max-w-lg">
-            Open for freelance AI agents, custom Next.js / FastAPI web builds, and full-time engineering roles — message me right here or compose directly in Gmail.
+          <p className="text-sm sm:text-base text-[#080908]/85 font-medium leading-relaxed max-w-lg">
+            Open for freelance AI systems, interactive full-stack web builds, and software engineering roles. Transmit directly using the composer or reach me via GitHub &amp; Email.
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             <a
-              href={gmailComposeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#e13c14] px-4 py-2.5 font-mono text-xs font-semibold text-white hover:bg-[#c5320f] transition-colors shadow-xs"
-            >
-              <Mail className="w-4 h-4" />
-              <span>Open in Gmail</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-
-            <a
               href={mailtoUrl}
-              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2.5 font-mono text-xs text-[#141413] hover:border-[#e13c14] hover:text-[#e13c14] transition-colors"
+              data-cursor-label="MAIL"
+              className="inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-semibold hover:bg-transparent hover:text-[#080908] transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{VOID_PROFILE.email}</span>
@@ -147,9 +131,10 @@ export const ContactExitSection: React.FC = () => {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 py-2.5 font-mono text-xs text-[#44403c] hover:text-[#141413] hover:border-black/40 transition-colors"
+              data-cursor-label="COPY"
+              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#16a34a]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy Email'}</span>
             </button>
 
@@ -157,7 +142,8 @@ export const ContactExitSection: React.FC = () => {
               href={VOID_PROFILE.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 py-2.5 font-mono text-xs text-[#44403c] hover:text-[#141413] hover:border-black/40 transition-colors"
+              data-cursor-label="GITHUB"
+              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
             >
               <Github className="w-4 h-4" />
               <span>GitHub</span>
@@ -166,38 +152,37 @@ export const ContactExitSection: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Right: Clean White Direct Email Card */}
+        {/* Right: Clean Obsidian Direct Email Composer */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6, delay: 0.08 }}
-          className="lg:col-span-6 rounded-3xl border border-black/10 bg-white p-6 sm:p-8 shadow-[0_14px_44px_rgba(20,20,19,0.06)]"
+          className="lg:col-span-6 rounded-3xl border-2 border-[#080908] bg-[#080908] text-[#FFF8E8] p-6 sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#78716c]">
-              <Sparkles className="w-3.5 h-3.5 text-[#e13c14]" />
-              <span>Direct Gmail Composer</span>
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#15803d]">
-              Replies to your inbox
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFFF00]">
+              DIRECT SIGNAL // GMAIL COMPOSER
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/55">
+              OPEN FOR FREELANCE
             </span>
           </div>
 
           {sent ? (
             <div className="py-8 space-y-4">
-              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#16a34a] font-semibold">
+              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#DFFF00] font-bold">
                 <Check className="w-4 h-4" />
                 <span>Delivered to {VOID_PROFILE.email}</span>
               </div>
-              <p className="text-sm text-[#44403c] leading-relaxed">
-                Sent straight to my Gmail inbox. Need an urgent reply? You can also open a pre-filled thread directly in Gmail.
+              <p className="text-sm text-[#FFF8E8]/80 leading-relaxed">
+                Your transmission has been sent directly to Gmail. Need an immediate thread? Open pre-filled Gmail compose below.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setSent(false)}
-                  className="rounded-full bg-[#141413] px-5 py-2.5 font-mono text-xs font-medium text-white hover:bg-[#e13c14] transition-colors"
+                  className="rounded-full bg-[#DFFF00] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#080908] hover:bg-[#FFF8E8] transition-colors"
                 >
                   Send Another Email
                 </button>
@@ -205,7 +190,7 @@ export const ContactExitSection: React.FC = () => {
                   href={gmailComposeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#f5f3ee] px-4 py-2.5 font-mono text-xs text-[#141413] hover:border-[#e13c14] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFFF00] px-4 py-2.5 font-mono text-xs font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
                 >
                   <span>Open in Gmail</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -214,10 +199,9 @@ export const ContactExitSection: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Quick 1-Click Project / Inquiry Selector */}
               <div>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-[#57534e] mb-2">
-                  Project / Inquiry Type
+                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-2">
+                  Select Inquiry Node
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {INQUIRY_TOPICS.map((item) => (
@@ -225,10 +209,10 @@ export const ContactExitSection: React.FC = () => {
                       key={item}
                       type="button"
                       onClick={() => setTopic(item)}
-                      className={`px-3 py-1 rounded-full font-mono text-[11px] border transition-colors ${
+                      className={`px-3 py-1 rounded-full font-mono text-[11px] font-bold border transition-colors ${
                         topic === item
-                          ? 'bg-[#141413] text-white border-[#141413]'
-                          : 'bg-[#f5f3ee] text-[#44403c] border-black/10 hover:border-black/35'
+                          ? 'bg-[#DFFF00] text-[#080908] border-[#DFFF00]'
+                          : 'bg-[#141612] text-[#FFF8E8]/80 border-white/15 hover:border-[#DFFF00]'
                       }`}
                     >
                       {item}
@@ -239,7 +223,7 @@ export const ContactExitSection: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="void-name" className="block font-mono text-[11px] uppercase tracking-wider text-[#57534e] mb-1.5">
+                  <label htmlFor="void-name" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
                     Name
                   </label>
                   <input
@@ -249,12 +233,12 @@ export const ContactExitSection: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full rounded-xl border border-black/15 bg-[#f9f8f5] px-4 py-2.5 text-sm text-[#141413] placeholder:text-[#a8a29e] focus:border-[#e13c14] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="void-email" className="block font-mono text-[11px] uppercase tracking-wider text-[#57534e] mb-1.5">
+                  <label htmlFor="void-email" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
                     Email
                   </label>
                   <input
@@ -264,13 +248,13 @@ export const ContactExitSection: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your@email.com"
-                    className="w-full rounded-xl border border-black/15 bg-[#f9f8f5] px-4 py-2.5 text-sm text-[#141413] placeholder:text-[#a8a29e] focus:border-[#e13c14] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="void-message" className="block font-mono text-[11px] uppercase tracking-wider text-[#57534e] mb-1.5">
+                <label htmlFor="void-message" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
                   Message
                 </label>
                 <textarea
@@ -279,28 +263,30 @@ export const ContactExitSection: React.FC = () => {
                   rows={3}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share your freelance AI/web project scope, timeline, or engineering role..."
-                  className="w-full rounded-xl border border-black/15 bg-[#f9f8f5] px-4 py-2.5 text-sm text-[#141413] placeholder:text-[#a8a29e] focus:border-[#e13c14] focus:bg-white focus:outline-none resize-none"
+                  placeholder="Tell me what intelligent system or product we are building..."
+                  className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none resize-none"
                 />
               </div>
 
-              {error && <p className="font-mono text-xs text-[#e13c14]">{error}</p>}
+              {error && <p className="font-mono text-xs text-[#FF5A1F]">{error}</p>}
 
               <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                 <button
                   type="submit"
                   disabled={sending}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#141413] py-3 px-5 font-mono text-xs font-semibold uppercase tracking-[0.15em] text-white hover:bg-[#e13c14] disabled:opacity-60 transition-colors"
+                  data-cursor-label="SEND"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#DFFF00] py-3 px-5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-[#080908] hover:bg-[#FFF8E8] disabled:opacity-60 transition-colors"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{sending ? 'Sending Direct...' : 'Send Direct Email'}</span>
+                  <span>{sending ? 'Transmitting...' : 'Send Direct Email'}</span>
                 </button>
 
                 <a
                   href={gmailComposeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/15 bg-[#f5f3ee] py-3 px-4 font-mono text-xs font-semibold text-[#141413] hover:border-[#e13c14] hover:text-[#e13c14] transition-colors"
+                  data-cursor-label="GMAIL"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DFFF00]/50 bg-[#141612] py-3 px-4 font-mono text-xs font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Open in Gmail</span>
@@ -311,9 +297,9 @@ export const ContactExitSection: React.FC = () => {
         </motion.div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 mt-14 border-t border-black/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#78716c]">
+      <div className="max-w-7xl mx-auto pt-8 mt-14 border-t-2 border-[#080908]/20 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]/80">
         <span>© {new Date().getFullYear()} ANIRUDH JANJIRALA</span>
-        <span>OPEN FOR FREELANCE · HYDERABAD, INDIA · GITHUB PAGES</span>
+        <span>HYDERABAD, INDIA · GITHUB PAGES</span>
       </div>
     </footer>
   );
