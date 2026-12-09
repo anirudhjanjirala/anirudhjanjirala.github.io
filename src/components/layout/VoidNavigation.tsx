@@ -14,8 +14,6 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
   const [menuOpen, setMenuOpen] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
 
-  const currentMeta = SECTION_INDEX.find((s) => s.id === activeSection) ?? SECTION_INDEX[0];
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false);
@@ -32,16 +30,14 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
   return (
     <>
       {/* Minimal Fixed Pill Navigation — Solid Opaque Obsidian Over All Sections */}
-      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-5 flex items-center justify-between gap-2">
+      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-4 flex items-center justify-between gap-2">
         <button
           type="button"
           data-cursor-label="TOP"
           onClick={() => handleGo('awakening')}
-          className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
+          className="pointer-events-auto inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/45 px-3.5 sm:px-4 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
         >
-          <span>ANIRUDH</span>
-          <span className="opacity-50">·</span>
-          <span className="truncate max-w-[92px] sm:max-w-none">{currentMeta.label}</span>
+          <span>ANIRUDH JANJIRALA</span>
         </button>
 
         <nav

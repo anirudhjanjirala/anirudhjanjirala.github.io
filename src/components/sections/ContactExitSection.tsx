@@ -92,11 +92,12 @@ export const ContactExitSection: React.FC = () => {
     <footer
       id="exit"
       data-section-index="6"
-      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-0 pb-12 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
+      data-slide-scroll="true"
+      className="relative w-full h-full bg-[#DFFF00] text-[#080908] pt-14 sm:pt-16 pb-16 symbiote-grid-acid overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-between"
     >
       {/* Full-Width Cinema Ticker Ribbon */}
-      <div className="w-full bg-[#080908] text-[#DFFF00] border-b-2 border-[#080908] py-2.5 sm:py-3 overflow-hidden mb-10 sm:mb-16 select-none">
-        <div className="flex w-max whitespace-nowrap animate-cinema-marquee font-mono text-xs font-bold uppercase tracking-[0.22em]">
+      <div className="w-full bg-[#080908] text-[#DFFF00] border-y-2 border-[#080908] py-1.5 sm:py-2 overflow-hidden shrink-0 select-none">
+        <div className="flex w-max whitespace-nowrap animate-cinema-marquee font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">
           <span className="pr-10">
             OPEN FOR FREELANCE PROJECTS · AI SYSTEMS &amp; ENGINEERING ROLES · LET&apos;S BUILD SOMETHING THAT COMES ALIVE ·
           </span>
@@ -106,139 +107,133 @@ export const ContactExitSection: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-5 sm:px-8 md:px-14">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        {/* Left: Closing Statement & Single Non-Duplicated Contact Links */}
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="lg:col-span-6 space-y-6 min-w-0"
-        >
-          <div className="inline-block bg-[#080908] text-[#DFFF00] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em]">
-            07 // EXIT · CONTACT
-          </div>
-
-          <h2 className="font-comic-display uppercase tracking-wider text-[#080908] leading-[0.92] text-[clamp(2.8rem,6vw,5.4rem)] drop-shadow-[3px_3px_0_#FFF8E8] break-words">
-            LET&apos;S BUILD SOMETHING THAT{' '}
-            <span className="inline-block bg-[#080908] text-[#DFFF00] px-3 -rotate-1">
-              COMES ALIVE.
-            </span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#080908]/85 font-medium leading-relaxed max-w-lg">
-            Open for freelance AI systems, interactive full-stack web builds, and software engineering roles. Transmit directly using the composer or reach me via GitHub &amp; Email.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <a
-              href={mailtoUrl}
-              data-magnetic
-              data-cursor-label="MAIL"
-              className="inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-semibold hover:bg-transparent hover:text-[#080908] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>{VOID_PROFILE.email}</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              data-magnetic
-              data-cursor-label="COPY"
-              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-            >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied' : 'Copy Email'}</span>
-            </button>
-
-            <a
-              href={VOID_PROFILE.github}
-              target="_blank"
-              rel="noreferrer"
-              data-magnetic
-              data-cursor-label="GITHUB"
-              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-            >
-              <Github className="w-4 h-4" />
-              <span>GitHub</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-
-            <a
-              href={VOID_PROFILE.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              data-magnetic
-              data-cursor-label="LINKEDIN"
-              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-            >
-              <Linkedin className="w-4 h-4" />
-              <span>LinkedIn</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </motion.div>
-
-        {/* Right: Clean Obsidian Comic Panel Email Composer */}
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.08 }}
-          className="lg:col-span-6 rounded-3xl border-[3px] border-[#080908] shadow-[5px_5px_0_#080908] sm:shadow-[8px_8px_0_#080908] bg-[#080908] text-[#FFF8E8] p-5 sm:p-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFFF00]">
-              DIRECT SIGNAL // GMAIL COMPOSER
-            </span>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/55">
-              OPEN FOR FREELANCE
-            </span>
-          </div>
-
-          {sent ? (
-            <div className="py-8 space-y-4">
-              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#DFFF00] font-bold">
-                <Check className="w-4 h-4" />
-                <span>Delivered to {VOID_PROFILE.email}</span>
-              </div>
-              <p className="text-sm text-[#FFF8E8]/80 leading-relaxed">
-                Your transmission has been sent directly to Gmail. Need an immediate thread? Open pre-filled Gmail compose below.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSent(false)}
-                  className="rounded-full bg-[#DFFF00] px-5 py-2.5 font-mono text-xs font-bold uppercase text-[#080908] hover:bg-[#FFF8E8] transition-colors"
-                >
-                  Send Another Email
-                </button>
-                <a
-                  href={gmailComposeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFFF00] px-4 py-2.5 font-mono text-xs font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
-                >
-                  <span>Open in Gmail</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
+      <div className="px-4 sm:px-8 md:px-10 md:pr-14 my-auto py-2">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center">
+          {/* Left: Closing Statement & Single Non-Duplicated Contact Links */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.16 }}
+            className="md:col-span-6 space-y-2.5 sm:space-y-3.5 min-w-0"
+          >
+            <div className="inline-block bg-[#080908] text-[#DFFF00] px-3 py-0.5 -rotate-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
+              07 // EXIT · CONTACT
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-2">
-                  Select Inquiry Node
-                </span>
+
+            <h2 data-magnetic className="font-comic-display uppercase tracking-wider text-[#080908] leading-[0.92] text-[clamp(1.9rem,4.6vw,4.3rem)] drop-shadow-[3px_3px_0_#FFF8E8] break-words cursor-default">
+              LET&apos;S BUILD SOMETHING THAT{' '}
+              <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 -rotate-1">
+                COMES ALIVE.
+              </span>
+            </h2>
+
+            <p className="text-[11px] sm:text-xs md:text-sm text-[#080908]/85 font-medium leading-relaxed max-w-lg">
+              Open for freelance AI systems, interactive full-stack web builds, and software engineering roles. Transmit directly using the composer or reach me via GitHub, LinkedIn &amp; Email.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
+              <a
+                href={mailtoUrl}
+                data-magnetic
+                data-cursor-label="MAIL"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold hover:bg-transparent hover:text-[#080908] transition-colors"
+              >
+                <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <span className="truncate max-w-[180px] sm:max-w-none">{VOID_PROFILE.email}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopy}
+                data-magnetic
+                data-cursor-label="COPY"
+                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
+              >
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+
+              <a
+                href={VOID_PROFILE.github}
+                target="_blank"
+                rel="noreferrer"
+                data-magnetic
+                data-cursor-label="GITHUB"
+                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
+              >
+                <Github className="w-3 h-3" />
+                <span>GitHub</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+
+              <a
+                href={VOID_PROFILE.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                data-magnetic
+                data-cursor-label="LINKEDIN"
+                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
+              >
+                <Linkedin className="w-3 h-3" />
+                <span>LinkedIn</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right: Clean Obsidian Comic Panel Email Composer */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.2 }}
+            className="md:col-span-6 rounded-2xl sm:rounded-3xl border-[3px] border-[#080908] shadow-[5px_5px_0_#080908] bg-[#080908] text-[#FFF8E8] p-3.5 sm:p-5 lg:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#DFFF00]">
+                DIRECT SIGNAL // GMAIL COMPOSER
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-wider text-[#FFF8E8]/60">
+                OPEN FOR FREELANCE
+              </span>
+            </div>
+
+            {sent ? (
+              <div className="py-5 space-y-3">
+                <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#DFFF00] font-bold">
+                  <Check className="w-4 h-4" />
+                  <span>Delivered to {VOID_PROFILE.email}</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#FFF8E8]/80 leading-relaxed">
+                  Your transmission has been sent directly to Gmail. Need an immediate thread? Open pre-filled Gmail compose below.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSent(false)}
+                    className="rounded-full bg-[#DFFF00] px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#080908] hover:bg-[#FFF8E8] transition-colors"
+                  >
+                    Send Another Email
+                  </button>
+                  <a
+                    href={gmailComposeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#DFFF00] px-4 py-2 font-mono text-[11px] font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+                  >
+                    <span>Open in Gmail</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   {INQUIRY_TOPICS.map((item) => (
                     <button
                       key={item}
                       type="button"
                       onClick={() => setTopic(item)}
-                      className={`px-3 py-1 rounded-full font-mono text-[11px] font-bold border transition-colors ${
+                      className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border transition-colors ${
                         topic === item
                           ? 'bg-[#DFFF00] text-[#080908] border-[#DFFF00]'
                           : 'bg-[#141612] text-[#FFF8E8]/80 border-white/15 hover:border-[#DFFF00]'
@@ -248,90 +243,91 @@ export const ContactExitSection: React.FC = () => {
                     </button>
                   ))}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label htmlFor="void-name" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
-                    Name
-                  </label>
-                  <input
-                    id="void-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
-                  />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="void-name" className="block font-mono text-[9px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1">
+                      Name
+                    </label>
+                    <input
+                      id="void-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full rounded-xl border border-white/20 bg-[#141612] px-3 py-1.5 text-xs sm:text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="void-email" className="block font-mono text-[9px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1">
+                      Email
+                    </label>
+                    <input
+                      id="void-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="your@email.com"
+                      className="w-full rounded-xl border border-white/20 bg-[#141612] px-3 py-1.5 text-xs sm:text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label htmlFor="void-email" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
-                    Email
+                  <label htmlFor="void-message" className="block font-mono text-[9px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1">
+                    Message
                   </label>
-                  <input
-                    id="void-email"
-                    type="email"
+                  <textarea
+                    id="void-message"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
-                    className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none"
+                    rows={2}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tell me what intelligent system or product we are building..."
+                    className="w-full rounded-xl border border-white/20 bg-[#141612] px-3 py-1.5 text-xs sm:text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none resize-none"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label htmlFor="void-message" className="block font-mono text-[10px] uppercase tracking-wider text-[#FFF8E8]/65 mb-1.5">
-                  Message
-                </label>
-                <textarea
-                  id="void-message"
-                  required
-                  rows={3}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me what intelligent system or product we are building..."
-                  className="w-full rounded-xl border border-white/20 bg-[#141612] px-4 py-2.5 text-sm text-[#FFF8E8] placeholder:text-[#FFF8E8]/35 focus:border-[#DFFF00] focus:outline-none resize-none"
-                />
-              </div>
+                {error && <p className="font-mono text-[10px] text-[#DFFF00]">{error}</p>}
 
-              {error && <p className="font-mono text-xs text-[#DFFF00]">{error}</p>}
+                <div className="flex flex-col sm:flex-row gap-2 pt-0.5">
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    data-magnetic
+                    data-cursor-label="SEND"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#DFFF00] py-2 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#080908] hover:bg-[#FFF8E8] disabled:opacity-60 transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{sending ? 'Transmitting...' : 'Send Direct Email'}</span>
+                  </button>
 
-              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <button
-                  type="submit"
-                  disabled={sending}
-                  data-magnetic
-                  data-cursor-label="SEND"
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#DFFF00] py-3 px-5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-[#080908] hover:bg-[#FFF8E8] disabled:opacity-60 transition-colors"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{sending ? 'Transmitting...' : 'Send Direct Email'}</span>
-                </button>
-
-                <a
-                  href={gmailComposeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-magnetic
-                  data-cursor-label="GMAIL"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DFFF00]/50 bg-[#141612] py-3 px-4 font-mono text-xs font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Open in Gmail</span>
-                </a>
-              </div>
-            </form>
-          )}
-        </motion.div>
+                  <a
+                    href={gmailComposeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-magnetic
+                    data-cursor-label="GMAIL"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DFFF00]/50 bg-[#141612] py-2 px-4 font-mono text-[11px] font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Open in Gmail</span>
+                  </a>
+                </div>
+              </form>
+            )}
+          </motion.div>
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 mt-14 border-t-2 border-[#080908]/20 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]/80">
-        <span>© {new Date().getFullYear()} ANIRUDH JANJIRALA</span>
-        <span>HYDERABAD, INDIA · GITHUB PAGES</span>
-      </div>
+      <div className="px-4 sm:px-8 md:px-10 md:pr-14 shrink-0">
+        <div className="max-w-6xl mx-auto pt-1.5 border-t border-[#080908]/20 hidden md:flex items-center justify-between gap-4 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#080908]/75">
+          <span>© {new Date().getFullYear()} ANIRUDH JANJIRALA</span>
+          <span>HYDERABAD, INDIA · GITHUB PAGES</span>
+        </div>
       </div>
     </footer>
   );

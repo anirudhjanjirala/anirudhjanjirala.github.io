@@ -1,71 +1,55 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export const HumanSection: React.FC = () => {
-  const secRef = useRef<HTMLElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 1024 : false,
-  );
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 1024);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: secRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const noParallax = reducedMotion || isMobile;
-  const photoY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [45, -45]);
-  const cardY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [-20, 20]);
 
   return (
     <section
       id="human"
-      ref={secRef}
       data-section-index="5"
-      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-14 sm:py-32 px-4 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-dark overflow-x-clip"
+      data-slide-scroll="true"
+      className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-14 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center">
+      <div className="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 items-center py-1">
         {/* Back Editorial Portrait Plane */}
-        <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 relative">
-          <div className="relative w-full max-w-[350px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2rem] sm:rounded-[2.25rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
-            <motion.div style={{ y: photoY }} className="w-full h-full pt-4 px-2 will-change-transform">
-              <img
-                src="./anirudh-human.webp"
-                alt="Anirudh Janjirala portrait"
-                loading="lazy"
-                className="w-full h-full object-contain object-bottom transition-transform duration-700 group-hover:scale-105"
-              />
-            </motion.div>
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, x: -24, scale: 0.94 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="md:col-start-1 md:col-span-6 md:row-start-1 relative"
+        >
+          <div className="relative w-full max-w-[145px] sm:max-w-[215px] md:max-w-[320px] lg:max-w-[400px] mx-auto md:mx-0 aspect-[4/5] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
+            <img
+              src="./anirudh-human.webp"
+              alt="Anirudh Janjirala portrait"
+              className="w-full h-full pt-3 px-2 object-contain object-bottom transition-transform duration-700 group-hover:scale-105"
+            />
           </div>
-        </div>
+        </motion.div>
 
         {/* Overlapping Contrast Card */}
         <motion.div
-          style={{ y: cardY }}
-          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6 }}
-          className="lg:col-start-6 lg:col-span-7 lg:row-start-1 lg:-ml-4 relative z-10 rounded-[2rem] border-2 border-[#DFFF00] bg-[#080908] text-[#FFF8E8] p-6 sm:p-10 space-y-6 will-change-transform"
+          initial={reducedMotion ? false : { opacity: 0, x: 24, y: 12 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="md:col-start-6 md:col-span-7 md:row-start-1 md:-ml-4 relative z-10 rounded-[1.5rem] sm:rounded-[2rem] border-2 border-[#DFFF00] shadow-[5px_5px_0_#DFFF00] bg-[#080908] text-[#FFF8E8] p-4 sm:p-6 lg:p-8 space-y-3 sm:space-y-4"
         >
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#DFFF00]">
+          <div className="inline-block bg-[#DFFF00] text-[#080908] px-3 py-0.5 -rotate-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
             06 // HUMAN SIDE
           </div>
 
-          <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-4xl lg:text-5xl text-[#FFF8E8] leading-[1.02]">
+          <h2 data-magnetic className="font-comic-display tracking-wider uppercase text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-[#FFF8E8] leading-[0.98] cursor-default">
             A builder wired for{' '}
-            <span className="text-[#DFFF00]">applied AI</span> &amp; relentless verification.
+            <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 -rotate-1">
+              applied AI
+            </span>{' '}
+            &amp; relentless verification.
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm leading-relaxed text-[#FFF8E8]/80">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 text-[11px] sm:text-xs md:text-sm leading-relaxed text-[#FFF8E8]/80">
             <p>
               Computer Science &amp; Engineering graduate (2025) designing AI agents, LLM verification workflows, and reproducible 7-family AutoML pipelines where data integrity comes first.
             </p>
@@ -74,26 +58,26 @@ export const HumanSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/15 font-mono text-xs">
-            <div className="rounded-xl border border-white/15 bg-[#111310] p-3.5">
-              <span className="block text-[10px] text-[#FFF8E8]/55 uppercase tracking-wider">
+          <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/15 font-mono text-[10px] sm:text-xs">
+            <div className="rounded-xl border border-white/15 bg-[#111310] p-2.5 sm:p-3">
+              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
                 Base
               </span>
-              <span className="text-[#FFF8E8] font-bold mt-1 block">{VOID_PROFILE.location}</span>
+              <span className="text-[#FFF8E8] font-bold mt-0.5 block truncate">{VOID_PROFILE.location}</span>
             </div>
 
-            <div className="rounded-xl border border-white/15 bg-[#111310] p-3.5">
-              <span className="block text-[10px] text-[#FFF8E8]/55 uppercase tracking-wider">
+            <div className="rounded-xl border border-white/15 bg-[#111310] p-2.5 sm:p-3">
+              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
                 Specialty
               </span>
-              <span className="text-[#DFFF00] font-bold mt-1 block">AI · ML · Full-Stack</span>
+              <span className="text-[#DFFF00] font-bold mt-0.5 block truncate">AI · ML · Web</span>
             </div>
 
-            <div className="rounded-xl border border-[#DFFF00]/40 bg-[#111310] p-3.5">
-              <span className="block text-[10px] text-[#FFF8E8]/55 uppercase tracking-wider">
-                Availability
+            <div className="rounded-xl border border-[#DFFF00]/45 bg-[#111310] p-2.5 sm:p-3">
+              <span className="block text-[9px] text-[#FFF8E8]/55 uppercase tracking-wider">
+                Status
               </span>
-              <span className="text-[#DFFF00] font-bold mt-1 block">Open for Freelance</span>
+              <span className="text-[#DFFF00] font-bold mt-0.5 block truncate">Freelance Open</span>
             </div>
           </div>
         </motion.div>

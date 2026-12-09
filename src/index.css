@@ -13,21 +13,20 @@
 }
 
 @layer base {
-  html {
-    background-color: #dfff00;
-    color: #080908;
-    font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
-    overflow-x: clip;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  body {
+  html,
+  body,
+  #root {
     margin: 0;
     padding: 0;
-    background-color: #dfff00;
+    width: 100%;
+    height: 100dvh;
+    background-color: #080908;
     color: #080908;
-    overflow-x: clip;
+    font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
