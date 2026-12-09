@@ -101,6 +101,10 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
   const reducedMotion = usePrefersReducedMotion();
   const currentMeta = SECTION_INDEX[activeIndex] ?? SECTION_INDEX[0];
   const progressPct = ((activeIndex + 1) / totalSlides) * 100;
+  const isDarkSlide =
+    activeSection === 'identity' ||
+    activeSection === 'laboratory' ||
+    activeSection === 'human';
 
   return (
     <>
@@ -144,19 +148,36 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
 
       {/* Bottom Slider Revolution Control Dock */}
       <div className="pointer-events-none fixed bottom-2.5 sm:bottom-4 inset-x-2.5 sm:inset-x-8 z-50 flex items-center justify-between gap-1.5 sm:gap-2">
-        {/* Slide Progress Counter Pill */}
-        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/45 px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] shadow-md">
-          <span>
-            {currentMeta.num} / {String(totalSlides).padStart(2, '0')}
-          </span>
-          <span className="hidden sm:inline text-[#FFF8E8]/50">·</span>
-          <span className="hidden sm:inline text-[#FFF8E8]">{currentMeta.label}</span>
-          <span className="hidden sm:inline-block w-16 md:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden">
+        {/* Slide Progress Counter Pill — VenomButton with Slide-Adaptive Color */}
+        <div className="pointer-events-auto">
+          <VenomButton
+            size="xs"
+            onDark={isDarkSlide}
+            strands={5}
+            onClick={() => onSelectSection('awakening')}
+          >
+            <span>
+              {currentMeta.num} / {String(totalSlides).padStart(2, '0')}
+            </span>
+            <span className={`hidden sm:inline ${isDarkSlide ? 'opacity-45' : 'text-[#FFF8E8]/50'}`}>
+              ·
+            </span>
+            <span className={`hidden sm:inline ${isDarkSlide ? 'text-[#080908]' : 'text-[#FFF8E8]'}`}>
+              {currentMeta.label}
+            </span>
             <span
-              style={{ width: `${progressPct}%` }}
-              className="block h-full bg-[#DFFF00] transition-all duration-300"
-            />
-          </span>
+              className={`hidden sm:inline-block w-16 md:w-20 h-1.5 rounded-full overflow-hidden ${
+                isDarkSlide ? 'bg-[#080908]/20' : 'bg-white/15'
+              }`}
+            >
+              <span
+                style={{ width: `${progressPct}%` }}
+                className={`block h-full transition-all duration-300 ${
+                  isDarkSlide ? 'bg-[#080908]' : 'bg-[#DFFF00]'
+                }`}
+              />
+            </span>
+          </VenomButton>
         </div>
 
         {/* Mobile Bullet Dots (Visible on < md) */}
@@ -177,11 +198,12 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
           })}
         </div>
 
-        {/* Prev / Next Arrows */}
+        {/* Prev / Next Arrows — VenomButton with Slide-Adaptive Color */}
         <div className="pointer-events-auto inline-flex items-center gap-2">
           <VenomButton
             size="xs"
-            enableWebGL={false}
+            onDark={isDarkSlide}
+            strands={5}
             onClick={onPrev}
             disabled={activeIndex === 0}
             ariaLabel="Previous slide"
@@ -192,7 +214,8 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
 
           <VenomButton
             size="xs"
-            enableWebGL={false}
+            onDark={isDarkSlide}
+            strands={5}
             onClick={onNext}
             disabled={activeIndex === totalSlides - 1}
             ariaLabel="Next slide"
