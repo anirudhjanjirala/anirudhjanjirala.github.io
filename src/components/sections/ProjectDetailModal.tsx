@@ -44,7 +44,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[70] bg-[#080908]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 md:p-10"
+          className="fixed inset-0 z-[70] bg-[#080908]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
           onClick={onClose}
         >
           <motion.div
@@ -53,9 +53,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#DFFF00] shadow-[0_0_80px_rgba(223,255,0,0.16)] flex flex-col"
+            className="w-full max-w-5xl max-h-[94vh] overflow-hidden rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#DFFF00] shadow-[0_0_80px_rgba(223,255,0,0.16)] flex flex-col"
           >
-            <div className="overflow-y-auto studio-scroll p-5 sm:p-8 space-y-6">
+            <div className="overflow-y-auto studio-scroll p-5 sm:p-7 space-y-4">
             <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
               <div>
                 <span className="inline-block rounded-full bg-[#DFFF00] text-[#080908] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest">
@@ -76,44 +76,50 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               </button>
             </div>
 
-            <ProjectVisualPreview projectId={project.id} reducedMotion={reducedMotion} />
-
-            <p className="text-sm sm:text-base leading-relaxed text-[#FFF8E8]/90">
-              {project.shortDescription}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl bg-[#111310] border border-white/10 p-4 space-y-1.5">
-                <h3 className="font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
-                  Problem Addressed
-                </h3>
-                <p className="text-xs sm:text-sm text-[#FFF8E8]/80 leading-relaxed">
-                  {project.problemStatement}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-6 space-y-4">
+                <p className="text-sm leading-relaxed text-[#FFF8E8]/90">
+                  {project.shortDescription}
                 </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                  <div className="rounded-2xl bg-[#111310] border border-white/10 p-3.5 space-y-1">
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
+                      Problem Addressed
+                    </h3>
+                    <p className="text-xs text-[#FFF8E8]/80 leading-relaxed">
+                      {project.problemStatement}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#111310] border border-white/10 p-3.5 space-y-1">
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
+                      System Implementation
+                    </h3>
+                    <p className="text-xs text-[#FFF8E8]/80 leading-relaxed">
+                      {project.architectureNote}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="rounded-2xl bg-[#111310] border border-white/10 p-4 space-y-1.5">
-                <h3 className="font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
-                  System Implementation
-                </h3>
-                <p className="text-xs sm:text-sm text-[#FFF8E8]/80 leading-relaxed">
-                  {project.architectureNote}
-                </p>
-              </div>
-            </div>
+              <div className="lg:col-span-6 space-y-4">
+                <ProjectVisualPreview projectId={project.id} reducedMotion={reducedMotion} />
 
-            <div className="rounded-2xl bg-[#111310] border border-[#DFFF00]/25 p-5 space-y-2.5">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#DFFF00]">
-                Verified Engineering Highlights
-              </h3>
-              <ul className="space-y-2 text-xs sm:text-sm text-[#FFF8E8]/85">
-                {project.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="text-[#FF5A1F] mt-0.5">▸</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+                <div className="rounded-2xl bg-[#111310] border border-[#DFFF00]/25 p-4 space-y-2">
+                  <h3 className="font-mono text-[10px] uppercase tracking-wider text-[#DFFF00]">
+                    Verified Engineering Highlights
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-[#FFF8E8]/85">
+                    {project.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="text-[#FF5A1F] mt-0.5">▸</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
