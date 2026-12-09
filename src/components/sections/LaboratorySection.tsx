@@ -35,16 +35,16 @@ export const LaboratorySection: React.FC = () => {
       id="laboratory"
       ref={secRef}
       data-section-index="3"
-      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-14 sm:py-28 px-4 sm:px-8 md:px-14 border-t-2 border-[#DFFF00] overflow-x-clip"
+      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] py-14 sm:py-28 px-4 sm:px-8 md:px-14 border-t-2 border-[#DFFF00] symbiote-grid-dark overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#DFFF00] mb-3">
+            <div className="inline-block bg-[#DFFF00] text-[#080908] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-3">
               04 // LABORATORY
             </div>
-            <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-5xl text-[#FFF8E8]">
-              Technical <span className="text-[#DFFF00]">Capabilities</span>
+            <h2 className="font-comic-display tracking-wider uppercase text-4xl sm:text-6xl text-[#FFF8E8]">
+              Technical <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 rotate-1">Capabilities</span>
             </h2>
           </div>
 

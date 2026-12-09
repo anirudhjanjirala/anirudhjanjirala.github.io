@@ -39,7 +39,7 @@ export const IdentitySection: React.FC = () => {
       id="identity"
       ref={secRef}
       data-section-index="1"
-      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] pt-24 pb-24 px-5 sm:px-8 md:px-14 overflow-x-clip"
+      className="relative z-20 w-full bg-[#080908] text-[#FFF8E8] pt-24 pb-24 px-5 sm:px-8 md:px-14 symbiote-grid-dark overflow-x-clip"
     >
       {/* Liquid Transition Crest from Acid Yellow into Void Black */}
       <div className="pointer-events-none absolute -top-px inset-x-0 overflow-hidden leading-none">
@@ -51,15 +51,23 @@ export const IdentitySection: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-6">
         {/* Left Editorial Identity */}
         <motion.div style={{ y: copyY }} className="lg:col-span-7 space-y-7 will-change-transform">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#DFFF00]">
+          <div className="inline-block bg-[#DFFF00] text-[#080908] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em]">
             02 // IDENTITY
           </div>
 
-          <h2 className="font-display font-extrabold tracking-tight text-[#FFF8E8] leading-[0.98] text-[clamp(2.2rem,5vw,4.4rem)]">
+          <motion.h2
+            initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.94 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ type: 'spring', stiffness: 230, damping: 18 }}
+            className="font-comic-display tracking-wider text-[#FFF8E8] leading-[0.95] text-[clamp(2.4rem,5.5vw,4.8rem)]"
+          >
             CURIOUS ABOUT HOW{' '}
-            <span className="text-[#DFFF00]">INTELLIGENCE</span>{' '}
+            <span className="inline-block bg-[#DFFF00] text-[#080908] px-2 -rotate-1">
+              INTELLIGENCE
+            </span>{' '}
             SURVIVES PRODUCTION.
-          </h2>
+          </motion.h2>
 
           <p className="text-base sm:text-lg text-[#FFF8E8]/80 leading-relaxed max-w-2xl">
             I engineer systems where real data integrity, ML reproducibility, and tactile interfaces fuse together — backed directly by open-source code you can verify commit by commit.

@@ -75,10 +75,10 @@ export const WorksShowcase: React.FC = () => {
         {/* Header + Filter Controls */}
         <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#080908]/20 pb-5">
           <div>
-            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#080908]/75 mb-2">
+            <div className="inline-block bg-[#080908] text-[#DFFF00] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-3">
               03 // WORKS &amp; PULL REQUESTS
             </div>
-            <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-5xl text-[#080908]">
+            <h2 className="font-comic-display tracking-wider uppercase text-4xl sm:text-6xl text-[#080908] drop-shadow-[3px_3px_0_#FFF8E8]">
               Verified Repositories
             </h2>
           </div>
@@ -132,7 +132,7 @@ export const WorksShowcase: React.FC = () => {
                 onPointerLeave={(e) => {
                   e.currentTarget.style.transform = '';
                 }}
-                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-2xl sm:rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-300 ease-out will-change-transform"
+                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-2xl sm:rounded-3xl bg-[#080908] text-[#FFF8E8] border-[3px] border-[#080908] shadow-[8px_8px_0_#FFF8E8] p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-300 ease-out will-change-transform"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   <div className="lg:col-span-6 space-y-4">

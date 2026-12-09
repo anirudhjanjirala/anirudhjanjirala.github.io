@@ -16,11 +16,15 @@ export const ProcessSection: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#080908]/20 pb-6">
           <div className="space-y-3">
-            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#080908]/75">
+            <div className="inline-block bg-[#080908] text-[#DFFF00] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em]">
               05 // PROCESS
             </div>
-            <h2 className="font-display font-extrabold tracking-tight uppercase text-3xl sm:text-5xl text-[#080908]">
-              From Idea to Deployed Code.
+            <h2 className="font-comic-display tracking-wider uppercase text-4xl sm:text-6xl text-[#080908] drop-shadow-[3px_3px_0_#FFF8E8]">
+              From Idea to{' '}
+              <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 rotate-1">
+                Deployed
+              </span>{' '}
+              Code.
             </h2>
           </div>
 

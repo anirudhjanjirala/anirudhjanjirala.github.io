@@ -61,27 +61,32 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       {/* Two-Column Hero: Left Typography + Right Visual */}
       <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-4 sm:pt-8 pb-4 sm:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         <div className="lg:col-span-7 space-y-5">
-          <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#080908]/85 leading-relaxed">
+          <motion.div
+            initial={reducedMotion ? false : { scale: 0.8, rotate: -3, opacity: 0 }}
+            animate={{ scale: 1, rotate: -1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 18 }}
+            className="inline-block bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-3.5 py-1 shadow-[4px_4px_0_#FFF8E8] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] leading-relaxed"
+          >
             AI &amp; FULL-STACK ENGINEER · OPEN FOR FREELANCE
-          </div>
+          </motion.div>
 
-          <div className="overflow-hidden">
-            <h1 className="font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.86] text-[#080908] text-[clamp(2.85rem,8vw,7.4rem)]">
+          <div className="overflow-visible">
+            <h1 className="font-comic-display uppercase tracking-wider leading-[0.88] text-[#080908] text-[clamp(3.3rem,10vw,8.6rem)]">
               <motion.span
                 style={{ x: firstLineX }}
-                initial={reducedMotion ? false : { y: 55, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="block will-change-transform"
+                initial={reducedMotion ? false : { scale: 0.72, rotate: -3, y: 35, opacity: 0 }}
+                animate={{ scale: 1, rotate: -1, y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 240, damping: 17 }}
+                className="block will-change-transform drop-shadow-[4px_4px_0_#FFF8E8]"
               >
                 ANIRUDH
               </motion.span>
               <motion.span
                 style={{ x: secondLineX }}
-                initial={reducedMotion ? false : { y: 65, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="block mt-1 will-change-transform"
+                initial={reducedMotion ? false : { scale: 0.72, rotate: 2, y: 40, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0.5, y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 230, damping: 18, delay: 0.08 }}
+                className="block mt-1 will-change-transform drop-shadow-[4px_4px_0_#FFF8E8]"
               >
                 JANJIRALA.
               </motion.span>
@@ -90,16 +95,22 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
 
           <motion.div
             style={{ y: copyY }}
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.14 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.14 }}
             className="space-y-4 pt-1 will-change-transform"
           >
-            <p className="font-display text-lg sm:text-3xl font-extrabold uppercase tracking-tight text-[#080908] leading-[1.08]">
-              I build intelligent things that come alive.
-            </p>
+            <div className="inline-block comic-panel bg-[#FFF8E8] text-[#080908] rounded-2xl px-4 py-3 -rotate-[0.6deg] max-w-xl">
+              <p className="font-display text-lg sm:text-2xl font-extrabold uppercase tracking-tight leading-[1.12]">
+                &ldquo;I build intelligent things that{' '}
+                <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 py-0.5 rotate-1">
+                  come alive.
+                </span>
+                &rdquo;
+              </p>
+            </div>
 
-            <p className="text-sm sm:text-base text-[#080908]/85 font-medium leading-relaxed max-w-lg">
+            <p className="text-sm sm:text-base text-[#080908]/90 font-semibold leading-relaxed max-w-lg">
               Production AI systems, 7-family AutoML pipelines, multi-asset Next.js + FastAPI architectures, and upstream PRs across Intel OpenVINO GenAI, Keras, and Red Hat AAP.
             </p>
 
@@ -109,7 +120,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
                 data-magnetic
                 data-cursor-label="WORKS"
                 onClick={onExploreWorks}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.16em] hover:bg-transparent hover:text-[#080908] transition-colors"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#080908] text-[#DFFF00] comic-panel px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#FFF8E8] hover:text-[#080908] transition-colors"
               >
                 <span>Explore Projects</span>
                 <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
@@ -120,12 +131,12 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
 
         <motion.div
           style={{ y: gifY }}
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.12 }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.92, rotate: 2 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.12 }}
           className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <div className="group w-full max-w-[210px] sm:max-w-[380px] rounded-[1.75rem] sm:rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[5px_5px_0_#080908] sm:shadow-[8px_8px_0_#080908]">
+          <div className="group w-full max-w-[210px] sm:max-w-[380px] rounded-[1.75rem] sm:rounded-[2rem] comic-panel bg-[#DFFF00] overflow-hidden">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"

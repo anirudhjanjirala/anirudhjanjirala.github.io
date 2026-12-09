@@ -116,13 +116,13 @@ export const ContactExitSection: React.FC = () => {
           transition={{ duration: 0.55 }}
           className="lg:col-span-6 space-y-6 min-w-0"
         >
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#080908]/75">
+          <div className="inline-block bg-[#080908] text-[#DFFF00] px-3 py-1 -rotate-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em]">
             07 // EXIT · CONTACT
           </div>
 
-          <h2 className="font-display font-extrabold uppercase tracking-tight text-[#080908] leading-[0.92] text-[clamp(2.4rem,5vw,4.5rem)] break-words">
+          <h2 className="font-comic-display uppercase tracking-wider text-[#080908] leading-[0.92] text-[clamp(2.8rem,6vw,5.4rem)] drop-shadow-[3px_3px_0_#FFF8E8] break-words">
             LET&apos;S BUILD SOMETHING THAT{' '}
-            <span className="inline-block bg-[#080908] text-[#DFFF00] px-2.5">
+            <span className="inline-block bg-[#080908] text-[#DFFF00] px-3 -rotate-1">
               COMES ALIVE.
             </span>
           </h2>
@@ -181,13 +181,13 @@ export const ContactExitSection: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Right: Clean Obsidian Direct Email Composer */}
+        {/* Right: Clean Obsidian Comic Panel Email Composer */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.08 }}
-          className="lg:col-span-6 rounded-3xl border-2 border-[#080908] bg-[#080908] text-[#FFF8E8] p-6 sm:p-8"
+          transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.08 }}
+          className="lg:col-span-6 rounded-3xl border-[3px] border-[#080908] shadow-[8px_8px_0_#080908] bg-[#080908] text-[#FFF8E8] p-5 sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFFF00]">

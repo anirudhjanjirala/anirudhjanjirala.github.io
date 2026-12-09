@@ -7,6 +7,7 @@
   --color-graphite: #20221c;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-comic: "Bangers", "Bricolage Grotesque", cursive, sans-serif;
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -31,38 +32,45 @@
 
   ::selection {
     background-color: #080908;
-    color: #DFFF00;
+    color: #dfff00;
   }
 }
 
-/* Custom Organic Display Flourishes */
-.symbiote-display-outline {
-  -webkit-text-stroke: 1.5px currentColor;
-  color: transparent;
-}
-
-.symbiote-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(8, 9, 8, 0.04) 0px,
-    rgba(8, 9, 8, 0.04) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+/* Comic Halftone Ben-Day Dot Environments */
+.symbiote-grid-acid {
+  background-color: #dfff00;
+  background-image: radial-gradient(rgba(8, 9, 8, 0.14) 1.4px, transparent 1.4px);
+  background-size: 16px 16px;
 }
 
 .symbiote-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(223, 255, 0, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(223, 255, 0, 0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-color: #080908;
+  background-image: radial-gradient(rgba(223, 255, 0, 0.13) 1.4px, transparent 1.4px);
+  background-size: 18px 18px;
 }
 
-.symbiote-grid-acid {
-  background-image:
-    linear-gradient(to right, rgba(8, 9, 8, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(8, 9, 8, 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* Comic Typography & Panel Framing */
+.font-comic-display {
+  font-family: "Bangers", "Bricolage Grotesque", cursive, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.comic-ink-shadow {
+  text-shadow: 4px 4px 0 #080908;
+}
+
+.comic-acid-shadow {
+  text-shadow: 3px 3px 0 #dfff00;
+}
+
+.comic-panel {
+  border: 3px solid #080908;
+  box-shadow: 6px 6px 0 #080908;
+}
+
+.comic-panel-dark {
+  border: 2.5px solid #dfff00;
+  box-shadow: 6px 6px 0 #dfff00;
 }
 
 .studio-scroll::-webkit-scrollbar {
@@ -77,6 +85,14 @@
 .studio-scroll::-webkit-scrollbar-thumb {
   background: #dfff00;
   border-radius: 9999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .symbiote-film-grain {
