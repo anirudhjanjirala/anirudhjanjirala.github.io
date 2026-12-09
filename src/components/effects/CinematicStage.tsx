@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
-import { SECTION_INDEX, SectionId } from '../../types/portfolio';
+import { SectionId } from '../../types/portfolio';
 import { symbioteScrollTelemetry } from '../../hooks/useSymbioteScroll';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
@@ -78,13 +78,11 @@ export const CinematicCurtain: React.FC = () => {
 };
 
 /**
- * Cinema Film Grain + Live Frame / Scroll Percentage HUD.
+ * Cinema Film Grain + Back-to-Top Progress Ring.
  */
-export const CinematicHUD: React.FC<{ activeSection: SectionId }> = ({ activeSection }) => {
+export const CinematicHUD: React.FC<{ activeSection?: SectionId }> = () => {
   const reducedMotion = usePrefersReducedMotion();
   const [scrollPct, setScrollPct] = useState(0);
-
-  const meta = SECTION_INDEX.find((s) => s.id === activeSection) ?? SECTION_INDEX[0];
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -109,16 +107,6 @@ export const CinematicHUD: React.FC<{ activeSection: SectionId }> = ({ activeSec
           className="pointer-events-none fixed inset-0 z-30 opacity-[0.035] symbiote-film-grain"
         />
       )}
-
-      {/* Bottom-Left Compact Cinema Telemetry */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-4 left-4 sm:left-8 z-40 hidden sm:flex items-center gap-3 rounded-full bg-[#080908]/92 text-[#DFFF00] border border-[#DFFF00]/30 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]"
-      >
-        <span>REEL {meta.num} / 07</span>
-        <span className="h-3 w-px bg-[#DFFF00]/30" />
-        <span>{String(scrollPct).padStart(3, '0')}%</span>
-      </div>
 
       {/* Bottom-Right Back-to-Top Progress Ring */}
       {scrollPct > 12 && (
