@@ -19,7 +19,7 @@ export const ProcessSection: React.FC = () => {
     <section
       id="process"
       data-section-index="4"
-      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] py-24 sm:py-28 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
+      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-24 pb-24 sm:pt-28 sm:pb-28 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#080908]/20 pb-6">

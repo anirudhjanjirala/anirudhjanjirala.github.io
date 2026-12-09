@@ -31,8 +31,8 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
     >
       {/* Left-Column Typography Stage — Keeps Top-Right & Right Stage Clean for the Symbiote */}
       <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-14 sm:pt-8 pb-6">
-        <div className="max-w-[92%] sm:max-w-[54%] space-y-5">
-          <div className="max-w-[220px] sm:max-w-full font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#080908]/85 leading-relaxed">
+        <div className="max-w-4xl space-y-5">
+          <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#080908]/85 leading-relaxed">
             AI &amp; FULL-STACK ENGINEER · OPEN FOR FREELANCE
           </div>
 
@@ -92,7 +92,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
 
       {/* Bottom Telemetry Kept Strictly Inside Left High-Contrast Safe Zone */}
       <div className="relative z-20 max-w-7xl w-full mx-auto">
-        <div className="max-w-full md:max-w-[54%] flex flex-wrap items-center justify-between gap-3 border-t border-[#080908]/25 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#080908]/25 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]">
           <span>{VOID_PROFILE.location} · B.Tech CSE (2025)</span>
           <span className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] px-3 py-1 text-[10px]">
             Open for Freelance

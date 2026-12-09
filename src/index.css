@@ -80,14 +80,6 @@
   border-radius: 9999px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body.symbiote-cursor-active,
-  body.symbiote-cursor-active a,
-  body.symbiote-cursor-active button {
-    cursor: none !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

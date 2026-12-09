@@ -11,16 +11,6 @@ import { ProcessSection } from './components/sections/ProcessSection';
 import { HumanSection } from './components/sections/HumanSection';
 import { ContactExitSection } from './components/sections/ContactExitSection';
 
-const SymbioteOrganismEngine = lazy(() =>
-  import('./components/symbiote/SymbioteOrganismEngine').then((m) => ({
-    default: m.SymbioteOrganismEngine,
-  })),
-);
-const SymbioteCursor = lazy(() =>
-  import('./components/symbiote/SymbioteCursor').then((m) => ({
-    default: m.SymbioteCursor,
-  })),
-);
 const ProjectDetailModal = lazy(() =>
   import('./components/sections/ProjectDetailModal').then((m) => ({
     default: m.ProjectDetailModal,
@@ -33,11 +23,6 @@ export function App() {
   const reducedMotion = usePrefersReducedMotion();
 
   useSymbioteScroll(reducedMotion);
-
-  const activeSectionIndex = Math.max(
-    0,
-    SECTION_INDEX.findIndex((s) => s.id === activeSection),
-  );
 
   useEffect(() => {
     const onPopState = () => {
@@ -73,7 +58,7 @@ export function App() {
           }
         });
       },
-      { threshold: 0.25 },
+      { rootMargin: '-35% 0px -45% 0px', threshold: 0 },
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -107,16 +92,6 @@ export function App() {
       >
         Skip to Works
       </a>
-
-      {/* Living WebGL + Tendril Symbiote Layer */}
-      <Suspense fallback={null}>
-        <SymbioteOrganismEngine activeSectionIndex={activeSectionIndex} />
-      </Suspense>
-
-      {/* Custom Elastic Symbiote Cursor (Desktop Only) */}
-      <Suspense fallback={null}>
-        <SymbioteCursor />
-      </Suspense>
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
 
