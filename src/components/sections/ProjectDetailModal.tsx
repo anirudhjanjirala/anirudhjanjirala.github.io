@@ -53,8 +53,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto studio-scroll rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#DFFF00] shadow-[0_0_80px_rgba(223,255,0,0.16)] p-5 sm:p-8 space-y-6"
+            className="w-full max-w-3xl max-h-[86vh] overflow-hidden rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#DFFF00] shadow-[0_0_80px_rgba(223,255,0,0.16)] flex flex-col"
           >
+            <div className="overflow-y-auto studio-scroll p-5 sm:p-8 space-y-6">
             <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-5">
               <div>
                 <span className="inline-block rounded-full bg-[#DFFF00] text-[#080908] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest">
@@ -169,6 +170,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 </button>
               </div>
             )}
+            </div>
           </motion.div>
         </motion.div>
       )}

@@ -26,12 +26,12 @@ export const HumanSection: React.FC = () => {
         {/* Back Editorial Portrait Plane */}
         <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 relative">
           <div className="relative w-full max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2.25rem] overflow-hidden border-2 border-[#DFFF00] bg-[#111310] group">
-            <motion.div style={{ y: photoY }} className="w-full h-[116%] -mt-[8%] will-change-transform">
+            <motion.div style={{ y: photoY }} className="w-full h-full pt-4 px-2 will-change-transform">
               <img
-                src="./anirudh-portrait.jpg"
+                src="./anirudh-human.webp"
                 alt="Anirudh Janjirala portrait"
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-contain object-bottom transition-transform duration-700 group-hover:scale-105"
               />
             </motion.div>
           </div>

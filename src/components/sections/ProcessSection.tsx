@@ -1,19 +1,11 @@
-import React, { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { PROCESS_PHASES } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export const ProcessSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const timelineRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ['start 0.78', 'end 0.52'],
-  });
-
-  const spineScaleY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [1, 1] : [0, 1]);
 
   return (
     <section
@@ -60,15 +52,8 @@ export const ProcessSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Scroll-Driven Spine & High-Contrast Phases */}
-        <div ref={timelineRef} className="relative pl-6 sm:pl-10">
-          <div className="absolute left-2 sm:left-3.5 top-2 bottom-2 w-1 rounded-full bg-[#080908]/20 overflow-hidden">
-            <motion.div
-              style={{ scaleY: spineScaleY }}
-              className="w-full h-full bg-[#080908] origin-top"
-            />
-          </div>
-
+        {/* High-Contrast Phases (No Timeline Dots) */}
+        <div className="relative">
           <div className="divide-y-2 divide-[#080908]/15 border-t-2 border-b-2 border-[#080908]/20">
             {PROCESS_PHASES.map((phase, idx) => {
               const active = idx === activeIndex;
@@ -86,11 +71,6 @@ export const ProcessSection: React.FC = () => {
                     active ? 'bg-[#080908] text-[#FFF8E8]' : 'hover:bg-[#080908]/5'
                   }`}
                 >
-                  <span
-                    className={`absolute -left-[25px] sm:-left-[37px] top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-[#080908] transition-colors ${
-                      active ? 'bg-[#FF5A1F]' : 'bg-[#DFFF00]'
-                    }`}
-                  />
 
                   <div className="md:col-span-3 flex items-center gap-3 font-mono text-xs">
                     <span className={active ? 'font-bold text-[#DFFF00]' : 'font-bold text-[#080908]'}>
