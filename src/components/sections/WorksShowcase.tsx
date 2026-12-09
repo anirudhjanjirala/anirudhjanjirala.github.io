@@ -5,6 +5,7 @@ import { WORKS_DATA } from '../../data/worksData';
 import { ProjectCategory } from '../../types/portfolio';
 import { ProjectVisualPreview } from './ProjectVisualPreview';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'AI / ML', 'Open Source'];
 
@@ -207,33 +208,33 @@ export const WorksShowcase: React.FC = () => {
 
                 {/* Footer Action Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/15">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <a
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <VenomButton
                       href={project.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      data-magnetic
-                      data-cursor-label="GITHUB"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#DFFF00] text-[#080908] px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-[#FFF8E8] transition-colors"
+                      size="sm"
+                      onDark={true}
+                      strands={6}
                     >
                       <Github className="w-3.5 h-3.5" />
                       <span>{project.githubLabel}</span>
-                    </a>
+                    </VenomButton>
 
                     {project.liveUrl && (
-                      <a
+                      <VenomButton
                         href={project.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        data-magnetic
-                        data-cursor-label="PR"
-                        className="inline-flex items-center gap-1 rounded-full border border-[#DFFF00]/45 text-[#DFFF00] px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+                        size="sm"
+                        onDark={true}
+                        strands={6}
                       >
                         <span>
                           {project.id === 'openvino-keras-prs' ? 'Keras PR #24409' : 'Inspect Link'}
                         </span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
+                      </VenomButton>
                     )}
                   </div>
 

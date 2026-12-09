@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PROCESS_PHASES } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 export const ProcessSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -122,27 +123,27 @@ export const ProcessSection: React.FC = () => {
                   <span>// {phase.verb}</span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    data-magnetic
-                    aria-label="Previous stage"
+                <div className="flex items-center gap-2">
+                  <VenomButton
+                    size="xs"
+                    onDark={true}
+                    strands={5}
+                    ariaLabel="Previous stage"
                     onClick={() => selectPhase(activeIndex - 1)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#DFFF00]/45 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Prev</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-magnetic
-                    aria-label="Next stage"
+                  </VenomButton>
+                  <VenomButton
+                    size="xs"
+                    onDark={true}
+                    strands={5}
+                    ariaLabel="Next stage"
                     onClick={() => selectPhase(activeIndex + 1)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#DFFF00] text-[#080908] px-2.5 py-1 font-mono text-[10px] font-bold uppercase hover:bg-[#FFF8E8] transition-colors"
                   >
                     <span className="hidden sm:inline">Next</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </VenomButton>
                 </div>
               </div>
 

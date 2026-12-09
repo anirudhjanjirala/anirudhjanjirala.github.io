@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 const INQUIRY_TOPICS = [
   'Freelance AI / LLM',
@@ -140,53 +141,28 @@ export const ContactExitSection: React.FC = () => {
               Open for freelance AI systems, interactive full-stack web builds, and software engineering roles. Transmit directly using the composer or reach me via GitHub, LinkedIn &amp; Email.
             </p>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
-              <a
-                href={mailtoUrl}
-                data-magnetic
-                data-cursor-label="MAIL"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold hover:bg-transparent hover:text-[#080908] transition-colors"
-              >
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <VenomButton href={mailtoUrl} size="xs" strands={5}>
                 <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">{VOID_PROFILE.email}</span>
-              </a>
+              </VenomButton>
 
-              <button
-                type="button"
-                onClick={handleCopy}
-                data-magnetic
-                data-cursor-label="COPY"
-                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-              >
+              <VenomButton size="xs" strands={5} onClick={handleCopy}>
                 {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
+              </VenomButton>
 
-              <a
-                href={VOID_PROFILE.github}
-                target="_blank"
-                rel="noreferrer"
-                data-magnetic
-                data-cursor-label="GITHUB"
-                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-              >
+              <VenomButton href={VOID_PROFILE.github} target="_blank" rel="noreferrer" size="xs" strands={5}>
                 <Github className="w-3 h-3" />
                 <span>GitHub</span>
                 <ArrowUpRight className="w-3 h-3" />
-              </a>
+              </VenomButton>
 
-              <a
-                href={VOID_PROFILE.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                data-magnetic
-                data-cursor-label="LINKEDIN"
-                className="inline-flex items-center gap-1 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
-              >
+              <VenomButton href={VOID_PROFILE.linkedin} target="_blank" rel="noreferrer" size="xs" strands={5}>
                 <Linkedin className="w-3 h-3" />
                 <span>LinkedIn</span>
                 <ArrowUpRight className="w-3 h-3" />
-              </a>
+              </VenomButton>
             </div>
           </motion.div>
 
@@ -302,29 +278,29 @@ export const ContactExitSection: React.FC = () => {
 
                 {error && <p className="font-mono text-[10px] text-[#DFFF00]">{error}</p>}
 
-                <div className="flex flex-col sm:flex-row gap-2 pt-0.5">
-                  <button
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <VenomButton
                     type="submit"
                     disabled={sending}
-                    data-magnetic
-                    data-cursor-label="SEND"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#DFFF00] py-2 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#080908] hover:bg-[#FFF8E8] disabled:opacity-60 transition-colors"
+                    size="sm"
+                    onDark={true}
+                    strands={6}
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{sending ? 'Transmitting...' : 'Send Direct Email'}</span>
-                  </button>
+                  </VenomButton>
 
-                  <a
+                  <VenomButton
                     href={gmailComposeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    data-magnetic
-                    data-cursor-label="GMAIL"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DFFF00]/50 bg-[#141612] py-2 px-4 font-mono text-[11px] font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+                    size="sm"
+                    onDark={true}
+                    strands={5}
                   >
                     <Mail className="w-3.5 h-3.5" />
                     <span>Open in Gmail</span>
-                  </a>
+                  </VenomButton>
                 </div>
               </form>
             )}

@@ -4,6 +4,7 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { SECTION_INDEX, SectionId } from '../../types/portfolio';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 interface VoidNavigationProps {
   activeSection: SectionId;
@@ -29,43 +30,32 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
 
   return (
     <>
-      {/* Minimal Fixed Pill Navigation — Solid Opaque Obsidian Over All Sections */}
+      {/* Minimal Fixed Pill Navigation — Shared WebGL VenomButton Pills */}
       <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-4 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          data-cursor-label="TOP"
-          onClick={() => handleGo('awakening')}
-          className="pointer-events-auto inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/45 px-3.5 sm:px-4 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
-        >
-          <span>ANIRUDH JANJIRALA</span>
-        </button>
+        <div className="pointer-events-auto">
+          <VenomButton size="xs" strands={5} onClick={() => handleGo('awakening')}>
+            <span>ANIRUDH JANJIRALA</span>
+          </VenomButton>
+        </div>
 
         <nav
           aria-label="Primary Navigation"
           className="pointer-events-auto flex items-center gap-2 sm:gap-2.5"
         >
-          <button
-            type="button"
-            data-magnetic
-            data-cursor-label="EMAIL"
-            onClick={() => handleGo('exit')}
-            className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
-          >
-            EMAIL
-          </button>
+          <VenomButton size="xs" strands={5} onClick={() => handleGo('exit')}>
+            <span>EMAIL</span>
+          </VenomButton>
 
-          <button
-            type="button"
-            data-magnetic
-            data-cursor-label={menuOpen ? 'CLOSE' : 'INDEX'}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close navigation index' : 'Open navigation index'}
+          <VenomButton
+            size="xs"
+            strands={5}
+            ariaExpanded={menuOpen}
+            ariaLabel={menuOpen ? 'Close navigation index' : 'Open navigation index'}
             onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
           >
             <span>{menuOpen ? 'CLOSE' : 'INDEX'}</span>
             {menuOpen && <X className="w-3.5 h-3.5" />}
-          </button>
+          </VenomButton>
         </nav>
       </header>
 

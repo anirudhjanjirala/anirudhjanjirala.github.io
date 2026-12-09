@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { LAB_DISCIPLINES } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 const MARQUEE_TAGS = [
   'OpenAI / Gemini APIs',
@@ -171,17 +172,19 @@ export const LaboratorySection: React.FC = () => {
                   </p>
 
                   {activeItem.proofUrl && (
-                    <a
-                      href={activeItem.proofUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-magnetic
-                      data-cursor-label="VERIFY"
-                      className="shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full bg-[#DFFF00] text-[#080908] px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-[#FFF8E8] transition-colors"
-                    >
-                      <span>Verify on GitHub</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                    <div className="shrink-0 self-start sm:self-auto">
+                      <VenomButton
+                        href={activeItem.proofUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        size="sm"
+                        onDark={true}
+                        strands={6}
+                      >
+                        <span>Verify on GitHub</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </VenomButton>
+                    </div>
                   )}
                 </div>
               </motion.div>

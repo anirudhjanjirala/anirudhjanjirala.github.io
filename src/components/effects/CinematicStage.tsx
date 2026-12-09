@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { SECTION_INDEX, SectionId } from '../../types/portfolio';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 /**
  * High-speed 0.7s Cinema Shutter Opening Curtain (non-blocking if reduced motion).
@@ -177,32 +178,28 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
         </div>
 
         {/* Prev / Next Arrows */}
-        <div className="pointer-events-auto inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            data-magnetic
+        <div className="pointer-events-auto inline-flex items-center gap-2">
+          <VenomButton
+            size="xs"
+            strands={5}
             onClick={onPrev}
             disabled={activeIndex === 0}
-            aria-label="Previous slide"
-            data-cursor-label="PREV"
-            className="inline-flex items-center gap-1 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/45 px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] disabled:opacity-35 disabled:pointer-events-none transition-colors shadow-md"
+            ariaLabel="Previous slide"
           >
             <ChevronUp className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">PREV</span>
-          </button>
+          </VenomButton>
 
-          <button
-            type="button"
-            data-magnetic
+          <VenomButton
+            size="xs"
+            strands={5}
             onClick={onNext}
             disabled={activeIndex === totalSlides - 1}
-            aria-label="Next slide"
-            data-cursor-label="NEXT"
-            className="inline-flex items-center gap-1 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/45 px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] disabled:opacity-35 disabled:pointer-events-none transition-colors shadow-md"
+            ariaLabel="Next slide"
           >
             <span className="hidden sm:inline">NEXT</span>
             <ChevronDown className="w-3.5 h-3.5" />
-          </button>
+          </VenomButton>
         </div>
       </div>
     </>

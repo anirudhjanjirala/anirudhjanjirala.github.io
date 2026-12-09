@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { VenomButton } from '../ui/VenomButton';
 
 function getHyderabadTime(): string {
   try {
@@ -104,17 +105,18 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
               Production AI systems, 7-family AutoML pipelines, multi-asset Next.js + FastAPI architectures, and upstream PRs across Intel OpenVINO GenAI, Keras, and Red Hat AAP.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-1">
-              <button
-                type="button"
-                data-magnetic
-                data-cursor-label="WORKS"
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-1">
+              <VenomButton
+                size="md"
+                strands={7}
+                sense={135}
+                reach={65}
+                release={100}
                 onClick={onExploreWorks}
-                className="group inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] shadow-[4px_4px_0_#FFF8E8] px-5 py-2.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-[#FFF8E8] hover:text-[#080908] transition-colors"
               >
                 <span>Explore Projects</span>
-                <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
-              </button>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </VenomButton>
 
               <span className="hidden md:inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#080908]/80">
                 {VOID_PROFILE.location}
