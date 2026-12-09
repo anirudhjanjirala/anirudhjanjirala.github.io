@@ -97,7 +97,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
         >
           <div className="w-full max-w-[360px] sm:max-w-[400px] rounded-[2rem] border-2 border-[#080908] bg-white overflow-hidden shadow-[8px_8px_0_#080908]">
             <img
-              src="./hero-visual.jpg"
+              src="./hero-visual.gif"
               alt="Anirudh Janjirala"
               className="w-full h-auto max-h-[480px] object-cover block"
             />
