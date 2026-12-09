@@ -1,8 +1,21 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+
+function getHyderabadTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+}
 
 interface AwakeningHeroProps {
   onExploreWorks: () => void;
@@ -12,6 +25,12 @@ interface AwakeningHeroProps {
 export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) => {
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const [istTime, setIstTime] = useState(getHyderabadTime);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setIstTime(getHyderabadTime()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -119,7 +138,10 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       {/* Bottom Telemetry Kept Strictly Inside Left High-Contrast Safe Zone */}
       <div className="relative z-20 max-w-7xl w-full mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#080908]/25 pt-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]">
-          <span>{VOID_PROFILE.location} · B.Tech CSE (2025)</span>
+          <span>
+            {VOID_PROFILE.location}
+            {istTime ? ` · ${istTime} IST` : ''} · B.Tech CSE (2025)
+          </span>
           <span className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] px-3 py-1 text-[10px]">
             Open for Freelance
           </span>

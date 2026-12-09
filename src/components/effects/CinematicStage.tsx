@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
 import { SECTION_INDEX, SectionId } from '../../types/portfolio';
 import { symbioteScrollTelemetry } from '../../hooks/useSymbioteScroll';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -118,6 +119,35 @@ export const CinematicHUD: React.FC<{ activeSection: SectionId }> = ({ activeSec
         <span className="h-3 w-px bg-[#DFFF00]/30" />
         <span>{String(scrollPct).padStart(3, '0')}%</span>
       </div>
+
+      {/* Bottom-Right Back-to-Top Progress Ring */}
+      {scrollPct > 12 && (
+        <button
+          type="button"
+          aria-label="Scroll back to top"
+          onClick={() => {
+            if (window.__symbioteLenis) {
+              window.__symbioteLenis.scrollTo(0, { duration: 1.0 });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          className="fixed bottom-4 right-4 sm:right-8 z-40 h-11 w-11 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/40 flex items-center justify-center shadow-lg hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
+        >
+          <svg viewBox="0 0 36 36" className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none">
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeDasharray={`${(scrollPct / 100) * 97.4} 97.4`}
+            />
+          </svg>
+          <ArrowUp className="w-4 h-4 relative z-10" />
+        </button>
+      )}
     </>
   );
 };

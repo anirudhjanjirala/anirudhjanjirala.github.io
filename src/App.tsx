@@ -9,6 +9,7 @@ import {
 } from './components/effects/MotionPrimitives';
 import { CinematicCurtain, CinematicHUD } from './components/effects/CinematicStage';
 import { VoidNavigation } from './components/layout/VoidNavigation';
+import { CommandPalette } from './components/layout/CommandPalette';
 import { AwakeningHero } from './components/sections/AwakeningHero';
 import { IdentitySection } from './components/sections/IdentitySection';
 import { WorksShowcase } from './components/sections/WorksShowcase';
@@ -79,6 +80,7 @@ export function App() {
       <InteractiveParticleField activeSection={activeSection} />
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
+      <CommandPalette onNavigate={navigateToSection} />
 
       <main>
         <AwakeningHero
