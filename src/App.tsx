@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSymbioteScroll } from './hooks/useSymbioteScroll';
 import {
   InteractiveParticleField,
+  MagneticJellyBridge,
   SymbioteSvgFilters,
   useMagneticHover,
 } from './components/effects/MotionPrimitives';
@@ -77,6 +78,7 @@ export function App() {
       <CinematicHUD activeSection={activeSection} />
       <SymbioteSvgFilters />
       <InteractiveParticleField activeSection={activeSection} />
+      <MagneticJellyBridge />
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
 

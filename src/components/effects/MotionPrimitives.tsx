@@ -289,3 +289,125 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
     />
   );
 };
+
+/**
+ * Draws an interactive sticky jelly substance bridging between `[data-magnetic]` buttons
+ * and the cursor when hovering nearby, keeping the native browser cursor unobstructed.
+ */
+export const MagneticJellyBridge: React.FC = () => {
+  const reducedMotion = usePrefersReducedMotion();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const dropRef = useRef<SVGCircleElement>(null);
+
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined') return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    let activeEl: HTMLElement | null = null;
+    let mx = 0;
+    let my = 0;
+    let jx = 0;
+    let jy = 0;
+    let strength = 0;
+
+    const onMove = (e: PointerEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      const hit = (e.target as HTMLElement | null)?.closest('[data-magnetic]') as HTMLElement | null;
+      if (hit) {
+        if (activeEl !== hit) {
+          jx = mx;
+          jy = my;
+        }
+        activeEl = hit;
+      } else if (activeEl) {
+        const r = activeEl.getBoundingClientRect();
+        const dist = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
+        if (dist > Math.max(r.width, r.height) * 0.85) {
+          activeEl = null;
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const path = pathRef.current;
+      const drop = dropRef.current;
+      const svg = svgRef.current;
+      if (!path || !drop || !svg) return;
+
+      if (activeEl) {
+        strength += (1 - strength) * 0.22;
+        jx += (mx - jx) * 0.34;
+        jy += (my - jy) * 0.34;
+      } else {
+        strength += (0 - strength) * 0.18;
+      }
+
+      if (strength < 0.03 || !activeEl) {
+        svg.style.opacity = '0';
+        return;
+      }
+
+      const rect = activeEl.getBoundingClientRect();
+      const bx = rect.left + rect.width * 0.5;
+      const by = rect.top + rect.height * 0.5;
+
+      const dx = jx - bx;
+      const dy = jy - by;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      // Anchor blob near the button edge pointing toward cursor
+      const baseR = Math.min(18, Math.max(10, rect.height * 0.36)) * strength;
+      const tipR = Math.max(5.5, 9 - dist * 0.03) * strength;
+
+      const ax = bx + (dx / dist) * Math.min(dist * 0.32, rect.width * 0.28);
+      const ay = by + (dy / dist) * Math.min(dist * 0.32, rect.height * 0.28);
+
+      const midX = (ax + jx) * 0.5;
+      const midY = (ay + jy) * 0.5;
+      const neck = Math.max(2.2, Math.min(baseR, tipR) * 0.42);
+
+      const d = [
+        `M ${(ax + nx * baseR).toFixed(1)} ${(ay + ny * baseR).toFixed(1)}`,
+        `Q ${(midX + nx * neck).toFixed(1)} ${(midY + ny * neck).toFixed(1)} ${(jx + nx * tipR).toFixed(1)} ${(jy + ny * tipR).toFixed(1)}`,
+        `L ${(jx - nx * tipR).toFixed(1)} ${(jy - ny * tipR).toFixed(1)}`,
+        `Q ${(midX - nx * neck).toFixed(1)} ${(midY - ny * neck).toFixed(1)} ${(ax - nx * baseR).toFixed(1)} ${(ay - ny * baseR).toFixed(1)}`,
+        'Z',
+      ].join(' ');
+
+      path.setAttribute('d', d);
+      drop.setAttribute('cx', jx.toFixed(1));
+      drop.setAttribute('cy', jy.toFixed(1));
+      drop.setAttribute('r', tipR.toFixed(1));
+      svg.style.opacity = String(Math.min(0.9, strength).toFixed(2));
+    };
+
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [reducedMotion]);
+
+  if (reducedMotion) return null;
+
+  return (
+    <svg
+      ref={svgRef}
+      aria-hidden="true"
+      style={{ opacity: 0, filter: 'url(#symbiote-goo)' }}
+      className="pointer-events-none fixed inset-0 z-[55] w-full h-full transition-opacity duration-150"
+    >
+      <path ref={pathRef} fill="#080908" stroke="#DFFF00" strokeWidth="1.2" />
+      <circle ref={dropRef} fill="#080908" stroke="#DFFF00" strokeWidth="1.2" />
+    </svg>
+  );
+};
