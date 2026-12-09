@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -6,15 +6,25 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 export const IdentitySection: React.FC = () => {
   const secRef = useRef<HTMLElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: secRef,
     offset: ['start end', 'end start'],
   });
 
-  const avatarY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [44, -44]);
-  const copyY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-20, 20]);
-  const ringRotate = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-25, 35]);
+  const noParallax = reducedMotion || isMobile;
+  const avatarY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [44, -44]);
+  const copyY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [-20, 20]);
+  const ringRotate = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [-25, 35]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -106,7 +116,7 @@ export const IdentitySection: React.FC = () => {
               aria-hidden="true"
               style={{ rotate: ringRotate }}
               viewBox="0 0 200 200"
-              className="pointer-events-none absolute -inset-5 w-[calc(100%+2.5rem)] h-[calc(100%+2.5rem)]"
+              className="pointer-events-none hidden sm:block absolute -inset-5 w-[calc(100%+2.5rem)] h-[calc(100%+2.5rem)]"
             >
               <circle
                 cx="100"

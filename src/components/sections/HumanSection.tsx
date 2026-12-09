@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
@@ -6,14 +6,24 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 export const HumanSection: React.FC = () => {
   const secRef = useRef<HTMLElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: secRef,
     offset: ['start end', 'end start'],
   });
 
-  const photoY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [45, -45]);
-  const cardY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-20, 20]);
+  const noParallax = reducedMotion || isMobile;
+  const photoY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [45, -45]);
+  const cardY = useTransform(scrollYProgress, [0, 1], noParallax ? [0, 0] : [-20, 20]);
 
   return (
     <section
@@ -25,7 +35,7 @@ export const HumanSection: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center">
         {/* Back Editorial Portrait Plane */}
         <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 relative">
-          <div className="relative w-full max-w-[260px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2rem] sm:rounded-[2.25rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
+          <div className="relative w-full max-w-[350px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2rem] sm:rounded-[2.25rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
             <motion.div style={{ y: photoY }} className="w-full h-full pt-4 px-2 will-change-transform">
               <img
                 src="./anirudh-human.webp"

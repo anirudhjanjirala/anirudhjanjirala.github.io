@@ -26,10 +26,18 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
   const heroRef = useRef<HTMLElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const [istTime, setIstTime] = useState(getHyderabadTime);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false,
+  );
 
   useEffect(() => {
     const id = window.setInterval(() => setIstTime(getHyderabadTime()), 30000);
-    return () => window.clearInterval(id);
+    const onResize = () => setIsMobile(window.innerWidth < 1024);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -37,10 +45,11 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
     offset: ['start start', 'end start'],
   });
 
-  const firstLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -65]);
-  const secondLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 75]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -45]);
-  const gifY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 65]);
+  const noParallax = reducedMotion || isMobile;
+  const firstLineX = useTransform(scrollYProgress, [0, 1], [0, noParallax ? 0 : -65]);
+  const secondLineX = useTransform(scrollYProgress, [0, 1], [0, noParallax ? 0 : 75]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, noParallax ? 0 : -45]);
+  const gifY = useTransform(scrollYProgress, [0, 1], [0, noParallax ? 0 : 55]);
   const watermarkX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -240]);
 
   return (
@@ -48,7 +57,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       id="awakening"
       ref={heroRef}
       data-section-index="0"
-      className="relative min-h-[100svh] w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-16 sm:pt-24 pb-6 sm:pb-10 px-4 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
+      className="relative lg:min-h-[100svh] w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-20 sm:pt-24 pb-8 sm:pb-10 px-4 sm:px-8 md:px-14 flex flex-col justify-between gap-8 overflow-x-clip [perspective:1200px]"
     >
       {/* Giant Scroll-Reactive Cinema Watermark */}
       <motion.div
@@ -141,11 +150,11 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
           transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.12 }}
           className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <div className="group w-full max-w-[210px] sm:max-w-[380px] rounded-[1.75rem] sm:rounded-[2rem] comic-panel bg-[#DFFF00] overflow-hidden">
+          <div className="group w-full max-w-[350px] sm:max-w-[390px] rounded-[2rem] comic-panel bg-[#DFFF00] overflow-hidden">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"
-              className="w-full h-auto max-h-[480px] object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              className="w-full h-auto max-h-[420px] sm:max-h-[480px] object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           </div>
         </motion.div>
