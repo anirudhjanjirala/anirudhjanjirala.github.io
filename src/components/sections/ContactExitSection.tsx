@@ -142,23 +142,23 @@ export const ContactExitSection: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <VenomButton href={mailtoUrl} size="xs" enableWebGL={false}>
+              <VenomButton href={mailtoUrl} size="xs" strands={5}>
                 <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">{VOID_PROFILE.email}</span>
               </VenomButton>
 
-              <VenomButton size="xs" enableWebGL={false} onClick={handleCopy}>
+              <VenomButton size="xs" strands={5} onClick={handleCopy}>
                 {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </VenomButton>
 
-              <VenomButton href={VOID_PROFILE.github} target="_blank" rel="noreferrer" size="xs" enableWebGL={false}>
+              <VenomButton href={VOID_PROFILE.github} target="_blank" rel="noreferrer" size="xs" strands={5}>
                 <Github className="w-3 h-3" />
                 <span>GitHub</span>
                 <ArrowUpRight className="w-3 h-3" />
               </VenomButton>
 
-              <VenomButton href={VOID_PROFILE.linkedin} target="_blank" rel="noreferrer" size="xs" enableWebGL={false}>
+              <VenomButton href={VOID_PROFILE.linkedin} target="_blank" rel="noreferrer" size="xs" strands={5}>
                 <Linkedin className="w-3 h-3" />
                 <span>LinkedIn</span>
                 <ArrowUpRight className="w-3 h-3" />
