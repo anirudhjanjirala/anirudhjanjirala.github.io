@@ -181,7 +181,7 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
         <div className="pointer-events-auto inline-flex items-center gap-2">
           <VenomButton
             size="xs"
-            strands={5}
+            enableWebGL={false}
             onClick={onPrev}
             disabled={activeIndex === 0}
             ariaLabel="Previous slide"
@@ -192,7 +192,7 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
 
           <VenomButton
             size="xs"
-            strands={5}
+            enableWebGL={false}
             onClick={onNext}
             disabled={activeIndex === totalSlides - 1}
             ariaLabel="Next slide"

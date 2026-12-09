@@ -1,22 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-/* With the system pointer, strands gather tightly at the cursor tip (no downward droop). */
+/* With the system pointer there is no hand, so the strands gather round the hotspot. */
 const NATIVE_GRIPS: [number, number][] = [
   [0, 0],
-  [3, 2],
-  [-3, 2],
-  [4, -2],
-  [-4, -2],
-  [2, 4],
-  [-2, 4],
-  [0, -3],
+  [5, 7],
+  [-4, 6],
+  [8, 13],
+  [-2, 12],
+  [3, 3],
+  [6, 18],
+  [0, 16],
 ];
 
 const MS = 7;
 const NP = 12;
 const MSPK = 8;
 const MDROP = 6;
+const HALO = 72;
 
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
@@ -116,8 +117,8 @@ void main(){
 
   float sh = 0.0;
   if (aa < 1.0) {
-    float ds = dist(p - vec2(2.0, 7.0));
-    sh = (1.0 - smoothstep(-3.0, 13.0, ds)) * 0.22;
+    float ds = dist(p - vec2(2.0, 9.0));
+    sh = (1.0 - smoothstep(-4.0, 16.0, ds)) * 0.2;
   }
 
   vec3 col = vec3(0.0);
@@ -163,55 +164,74 @@ type Strand = {
 type Spike = { s: number; tilt: number; len: number; age: number; life: number };
 type Drop = { x: number; y: number; vx: number; vy: number; r: number; age: number };
 
-interface RegisteredTarget {
-  el: HTMLElement;
-  onDark: boolean;
-  disabled: boolean;
-  strands: number;
-  sense: number;
-  reach: number;
-  release: number;
-  sizeClass: string;
+export interface VenomButtonProps {
   children: React.ReactNode;
-  setWebglActive: (active: boolean) => void;
+  onClick?: (e: React.MouseEvent) => void;
+  href?: string;
+  target?: string;
+  rel?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  ariaLabel?: string;
+  ariaExpanded?: boolean;
+  size?: 'xs' | 'sm' | 'md';
+  onDark?: boolean;
+  strands?: number;
+  sense?: number;
+  reach?: number;
+  release?: number;
+  enableWebGL?: boolean;
+  className?: string;
 }
 
-const REGISTRY = new Set<RegisteredTarget>();
-
-/**
- * Single Shared Full-Screen WebGL SDF Venom Stage:
- * Mount once at the root of the app (`App.tsx`). Uses ONLY 1 WebGL context for the entire site,
- * activating smoothly for whichever VenomButton is currently hovered/approached by the cursor.
- */
-export const VenomWebGLStage: React.FC = () => {
+export const VenomButton: React.FC<VenomButtonProps> = ({
+  children,
+  onClick,
+  href,
+  target,
+  rel,
+  type = 'button',
+  disabled = false,
+  ariaLabel,
+  ariaExpanded,
+  size = 'sm',
+  onDark = false,
+  strands = 7,
+  sense = 200,
+  reach = 100,
+  release = 160,
+  enableWebGL = true,
+  className = '',
+}) => {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const [overlayTarget, setOverlayTarget] = useState<RegisteredTarget | null>(null);
   const reduced = !!useReducedMotion();
+  const [fallback, setFallback] = useState(!enableWebGL || disabled || reduced);
 
   useEffect(() => {
-    if (reduced || typeof window === 'undefined') return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!enableWebGL || disabled || reduced) {
+      setFallback(true);
+      return;
+    }
+    setFallback(false);
 
+    const stage = stageRef.current;
+    const btn = btnRef.current;
     const glc = glRef.current;
     const fxc = fxRef.current;
-    if (!glc || !fxc) return;
+    if (!stage || !btn || !glc || !fxc) return;
 
     const fx = fxc.getContext('2d');
-    const gl = glc.getContext('webgl', {
-      premultipliedAlpha: true,
-      antialias: false,
-      alpha: true,
-    });
-    if (!fx || !gl) return;
-
+    const gl = glc.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
     const shaders: WebGLShader[] = [];
     let prog: WebGLProgram | null = null;
     let quad: WebGLBuffer | null = null;
     const U: Record<string, WebGLUniformLocation | null> = {};
 
     const disposeGL = () => {
+      if (!gl) return;
       if (quad) gl.deleteBuffer(quad);
       if (prog) gl.deleteProgram(prog);
       for (const s of shaders) gl.deleteShader(s);
@@ -220,31 +240,40 @@ export const VenomWebGLStage: React.FC = () => {
       shaders.length = 0;
     };
 
-    const sh = (t: number, src: string) => {
-      const s = gl.createShader(t);
-      if (!s) return null;
-      shaders.push(s);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    };
-
-    const vs = sh(gl.VERTEX_SHADER, VERT);
-    const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    const p = gl.createProgram();
-    if (p && vs && fs) {
-      gl.attachShader(p, vs);
-      gl.attachShader(p, fs);
-      gl.linkProgram(p);
-      if (gl.getProgramParameter(p, gl.LINK_STATUS)) prog = p;
-      else gl.deleteProgram(p);
+    if (gl) {
+      const sh = (t: number, src: string) => {
+        const s = gl.createShader(t);
+        if (!s) return null;
+        shaders.push(s);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      };
+      const vs = sh(gl.VERTEX_SHADER, VERT);
+      const fs = sh(gl.FRAGMENT_SHADER, FRAG);
+      const p = gl.createProgram();
+      if (p) {
+        if (vs && fs) {
+          gl.attachShader(p, vs);
+          gl.attachShader(p, fs);
+          gl.linkProgram(p);
+        }
+        if (vs && fs && gl.getProgramParameter(p, gl.LINK_STATUS)) prog = p;
+        else gl.deleteProgram(p);
+      }
     }
 
-    if (!prog) {
+    if (!gl || !prog || !fx) {
       disposeGL();
+      setFallback(true);
       return;
     }
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setFallback(true);
+    };
+    glc.addEventListener('webglcontextlost', onContextLost);
     gl.useProgram(prog);
     for (const n of [
       'uRes',
@@ -279,27 +308,15 @@ export const VenomWebGLStage: React.FC = () => {
     let h = 0;
     let dpr = 1;
 
-    const fit = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      for (const c of [glc, fxc]) {
-        c.width = Math.round(w * dpr);
-        c.height = Math.round(h * dpr);
-      }
-      gl.viewport(0, 0, glc.width, glc.height);
-    };
-    fit();
-    window.addEventListener('resize', fit);
-
-    const pill = { x: 0, y: 0, w: 0, h: 0, r: 0, ls: 0, P: 1 };
-
-    const measureTarget = (el: HTMLElement) => {
-      const b = el.getBoundingClientRect();
-      pill.x = b.left;
-      pill.y = b.top;
-      pill.w = b.width;
-      pill.h = b.height;
+    const pill = { x: HALO, y: HALO, w: 0, h: 0, r: 0, ls: 0, P: 1 };
+    const measure = () => {
+      const a = glc.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      const k = w && a.width ? a.width / w : 1;
+      pill.x = (b.left - a.left) / k;
+      pill.y = (b.top - a.top) / k;
+      pill.w = b.width / k;
+      pill.h = b.height / k;
       pill.r = pill.h / 2;
       pill.ls = Math.max(0, pill.w - pill.h);
       pill.P = 2 * pill.ls + 2 * Math.PI * pill.r || 1;
@@ -331,14 +348,9 @@ export const VenomWebGLStage: React.FC = () => {
       };
     };
 
-    const nearestOfRect = (rRect: DOMRect, qx: number, qy: number) => {
-      const x = rRect.left;
-      const y = rRect.top;
-      const W = rRect.width;
-      const H = rRect.height;
-      const r = H / 2;
-      const ls = Math.max(0, W - H);
-      const cy = y + r;
+    const nearest = (qx: number, qy: number) => {
+      const { x, w: W, r, ls } = pill;
+      const cy = pill.y + r;
       const cx = Math.max(x + r, Math.min(x + W - r, qx));
       const dist = Math.hypot(qx - cx, qy - cy) - r;
       let s: number;
@@ -359,20 +371,37 @@ export const VenomWebGLStage: React.FC = () => {
       return d;
     };
 
+    const fit = () => {
+      const r = stage.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = (stage.offsetWidth || r.width) + HALO * 2;
+      h = (stage.offsetHeight || r.height) + HALO * 2;
+      for (const c of [glc, fxc]) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      gl.viewport(0, 0, glc.width, glc.height);
+      measure();
+    };
+
     const ptr = { x: -999, y: -999, inside: false };
+    const place = (e: PointerEvent) => {
+      const a = glc.getBoundingClientRect();
+      const k = w && a.width ? a.width / w : 1;
+      ptr.x = (e.clientX - a.left) / k;
+      ptr.y = (e.clientY - a.top) / k;
+      ptr.inside = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= w && ptr.y <= h;
+    };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
-      ptr.x = e.clientX;
-      ptr.y = e.clientY;
-      ptr.inside = true;
+      place(e);
     };
-    const onLeave = () => {
+    const onLeaveWindow = () => {
       ptr.inside = false;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    document.documentElement.addEventListener('mouseleave', onLeave);
+    document.documentElement.addEventListener('mouseleave', onLeaveWindow);
 
-    let activeTarget: RegisteredTarget | null = null;
     let mode: 'idle' | 'seek' | 'grow' | 'hold' | 'snap' = 'idle';
     let violentSnap = false;
     let grow = 0;
@@ -382,6 +411,7 @@ export const VenomWebGLStage: React.FC = () => {
     const spikes: Spike[] = [];
     const drops: Drop[] = [];
     let near = { s: 0, dist: 999 };
+    let hand = { x: -999, y: -999 };
     let stretch = 0;
     let mound = 0;
     let moundV = 0;
@@ -389,20 +419,11 @@ export const VenomWebGLStage: React.FC = () => {
     let moundDir = { x: 0, y: 1 };
     let lean = 0;
 
-    const setActiveTarget = (next: RegisteredTarget | null) => {
-      if (activeTarget && activeTarget !== next) {
-        activeTarget.setWebglActive(false);
-      }
-      activeTarget = next;
-      setOverlayTarget(next);
-      if (activeTarget) {
-        activeTarget.setWebglActive(mode !== 'idle');
-      }
-    };
+    const gripAt = (g: [number, number]) => ({ x: hand.x + g[0], y: hand.y + g[1] });
 
-    const spawn = (target: RegisteredTarget) => {
+    const spawn = () => {
       list = [];
-      const main = Math.max(2, Math.min(MS, Math.round(target.strands)));
+      const main = Math.max(2, Math.min(MS, Math.round(strands)));
       const total = main * 2 - 1;
       const root = at(near.s);
       for (let k = 0; k < total; k++) {
@@ -418,7 +439,6 @@ export const VenomWebGLStage: React.FC = () => {
                 2,
             ]
           : NATIVE_GRIPS[mi % NATIVE_GRIPS.length];
-
         list.push({
           x: new Float32Array(NP).fill(root.x),
           y: new Float32Array(NP).fill(root.y),
@@ -426,8 +446,8 @@ export const VenomWebGLStage: React.FC = () => {
           py: new Float32Array(NP).fill(root.y),
           spread: (k / (total - 1)) * 2 - 1 + (Math.random() - 0.5) * 0.15,
           s: near.s,
-          slack: 1.02 + Math.random() * (hair ? 0.16 : 0.1),
-          width: hair ? 0.45 : 0.72 + Math.random() * 0.35,
+          slack: 1.02 + Math.random() * (hair ? 0.2 : 0.12),
+          width: hair ? 0.5 : 0.8 + Math.random() * 0.45,
           grip: g,
           reachK: hair ? 0.35 : 0.55 + Math.random() * 0.4,
           ex: root.x,
@@ -440,9 +460,12 @@ export const VenomWebGLStage: React.FC = () => {
       }
       webs = [];
       for (let k = 0; k < list.length - 1; k++) {
-        const i = 3 + Math.floor(Math.random() * (NP - 5));
-        const j = Math.max(2, Math.min(NP - 2, i + Math.round((Math.random() - 0.5) * 3)));
-        webs.push([k, k + 1, i, j, (Math.random() - 0.5) * 5]);
+        const count = 1 + Math.floor(Math.random() * 2);
+        for (let c = 0; c < count; c++) {
+          const i = 3 + Math.floor(Math.random() * (NP - 5));
+          const j = Math.max(2, Math.min(NP - 2, i + Math.round((Math.random() - 0.5) * 3)));
+          webs.push([k, k + 1, i, j, (Math.random() - 0.5) * 5]);
+        }
       }
       grow = 0;
       mode = 'seek';
@@ -453,7 +476,7 @@ export const VenomWebGLStage: React.FC = () => {
       mode = 'snap';
       violentSnap = violent;
       if (!violent) return;
-      moundV -= 95;
+      moundV -= 90;
       const seen = new Set<number>();
       for (const st of list) {
         if (st.hair) continue;
@@ -462,20 +485,20 @@ export const VenomWebGLStage: React.FC = () => {
         seen.add(key);
         spikes.push({
           s: st.s,
-          tilt: (Math.random() - 0.5) * 0.7,
-          len: 5 + Math.random() * 8,
+          tilt: (Math.random() - 0.5) * 0.8,
+          len: 10 + Math.random() * 16,
           age: 0,
-          life: 0.45 + Math.random() * 0.25,
+          life: 1.1 + Math.random() * 0.6,
         });
-        if (Math.random() < 0.45 && drops.length < MDROP) {
+        if (Math.random() < 0.6 && drops.length < MDROP) {
           const i = 4 + Math.floor(Math.random() * 4);
           const root = at(st.s);
           drops.push({
             x: st.x[i],
             y: st.y[i],
-            vx: (root.x - st.x[i]) * 2.5,
-            vy: (root.y - st.y[i]) * 2.5 - 25,
-            r: 1.4 + Math.random() * 1.4,
+            vx: (root.x - st.x[i]) * 2,
+            vy: (root.y - st.y[i]) * 2 - 40,
+            r: 2 + Math.random() * 2.2,
             age: 0,
           });
         }
@@ -483,91 +506,33 @@ export const VenomWebGLStage: React.FC = () => {
     };
 
     let raf = 0;
+    let visible = true;
     let prev = performance.now();
     const t0 = prev;
 
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
+    const draw = (now: number) => {
       const dt = Math.max(1 / 240, Math.min(0.033, (now - prev) / 1000));
       prev = now;
       if (!w || !h) return;
+      measure();
       const time = (now - t0) / 1000;
 
-      // Find closest candidate target when idle or seeking
-      if (mode === 'idle') {
-        let best: RegisteredTarget | null = null;
-        let bestDist = 9999;
-
-        if (ptr.inside) {
-          REGISTRY.forEach((item) => {
-            if (item.disabled || !item.el.isConnected) return;
-            const r = item.el.getBoundingClientRect();
-            if (r.width === 0 || r.height === 0) return;
-            const d = Math.max(0, nearestOfRect(r, ptr.x, ptr.y).dist);
-            if (d < item.sense && d < bestDist) {
-              bestDist = d;
-              best = item;
-            }
-          });
-        }
-
-        if (best) {
-          setActiveTarget(best);
-          measureTarget((best as RegisteredTarget).el);
-          near = nearestOfRect((best as RegisteredTarget).el.getBoundingClientRect(), ptr.x, ptr.y);
-          spawn(best);
-        } else {
-          if (activeTarget) setActiveTarget(null);
-          gl.clearColor(0, 0, 0, 0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          fx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          fx.clearRect(0, 0, w, h);
-          return;
-        }
-      }
-
-      if (!activeTarget || !activeTarget.el.isConnected || activeTarget.disabled) {
-        mode = 'idle';
-        list = [];
-        webs = [];
-        spikes.length = 0;
-        drops.length = 0;
-        setActiveTarget(null);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        fx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        fx.clearRect(0, 0, w, h);
-        return;
-      }
-
-      const rect = activeTarget.el.getBoundingClientRect();
-      measureTarget(activeTarget.el);
-      if (labelRef.current) {
-        labelRef.current.style.left = `${rect.left}px`;
-        labelRef.current.style.top = `${rect.top}px`;
-        labelRef.current.style.width = `${rect.width}px`;
-        labelRef.current.style.height = `${rect.height}px`;
-      }
-      near = nearestOfRect(rect, ptr.x, ptr.y);
-      const D = Math.max(0, near.dist);
       const live = ptr.inside;
-
-      const { sense, reach, release, onDark } = activeTarget;
+      hand = { x: ptr.x, y: ptr.y };
+      near = nearest(hand.x, hand.y);
+      const D = Math.max(0, near.dist);
       const cx = pill.x + pill.w / 2;
       lean +=
-        ((live ? Math.max(-1, Math.min(1, (ptr.x - cx) / (pill.w * 1.5))) : 0) - lean) *
+        ((live ? Math.max(-1, Math.min(1, (hand.x - cx) / (pill.w * 1.5))) : 0) - lean) *
         Math.min(1, dt * 4);
 
-      if (mode === 'snap' && !violentSnap && live && D < sense) mode = 'seek';
-      else if (mode === 'seek' && (!live || D > sense + 12)) snap(false);
+      if (mode === 'idle' && live && D < sense) spawn();
+      else if (mode === 'snap' && !violentSnap && live && D < sense) mode = 'seek';
+      else if (mode === 'seek' && (!live || D > sense + 25)) snap(false);
       else if (mode === 'seek' && D < reach) {
         mode = 'grow';
         grow = 0;
-      } else if ((mode === 'grow' || mode === 'hold') && (!live || D > release)) {
-        snap(true);
-      }
-
-      activeTarget.setWebglActive(mode !== 'idle');
+      } else if ((mode === 'grow' || mode === 'hold') && (!live || D > release)) snap(true);
 
       const holding = mode === 'hold' || mode === 'grow';
       const seeking = mode === 'seek';
@@ -579,12 +544,12 @@ export const VenomWebGLStage: React.FC = () => {
       seekF += (fT - seekF) * Math.min(1, dt * 5);
       stretch = holding ? Math.min(1, D / release) : 0;
       if (mode === 'grow') {
-        grow = Math.min(1, grow + dt / 0.28);
+        grow = Math.min(1, grow + dt / 0.3);
         if (grow >= 1) mode = 'hold';
       }
 
       const spreadPx =
-        Math.max(10, Math.min(pill.w * 0.28, D * 0.36 + 10)) * (seeking ? 0.65 : 1);
+        Math.max(14, Math.min(pill.w * 0.3, D * 0.4 + 14)) * (seeking ? 0.65 : 1);
       let alive = 0;
 
       for (const st of list) {
@@ -594,18 +559,17 @@ export const VenomWebGLStage: React.FC = () => {
         const rx = root.x - root.nx * 3;
         const ry = root.y - root.ny * 3;
         let pinTip = false;
-        const gp = { x: ptr.x + st.grip[0], y: ptr.y + st.grip[1] };
-
+        const gp = gripAt(st.grip);
         if (seeking) {
           const vx = gp.x - rx;
           const vy = gp.y - ry;
           const vl = Math.hypot(vx, vy) || 1;
           const ease = seekF * seekF * (3 - 2 * seekF);
           const dart = Math.pow(Math.max(0, Math.sin(time * 1.9 + st.phase * 3.1)), 10) * 0.28;
-          const len = Math.max(2, vl * st.reachK * 0.85 * ease * (1 + dart));
+          const len = Math.max(3, vl * st.reachK * 0.85 * ease * (1 + dart));
           const sway =
-            Math.sin(time * 2.7 + st.phase) * (2.5 + 7 * ease) +
-            Math.sin(time * 5.3 + st.phase * 2) * 1.6 * ease;
+            Math.sin(time * 2.7 + st.phase) * (3 + 9 * ease) +
+            Math.sin(time * 5.3 + st.phase * 2) * 2 * ease;
           const tx = rx + (vx / vl) * len - (vy / vl) * sway;
           const ty = ry + (vy / vl) * len + (vx / vl) * sway;
           const k = 1 - Math.exp(-dt * 6);
@@ -617,7 +581,7 @@ export const VenomWebGLStage: React.FC = () => {
           let gx = gp.x;
           let gy = gp.y;
           if (mode === 'grow') {
-            const coil = Math.pow(1 - grow, 1.6) * (st.hair ? 6 : 10);
+            const coil = Math.pow(1 - grow, 1.6) * (st.hair ? 7 : 13);
             const a = st.phase + grow * Math.PI * 2.6;
             gx += Math.cos(a) * coil;
             gy += Math.sin(a) * coil * 0.8;
@@ -628,21 +592,21 @@ export const VenomWebGLStage: React.FC = () => {
           pinTip = true;
           st.seg = (Math.hypot(st.ex - rx, st.ey - ry) * st.slack) / (NP - 1);
         } else {
-          st.seg *= Math.exp(-dt * 11.5);
-          if (st.seg * (NP - 1) > 1.0) alive++;
+          st.seg *= Math.exp(-dt * 5.5);
+          if (st.seg * (NP - 1) > 1.5) alive++;
         }
 
-        const damp = mode === 'snap' ? 0.78 : 0.9;
+        const damp = mode === 'snap' ? 0.86 : 0.92;
         for (let i = 1; i < NP; i++) {
           const vx = (st.x[i] - st.px[i]) * damp;
           const vy = (st.y[i] - st.py[i]) * damp;
           st.px[i] = st.x[i];
           st.py[i] = st.y[i];
           const mid = Math.sin((i / (NP - 1)) * Math.PI);
-          const wx = Math.sin(time * 1.6 + st.phase + i * 0.55) * 10 * mid;
-          const wy = Math.cos(time * 1.3 + st.phase * 1.3 + i * 0.45) * 10 * mid;
+          const wx = Math.sin(time * 1.6 + st.phase + i * 0.55) * 14 * mid;
+          const wy = Math.cos(time * 1.3 + st.phase * 1.3 + i * 0.45) * 14 * mid;
           st.x[i] += vx + wx * dt * dt;
-          st.y[i] += vy + wy * dt * dt;
+          st.y[i] += vy + (260 + wy) * dt * dt;
         }
         st.x[0] = st.px[0] = rx;
         st.y[0] = st.py[0] = ry;
@@ -650,9 +614,8 @@ export const VenomWebGLStage: React.FC = () => {
           st.x[NP - 1] = st.ex;
           st.y[NP - 1] = st.ey;
         }
-
         const len = Math.max(0.01, st.seg);
-        for (let it = 0; it < 10; it++) {
+        for (let it = 0; it < 14; it++) {
           for (let i = 0; i < NP - 1; i++) {
             const dx = st.x[i + 1] - st.x[i];
             const dy = st.y[i + 1] - st.y[i];
@@ -682,31 +645,20 @@ export const VenomWebGLStage: React.FC = () => {
         }
       }
 
-      if (mode === 'snap' && alive === 0 && spikes.length === 0 && drops.length === 0) {
+      if (mode === 'snap' && alive === 0) {
         mode = 'idle';
         list = [];
         webs = [];
-        mound = 0;
-        moundV = 0;
-        setActiveTarget(null);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        fx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        fx.clearRect(0, 0, w, h);
-        return;
       }
 
-      // Only swell outward when pulling outside the button edge (D > 2); when inside, stay a crisp pill!
-      const moundTarget =
-        holding && D > 2 ? 3 + 11 * stretch : seeking && D > 2 ? 1.5 + 6 * seekF : 0;
-      moundV += ((moundTarget - mound) * 260 - moundV * 18) * dt;
+      const moundTarget = holding ? 5 + 16 * stretch : seeking ? 3 + 9 * seekF : 0;
+      moundV += ((moundTarget - mound) * 150 - moundV * 9) * dt;
       mound += moundV * dt;
-      if (Math.abs(mound) < 0.15 && moundTarget === 0) mound = 0;
       if (holding || seeking) {
         moundS += loopDiff(moundS, near.s) * Math.min(1, dt * 6);
         const e = at(moundS);
-        const tx = ptr.x - e.x;
-        const ty = ptr.y - e.y;
+        const tx = hand.x - e.x;
+        const ty = hand.y - e.y;
         const tl = Math.hypot(tx, ty) || 1;
         moundDir = { x: e.nx * 0.55 + (tx / tl) * 0.45, y: e.ny * 0.55 + (ty / tl) * 0.45 };
       }
@@ -718,13 +670,13 @@ export const VenomWebGLStage: React.FC = () => {
       for (let k = drops.length - 1; k >= 0; k--) {
         const d = drops[k];
         d.age += dt;
-        d.vy += 480 * dt;
+        d.vy += 520 * dt;
         d.vx *= Math.exp(-dt * 2);
         d.vy *= Math.exp(-dt * 1);
         d.x += d.vx * dt;
         d.y += d.vy * dt;
         d.r *= Math.exp(-dt * 1.5);
-        if (d.age > 0.85 || nearestOfRect(rect, d.x, d.y).dist < -d.r) drops.splice(k, 1);
+        if (d.age > 0.9 || nearest(d.x, d.y).dist < -d.r) drops.splice(k, 1);
       }
 
       const thin = 1 - 0.5 * stretch;
@@ -738,13 +690,13 @@ export const VenomWebGLStage: React.FC = () => {
       mains.forEach((st, si) => {
         for (let i = 0; i < NP; i++) {
           const f = i / (NP - 1);
-          let r = st.width * (2.6 - 1.7 * f) * thin * grow2;
-          if (holding) r *= 1 + 0.22 * Math.sin(f * 9 - time * 6 + st.phase) * Math.sin(f * Math.PI);
-          if (mode === 'snap') r *= 1.12;
+          let r = st.width * (3.0 - 1.9 * f) * thin * grow2;
+          if (holding) r *= 1 + 0.24 * Math.sin(f * 9 - time * 6 + st.phase) * Math.sin(f * Math.PI);
+          if (mode === 'snap') r *= 1.15;
           const o = (si * NP + i) * 4;
           pts[o] = st.x[i];
           pts[o + 1] = st.y[i];
-          pts[o + 2] = Math.max(0.5, r);
+          pts[o + 2] = Math.max(0.55, r);
           pts[o + 3] = 1;
           minX = Math.min(minX, st.x[i]);
           maxX = Math.max(maxX, st.x[i]);
@@ -773,7 +725,7 @@ export const VenomWebGLStage: React.FC = () => {
         spk[k * 4 + 1] = b.y - b.ny * 2;
         spk[k * 4 + 2] = tx;
         spk[k * 4 + 3] = ty;
-        spkR[k * 4] = 2.2 * Math.min(1, up + 0.2);
+        spkR[k * 4] = 2.6 * Math.min(1, up + 0.2);
         spkR[k * 4 + 1] = len > 0.6 ? 1 : 0;
         minX = Math.min(minX, tx);
         maxX = Math.max(maxX, tx);
@@ -795,7 +747,7 @@ export const VenomWebGLStage: React.FC = () => {
 
       const me = at(moundS);
       const mlen = Math.max(0, mound);
-      const mr = Math.max(0, mound) > 0.3 ? (7 + spreadPx * 0.28) * Math.min(1, mound / 5) : 0;
+      const mr = Math.max(0, mound) > 0.3 ? (9 + spreadPx * 0.32) * Math.min(1, mound / 6) : 0;
       const mtx = me.x + moundDir.x * mlen;
       const mty = me.y + moundDir.y * mlen;
 
@@ -809,16 +761,16 @@ export const VenomWebGLStage: React.FC = () => {
       gl.uniform4fv(U.uSpk, spk);
       gl.uniform4fv(U.uSpkR, spkR);
       gl.uniform4fv(U.uDrop, drp);
-      gl.uniform4f(U.uMound, me.x - me.nx * 5, me.y - me.ny * 5, mtx, mty);
+      gl.uniform4f(U.uMound, me.x - me.nx * 6, me.y - me.ny * 6, mtx, mty);
       gl.uniform2f(U.uMoundR, mr, mr * 0.45);
       gl.uniform1f(U.uLean, lean);
       gl.uniform1f(U.uAcidMode, onDark ? 1.0 : 0.0);
 
-      const pad = 28;
+      const pad = 34;
       const x0 = Math.max(0, minX - pad);
       const x1 = Math.min(w, maxX + pad);
       const y0 = Math.max(0, minY - pad);
-      const y1 = Math.min(h, maxY + pad + 8);
+      const y1 = Math.min(h, maxY + pad + 10);
       const X = (v: number) => (v / w) * 2 - 1;
       const Y = (v: number) => 1 - (v / h) * 2;
       quadData.set([X(x0), Y(y0), X(x1), Y(y0), X(x0), Y(y1), X(x1), Y(y1)]);
@@ -830,7 +782,7 @@ export const VenomWebGLStage: React.FC = () => {
       fx.lineCap = 'round';
       fx.lineJoin = 'round';
       if (list.length && (holding || mode === 'snap')) {
-        fx.strokeStyle = onDark ? 'rgba(223,255,0,0.88)' : 'rgba(6,6,8,0.9)';
+        fx.strokeStyle = onDark ? 'rgba(223,255,0,0.9)' : 'rgba(6,6,8,0.9)';
         for (const st of list) {
           if (!st.hair) continue;
           fx.lineWidth = 0.7 * thin;
@@ -848,7 +800,7 @@ export const VenomWebGLStage: React.FC = () => {
           fx.stroke();
         }
         if (mode === 'hold') {
-          fx.strokeStyle = onDark ? 'rgba(223,255,0,0.5)' : 'rgba(10,10,12,0.55)';
+          fx.strokeStyle = onDark ? 'rgba(223,255,0,0.55)' : 'rgba(10,10,12,0.6)';
           fx.lineWidth = 0.5;
           for (const [a, b, i, j, kink] of webs) {
             const A = list[a];
@@ -867,14 +819,30 @@ export const VenomWebGLStage: React.FC = () => {
       }
     };
 
+    const frame = (now: number) => {
+      raf = visible ? requestAnimationFrame(frame) : 0;
+      if (visible) draw(now);
+    };
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(stage);
+    fit();
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !raf) {
+        prev = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    io.observe(stage);
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', fit);
+      io.disconnect();
+      ro.disconnect();
       window.removeEventListener('pointermove', onMove);
-      document.documentElement.removeEventListener('mouseleave', onLeave);
-      setActiveTarget(null);
+      document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
+      glc.removeEventListener('webglcontextlost', onContextLost);
       disposeGL();
       try {
         gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -882,91 +850,7 @@ export const VenomWebGLStage: React.FC = () => {
         // ignore
       }
     };
-  }, [reduced]);
-
-  if (reduced) return null;
-
-  return (
-    <>
-      <canvas
-        ref={glRef}
-        aria-hidden="true"
-        style={{ zIndex: 52 }}
-        className="pointer-events-none fixed inset-0 w-full h-full"
-      />
-      <canvas
-        ref={fxRef}
-        aria-hidden="true"
-        style={{ zIndex: 53 }}
-        className="pointer-events-none fixed inset-0 w-full h-full"
-      />
-      {overlayTarget && (() => {
-        const initRect = overlayTarget.el.getBoundingClientRect();
-        return (
-          <div
-            ref={labelRef}
-            aria-hidden="true"
-            className={`pointer-events-none fixed inline-flex items-center justify-center gap-1.5 font-mono font-bold uppercase tracking-[0.14em] select-none ${
-              overlayTarget.onDark ? 'text-[#080908]' : 'text-[#DFFF00]'
-            } ${overlayTarget.sizeClass}`}
-            style={{
-              zIndex: 55,
-              left: initRect.left,
-              top: initRect.top,
-              width: initRect.width,
-              height: initRect.height,
-              textShadow: overlayTarget.onDark ? 'none' : '0 1px 1px rgba(0,0,0,0.85)',
-            }}
-          >
-            {overlayTarget.children}
-          </div>
-        );
-      })()}
-    </>
-  );
-};
-
-export interface VenomButtonProps {
-  children: React.ReactNode;
-  onClick?: (e: React.MouseEvent) => void;
-  href?: string;
-  target?: string;
-  rel?: string;
-  type?: 'button' | 'submit' | 'reset';
-  disabled?: boolean;
-  ariaLabel?: string;
-  ariaExpanded?: boolean;
-  size?: 'xs' | 'sm' | 'md';
-  /** Set true when button sits on dark #080908 panel -> Acid Yellow glossy lacquer with black text */
-  onDark?: boolean;
-  strands?: number;
-  sense?: number;
-  reach?: number;
-  release?: number;
-  className?: string;
-}
-
-export const VenomButton: React.FC<VenomButtonProps> = ({
-  children,
-  onClick,
-  href,
-  target,
-  rel,
-  type = 'button',
-  disabled = false,
-  ariaLabel,
-  ariaExpanded,
-  size = 'sm',
-  onDark = false,
-  strands = 6,
-  sense = 72,
-  reach = 36,
-  release = 68,
-  className = '',
-}) => {
-  const elRef = useRef<HTMLElement>(null);
-  const [webglActive, setWebglActive] = useState(false);
-  const reduced = !!useReducedMotion();
+  }, [strands, sense, reach, release, reduced, disabled, enableWebGL, onDark]);
 
   const sizeClass =
     size === 'xs'
@@ -975,88 +859,83 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
         ? 'px-5 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs'
         : 'px-3.5 py-2 text-[10px] sm:text-[11px]';
 
-  useEffect(() => {
-    const el = elRef.current;
-    if (!el) return;
-
-    const entry: RegisteredTarget = {
-      el,
-      onDark,
-      disabled,
-      strands,
-      sense,
-      reach,
-      release,
-      sizeClass,
-      children,
-      setWebglActive,
-    };
-    REGISTRY.add(entry);
-
-    return () => {
-      REGISTRY.delete(entry);
-      setWebglActive(false);
-    };
-  }, [onDark, disabled, strands, sense, reach, release, sizeClass, children]);
-
   const textColor = onDark ? 'text-[#080908]' : 'text-[#DFFF00]';
+  const sharedClasses = `relative z-20 inline-flex items-center justify-center gap-1.5 rounded-full font-mono font-bold uppercase tracking-[0.14em] ${textColor} outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
 
-  const restStyle: React.CSSProperties = webglActive
-    ? {
-        background: 'transparent',
-        boxShadow: 'none',
-        textShadow: onDark ? 'none' : '0 1px 1px rgba(0,0,0,0.85)',
-      }
-    : onDark
-      ? {
-          background: 'linear-gradient(180deg, #E8FF33 0%, #DFFF00 50%, #B8D900 100%)',
-          boxShadow:
-            'inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1.5px 0 rgba(0,0,0,0.22), 0 10px 20px -10px rgba(223,255,0,0.35)',
-        }
-      : {
-          background: 'linear-gradient(180deg, #1c1c1e 0%, #0a0a0a 45%, #020202 100%)',
-          boxShadow:
-            'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1.5px 0 rgba(255,255,255,0.22), 0 12px 22px -10px rgba(0,0,0,0.55)',
-          textShadow: '0 1px 1px rgba(0,0,0,0.85)',
-        };
-
-  const sharedClasses = `relative z-[54] inline-flex items-center justify-center gap-1.5 rounded-full font-mono font-bold uppercase tracking-[0.14em] ${
-    webglActive ? 'text-transparent' : textColor
-  } outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
-
-  if (href) {
-    return (
-      <motion.a
-        ref={elRef as React.RefObject<HTMLAnchorElement>}
-        href={href}
-        target={target}
-        rel={rel}
-        aria-label={ariaLabel}
-        onClick={onClick}
-        whileTap={reduced ? undefined : { scale: 0.96 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-        className={sharedClasses}
-        style={restStyle}
-      >
-        {children}
-      </motion.a>
-    );
-  }
+  const pillStyle: React.CSSProperties = {
+    background: fallback
+      ? onDark
+        ? 'linear-gradient(180deg, #E8FF33 0%, #DFFF00 50%, #B8D900 100%)'
+        : 'linear-gradient(180deg, #1c1c1e 0%, #0a0a0a 45%, #020202 100%)'
+      : 'transparent',
+    boxShadow: fallback
+      ? onDark
+        ? 'inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1.5px 0 rgba(0,0,0,0.22), 0 10px 20px -10px rgba(223,255,0,0.35)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1.5px 0 rgba(255,255,255,0.22), 0 12px 22px -10px rgba(0,0,0,0.55)'
+      : 'none',
+    textShadow: onDark ? 'none' : '0 1px 1px rgba(0,0,0,0.85)',
+  };
 
   return (
-    <motion.button
-      ref={elRef as React.RefObject<HTMLButtonElement>}
-      type={type}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      aria-expanded={ariaExpanded}
-      onClick={onClick}
-      whileTap={reduced ? undefined : { scale: 0.96 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-      className={sharedClasses}
-      style={restStyle}
-    >
-      {children}
-    </motion.button>
+    <div ref={stageRef} className="relative inline-flex items-center justify-center">
+      {!fallback && !disabled && enableWebGL && (
+        <>
+          <canvas
+            ref={glRef}
+            aria-hidden="true"
+            style={{
+              left: -HALO,
+              top: -HALO,
+              width: `calc(100% + ${HALO * 2}px)`,
+              height: `calc(100% + ${HALO * 2}px)`,
+            }}
+            className="pointer-events-none absolute z-10"
+          />
+          <canvas
+            ref={fxRef}
+            aria-hidden="true"
+            style={{
+              left: -HALO,
+              top: -HALO,
+              width: `calc(100% + ${HALO * 2}px)`,
+              height: `calc(100% + ${HALO * 2}px)`,
+            }}
+            className="pointer-events-none absolute z-[25]"
+          />
+        </>
+      )}
+
+      {href ? (
+        <motion.a
+          ref={btnRef as React.RefObject<HTMLAnchorElement>}
+          href={href}
+          target={target}
+          rel={rel}
+          aria-label={ariaLabel}
+          onClick={onClick}
+          whileTap={reduced ? undefined : { scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+          className={sharedClasses}
+          style={pillStyle}
+        >
+          {children}
+        </motion.a>
+      ) : (
+        <motion.button
+          ref={btnRef as React.RefObject<HTMLButtonElement>}
+          type={type}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-expanded={ariaExpanded}
+          onClick={onClick}
+          whileTap={reduced ? undefined : { scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+          className={sharedClasses}
+          style={pillStyle}
+        >
+          {children}
+        </motion.button>
+      )}
+    </div>
   );
 };

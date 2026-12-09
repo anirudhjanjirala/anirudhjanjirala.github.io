@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { SECTION_INDEX, SectionId } from './types/portfolio';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { SymbioteSvgFilters, useMagneticHover } from './components/effects/MotionPrimitives';
-import { VenomWebGLStage } from './components/ui/VenomButton';
 import { CinematicCurtain, CinematicHUD } from './components/effects/CinematicStage';
 import { VoidNavigation } from './components/layout/VoidNavigation';
 import { CommandPalette } from './components/layout/CommandPalette';
@@ -208,7 +207,6 @@ export function App() {
         onNext={() => stepSlide(1)}
       />
       <SymbioteSvgFilters />
-      <VenomWebGLStage />
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
       <CommandPalette onNavigate={navigateToSection} />
