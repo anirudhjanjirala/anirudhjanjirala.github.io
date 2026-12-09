@@ -171,6 +171,8 @@ interface RegisteredTarget {
   sense: number;
   reach: number;
   release: number;
+  sizeClass: string;
+  children: React.ReactNode;
   setWebglActive: (active: boolean) => void;
 }
 
@@ -184,6 +186,8 @@ const REGISTRY = new Set<RegisteredTarget>();
 export const VenomWebGLStage: React.FC = () => {
   const glRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const [overlayTarget, setOverlayTarget] = useState<RegisteredTarget | null>(null);
   const reduced = !!useReducedMotion();
 
   useEffect(() => {
@@ -390,6 +394,7 @@ export const VenomWebGLStage: React.FC = () => {
         activeTarget.setWebglActive(false);
       }
       activeTarget = next;
+      setOverlayTarget(next);
       if (activeTarget) {
         activeTarget.setWebglActive(mode !== 'idle');
       }
@@ -537,6 +542,12 @@ export const VenomWebGLStage: React.FC = () => {
 
       const rect = activeTarget.el.getBoundingClientRect();
       measureTarget(activeTarget.el);
+      if (labelRef.current) {
+        labelRef.current.style.left = `${rect.left}px`;
+        labelRef.current.style.top = `${rect.top}px`;
+        labelRef.current.style.width = `${rect.width}px`;
+        labelRef.current.style.height = `${rect.height}px`;
+      }
       near = nearestOfRect(rect, ptr.x, ptr.y);
       const D = Math.max(0, near.dist);
       const live = ptr.inside;
@@ -882,6 +893,27 @@ export const VenomWebGLStage: React.FC = () => {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[53] w-full h-full"
       />
+      {overlayTarget && (() => {
+        const initRect = overlayTarget.el.getBoundingClientRect();
+        return (
+          <div
+            ref={labelRef}
+            aria-hidden="true"
+            className={`pointer-events-none fixed z-[55] inline-flex items-center justify-center gap-1.5 font-mono font-bold uppercase tracking-[0.14em] select-none ${
+              overlayTarget.onDark ? 'text-[#080908]' : 'text-[#DFFF00]'
+            } ${overlayTarget.sizeClass}`}
+            style={{
+              left: initRect.left,
+              top: initRect.top,
+              width: initRect.width,
+              height: initRect.height,
+              textShadow: overlayTarget.onDark ? 'none' : '0 1px 1px rgba(0,0,0,0.85)',
+            }}
+          >
+            {overlayTarget.children}
+          </div>
+        );
+      })()}
     </>
   );
 };
@@ -928,6 +960,13 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const [webglActive, setWebglActive] = useState(false);
   const reduced = !!useReducedMotion();
 
+  const sizeClass =
+    size === 'xs'
+      ? 'px-3 py-1.5 text-[10px]'
+      : size === 'md'
+        ? 'px-5 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs'
+        : 'px-3.5 py-2 text-[10px] sm:text-[11px]';
+
   useEffect(() => {
     const el = elRef.current;
     if (!el) return;
@@ -940,6 +979,8 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       sense,
       reach,
       release,
+      sizeClass,
+      children,
       setWebglActive,
     };
     REGISTRY.add(entry);
@@ -948,14 +989,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       REGISTRY.delete(entry);
       setWebglActive(false);
     };
-  }, [onDark, disabled, strands, sense, reach, release]);
-
-  const sizeClass =
-    size === 'xs'
-      ? 'px-3 py-1.5 text-[10px]'
-      : size === 'md'
-        ? 'px-5 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs'
-        : 'px-3.5 py-2 text-[10px] sm:text-[11px]';
+  }, [onDark, disabled, strands, sense, reach, release, sizeClass, children]);
 
   const textColor = onDark ? 'text-[#080908]' : 'text-[#DFFF00]';
 
@@ -978,7 +1012,9 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
           textShadow: '0 1px 1px rgba(0,0,0,0.85)',
         };
 
-  const sharedClasses = `relative z-[54] inline-flex items-center justify-center gap-1.5 rounded-full font-mono font-bold uppercase tracking-[0.14em] ${textColor} outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
+  const sharedClasses = `relative z-[54] inline-flex items-center justify-center gap-1.5 rounded-full font-mono font-bold uppercase tracking-[0.14em] ${
+    webglActive ? 'text-transparent' : textColor
+  } outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
 
   if (href) {
     return (
