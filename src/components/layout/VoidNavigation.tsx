@@ -44,9 +44,14 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
           <span className="truncate max-w-[120px] sm:max-w-none">{currentMeta.label}</span>
         </button>
 
-        <nav aria-label="Primary Navigation" className="pointer-events-auto flex items-center gap-2">
+        <nav
+          aria-label="Primary Navigation"
+          style={reducedMotion ? undefined : { filter: 'url(#symbiote-goo)' }}
+          className="pointer-events-auto flex items-center gap-2.5"
+        >
           <button
             type="button"
+            data-magnetic
             data-cursor-label="EMAIL"
             onClick={() => handleGo('exit')}
             className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
@@ -56,6 +61,7 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
 
           <button
             type="button"
+            data-magnetic
             data-cursor-label={menuOpen ? 'CLOSE' : 'INDEX'}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close navigation index' : 'Open navigation index'}

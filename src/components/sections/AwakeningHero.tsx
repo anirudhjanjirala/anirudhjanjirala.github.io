@@ -21,6 +21,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
   const firstLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -45]);
   const secondLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 45]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -32]);
+  const gifY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 46]);
 
   return (
     <section
@@ -90,18 +91,33 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
         </div>
 
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
+          style={{ y: gifY }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.12 }}
-          className="lg:col-span-5 flex justify-center lg:justify-end"
+          className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <div className="w-full max-w-[360px] sm:max-w-[400px] rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[8px_8px_0_#080908]">
+          <motion.div
+            animate={
+              reducedMotion
+                ? undefined
+                : {
+                    borderRadius: [
+                      '2rem 3.2rem 2.4rem 3rem',
+                      '3.2rem 2rem 3rem 2.4rem',
+                      '2rem 3.2rem 2.4rem 3rem',
+                    ],
+                  }
+            }
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            className="group animate-float-slow w-full max-w-[360px] sm:max-w-[400px] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[8px_8px_0_#080908]"
+          >
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"
-              className="w-full h-auto max-h-[480px] object-cover block"
+              className="liquid-hover w-full h-auto max-h-[480px] object-cover block group-hover:scale-[1.03]"
             />
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 

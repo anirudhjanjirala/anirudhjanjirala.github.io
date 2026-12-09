@@ -121,6 +121,7 @@ export const ContactExitSection: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             <a
               href={mailtoUrl}
+              data-magnetic
               data-cursor-label="MAIL"
               className="inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-semibold hover:bg-transparent hover:text-[#080908] transition-colors"
             >
@@ -131,6 +132,7 @@ export const ContactExitSection: React.FC = () => {
             <button
               type="button"
               onClick={handleCopy}
+              data-magnetic
               data-cursor-label="COPY"
               className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
             >
@@ -142,6 +144,7 @@ export const ContactExitSection: React.FC = () => {
               href={VOID_PROFILE.github}
               target="_blank"
               rel="noreferrer"
+              data-magnetic
               data-cursor-label="GITHUB"
               className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
             >
@@ -154,6 +157,7 @@ export const ContactExitSection: React.FC = () => {
               href={VOID_PROFILE.linkedin}
               target="_blank"
               rel="noreferrer"
+              data-magnetic
               data-cursor-label="LINKEDIN"
               className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
             >

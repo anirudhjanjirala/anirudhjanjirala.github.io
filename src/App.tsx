@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { SECTION_INDEX, SectionId } from './types/portfolio';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSymbioteScroll } from './hooks/useSymbioteScroll';
+import {
+  InteractiveParticleField,
+  SymbioteSvgFilters,
+  useMagneticHover,
+} from './components/effects/MotionPrimitives';
 import { VoidNavigation } from './components/layout/VoidNavigation';
 import { AwakeningHero } from './components/sections/AwakeningHero';
 import { IdentitySection } from './components/sections/IdentitySection';
@@ -16,6 +21,7 @@ export function App() {
   const reducedMotion = usePrefersReducedMotion();
 
   useSymbioteScroll(reducedMotion);
+  useMagneticHover(reducedMotion);
 
   useEffect(() => {
     const elements = SECTION_INDEX.map((s) => document.getElementById(s.id)).filter(
@@ -65,6 +71,9 @@ export function App() {
       >
         Skip to Works
       </a>
+
+      <SymbioteSvgFilters />
+      <InteractiveParticleField activeSection={activeSection} />
 
       <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
 
