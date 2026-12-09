@@ -198,12 +198,12 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
           })}
         </div>
 
-        {/* Prev / Next Arrows — Glossy Lacquer with Slide-Adaptive Color */}
+        {/* Prev / Next Arrows — VenomButton with Slide-Adaptive Color */}
         <div className="pointer-events-auto inline-flex items-center gap-2">
           <VenomButton
             size="xs"
             onDark={isDarkSlide}
-            enableWebGL={false}
+            strands={5}
             onClick={onPrev}
             disabled={activeIndex === 0}
             ariaLabel="Previous slide"
@@ -215,7 +215,7 @@ export const CinematicHUD: React.FC<SliderHudProps> = ({
           <VenomButton
             size="xs"
             onDark={isDarkSlide}
-            enableWebGL={false}
+            strands={5}
             onClick={onNext}
             disabled={activeIndex === totalSlides - 1}
             ariaLabel="Next slide"
