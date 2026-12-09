@@ -21,8 +21,8 @@ export function useMagneticHover(reducedMotion: boolean) {
 
       const onMove = (e: PointerEvent) => {
         const rect = el.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.32;
-        const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.32;
+        const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.35;
+        const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.35;
         el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
       };
 
@@ -44,9 +44,7 @@ export function useMagneticHover(reducedMotion: boolean) {
 }
 
 /**
- * Global hidden SVG definitions for:
- * 1) `#symbiote-goo`: Gooey liquid merge & separate filter
- * 2) `#liquid-distort`: Wave / liquid displacement distortion filter
+ * Global hidden SVG definitions for Gooey Liquid merge and Wave Distortion.
  */
 export const SymbioteSvgFilters: React.FC = () => {
   const turbRef = useRef<SVGFETurbulenceElement>(null);
@@ -58,8 +56,8 @@ export const SymbioteSvgFilters: React.FC = () => {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (turbRef.current) {
-        const freqX = 0.014 + Math.sin(now * 0.0018) * 0.005;
-        const freqY = 0.02 + Math.cos(now * 0.0014) * 0.006;
+        const freqX = 0.015 + Math.sin(now * 0.002) * 0.006;
+        const freqY = 0.021 + Math.cos(now * 0.0016) * 0.006;
         turbRef.current.setAttribute('baseFrequency', `${freqX.toFixed(4)} ${freqY.toFixed(4)}`);
       }
     };
@@ -92,7 +90,7 @@ export const SymbioteSvgFilters: React.FC = () => {
           <feDisplacementMap
             in="SourceGraphic"
             in2="noise"
-            scale="14"
+            scale="16"
             xChannelSelector="R"
             yChannelSelector="G"
           />
@@ -112,8 +110,15 @@ interface Particle {
   size: number;
 }
 
+interface Shockwave {
+  x: number;
+  y: number;
+  radius: number;
+  alpha: number;
+}
+
 /**
- * Interactive high-density background particle field (adapts color cleanly to bright #DFFF00 vs dark #080908 sections).
+ * Interactive Constellation Particle Field + Click Shockwave Ripples.
  */
 export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = ({
   activeSection,
@@ -134,10 +139,11 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
     if (!ctx) return;
 
     const particles: Particle[] = [];
+    const shockwaves: Shockwave[] = [];
 
     const seed = (w: number, h: number) => {
       particles.length = 0;
-      const count = w < 768 ? 160 : 420;
+      const count = w < 768 ? 140 : 320;
       for (let i = 0; i < count; i++) {
         const bx = Math.random() * w;
         const by = Math.random() * h;
@@ -146,9 +152,9 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
           y: by,
           baseX: bx,
           baseY: by,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4,
-          size: 1 + Math.random() * 1.8,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          size: 1.1 + Math.random() * 1.9,
         });
       }
     };
@@ -174,22 +180,30 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
       mx = -9999;
       my = -9999;
     };
+    const onDown = (e: PointerEvent) => {
+      shockwaves.push({ x: e.clientX, y: e.clientY, radius: 8, alpha: 0.55 });
+    };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerleave', onLeave);
+    window.addEventListener('pointerdown', onDown, { passive: true });
 
     let raf = 0;
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const t = now * 0.0006;
+      const t = now * 0.0007;
 
       ctx.clearRect(0, 0, w, h);
 
       const sec = sectionRef.current;
       const onDark = sec === 'identity' || sec === 'laboratory' || sec === 'human';
-      ctx.fillStyle = onDark ? 'rgba(223, 255, 0, 0.28)' : 'rgba(8, 9, 8, 0.24)';
+      const inkRgb = onDark ? '223, 255, 0' : '8, 9, 8';
+
+      ctx.fillStyle = `rgba(${inkRgb}, 0.28)`;
+      ctx.strokeStyle = `rgba(${inkRgb}, 0.16)`;
+      ctx.lineWidth = 0.8;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -201,23 +215,47 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
         if (p.baseY < 0) p.baseY = h;
         if (p.baseY > h) p.baseY = 0;
 
-        const waveX = Math.sin(t + i * 0.2) * 3;
-        const waveY = Math.cos(t + i * 0.2) * 3;
+        const waveX = Math.sin(t + i * 0.2) * 3.5;
+        const waveY = Math.cos(t + i * 0.2) * 3.5;
 
         const dx = p.x - mx;
         const dy = p.y - my;
         const dist = Math.hypot(dx, dy);
 
-        if (dist < 130 && dist > 0.1) {
-          const force = (130 - dist) / 130;
-          p.x += (dx / dist) * force * 6;
-          p.y += (dy / dist) * force * 6;
+        if (dist < 150 && dist > 0.1) {
+          const force = (150 - dist) / 150;
+          p.x += (dx / dist) * force * 6.5;
+          p.y += (dy / dist) * force * 6.5;
+
+          // Connect constellation synapse line near pointer
+          if (i % 2 === 0) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mx, my);
+            ctx.stroke();
+          }
         } else {
           p.x += (p.baseX + waveX - p.x) * 0.06;
           p.y += (p.baseY + waveY - p.y) * 0.06;
         }
 
         ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+
+      // Expanding click shockwaves
+      for (let s = shockwaves.length - 1; s >= 0; s--) {
+        const sw = shockwaves[s];
+        sw.radius += 7.5;
+        sw.alpha *= 0.93;
+        if (sw.alpha < 0.02) {
+          shockwaves.splice(s, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${inkRgb}, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
       }
     };
 
@@ -228,6 +266,7 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerdown', onDown);
     };
   }, [reducedMotion]);
 

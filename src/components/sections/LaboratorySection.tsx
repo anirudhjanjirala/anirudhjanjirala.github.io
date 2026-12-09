@@ -27,8 +27,8 @@ export const LaboratorySection: React.FC = () => {
     offset: ['start end', 'end start'],
   });
 
-  const ribbonX1 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [95, -95]);
-  const ribbonX2 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-95, 95]);
+  const ribbonX1 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [160, -160]);
+  const ribbonX2 = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-160, 160]);
 
   return (
     <section
@@ -93,10 +93,10 @@ export const LaboratorySection: React.FC = () => {
             return (
               <motion.div
                 key={item.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: idx * 0.05 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 34, scale: 0.94, rotateX: 14 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                viewport={{ once: true, amount: 0.14 }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 onMouseEnter={() => setFocusedId(item.id)}
                 onClick={() => setFocusedId(item.id)}
                 data-cursor-label="NODE"

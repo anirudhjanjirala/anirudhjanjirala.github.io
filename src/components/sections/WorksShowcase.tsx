@@ -122,7 +122,17 @@ export const WorksShowcase: React.FC = () => {
             {items.map((project) => (
               <article
                 key={project.id}
-                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 lg:hover:-translate-y-1"
+                onPointerMove={(e) => {
+                  if (reducedMotion || e.pointerType !== 'mouse') return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -5;
+                  const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+                  e.currentTarget.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+                }}
+                onPointerLeave={(e) => {
+                  e.currentTarget.style.transform = '';
+                }}
+                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 ease-out will-change-transform"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   <div className="lg:col-span-6 space-y-4">

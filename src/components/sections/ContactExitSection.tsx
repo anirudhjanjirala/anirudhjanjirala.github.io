@@ -92,8 +92,21 @@ export const ContactExitSection: React.FC = () => {
     <footer
       id="exit"
       data-section-index="6"
-      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-24 pb-12 px-5 sm:px-8 md:px-14 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
+      className="relative z-20 w-full bg-[#DFFF00] text-[#080908] pt-0 pb-12 border-t-2 border-[#080908] symbiote-grid-acid overflow-x-clip"
     >
+      {/* Full-Width Cinema Ticker Ribbon */}
+      <div className="w-full bg-[#080908] text-[#DFFF00] border-b-2 border-[#080908] py-3 overflow-hidden mb-16 select-none">
+        <div className="flex w-max whitespace-nowrap animate-cinema-marquee font-mono text-xs font-bold uppercase tracking-[0.22em]">
+          <span className="pr-10">
+            OPEN FOR FREELANCE PROJECTS · AI SYSTEMS &amp; ENGINEERING ROLES · LET&apos;S BUILD SOMETHING THAT COMES ALIVE ·
+          </span>
+          <span className="pr-10">
+            OPEN FOR FREELANCE PROJECTS · AI SYSTEMS &amp; ENGINEERING ROLES · LET&apos;S BUILD SOMETHING THAT COMES ALIVE ·
+          </span>
+        </div>
+      </div>
+
+      <div className="px-5 sm:px-8 md:px-14">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left: Closing Statement & Single Non-Duplicated Contact Links */}
         <motion.div
@@ -316,6 +329,7 @@ export const ContactExitSection: React.FC = () => {
       <div className="max-w-7xl mx-auto pt-8 mt-14 border-t-2 border-[#080908]/20 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080908]/80">
         <span>© {new Date().getFullYear()} ANIRUDH JANJIRALA</span>
         <span>HYDERABAD, INDIA · GITHUB PAGES</span>
+      </div>
       </div>
     </footer>
   );

@@ -7,6 +7,7 @@ import {
   SymbioteSvgFilters,
   useMagneticHover,
 } from './components/effects/MotionPrimitives';
+import { CinematicCurtain, CinematicHUD } from './components/effects/CinematicStage';
 import { VoidNavigation } from './components/layout/VoidNavigation';
 import { AwakeningHero } from './components/sections/AwakeningHero';
 import { IdentitySection } from './components/sections/IdentitySection';
@@ -72,6 +73,8 @@ export function App() {
         Skip to Works
       </a>
 
+      <CinematicCurtain />
+      <CinematicHUD activeSection={activeSection} />
       <SymbioteSvgFilters />
       <InteractiveParticleField activeSection={activeSection} />
 

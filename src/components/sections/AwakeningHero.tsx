@@ -18,18 +18,27 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
     offset: ['start start', 'end start'],
   });
 
-  const firstLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -45]);
-  const secondLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 45]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -32]);
-  const gifY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 46]);
+  const firstLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -65]);
+  const secondLineX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 75]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -45]);
+  const gifY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 65]);
+  const watermarkX = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -240]);
 
   return (
     <section
       id="awakening"
       ref={heroRef}
       data-section-index="0"
-      className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-24 pb-10 px-5 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip"
+      className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-24 pb-10 px-5 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
     >
+      {/* Giant Scroll-Reactive Cinema Watermark */}
+      <motion.div
+        aria-hidden="true"
+        style={{ x: watermarkX }}
+        className="pointer-events-none select-none absolute top-1/2 -translate-y-1/2 left-0 whitespace-nowrap font-display font-extrabold uppercase text-[clamp(6rem,18vw,17rem)] leading-none text-[#080908]/[0.055] z-10 will-change-transform"
+      >
+        AI ENGINEER · FULL-STACK ARCHITECT · OPEN FOR FREELANCE ·
+      </motion.div>
       {/* Two-Column Hero: Left Typography + Right Visual */}
       <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-14 sm:pt-8 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div className="lg:col-span-7 space-y-5">

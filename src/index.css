@@ -102,6 +102,24 @@
   animation: floatSlow 4.6s ease-in-out infinite;
 }
 
+.symbiote-film-grain {
+  background-image: radial-gradient(rgba(8, 9, 8, 0.75) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+@keyframes marqueeInfinite {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-cinema-marquee {
+  animation: marqueeInfinite 22s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
