@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, Github, Mail, Send } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { VOID_PROFILE } from '../../data/worksData';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
@@ -147,6 +147,18 @@ export const ContactExitSection: React.FC = () => {
             >
               <Github className="w-4 h-4" />
               <span>GitHub</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+
+            <a
+              href={VOID_PROFILE.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor-label="LINKEDIN"
+              className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#080908] border-2 border-[#080908] px-4 py-2.5 font-mono text-xs font-bold hover:bg-[#080908] hover:text-[#DFFF00] transition-colors"
+            >
+              <Linkedin className="w-4 h-4" />
+              <span>LinkedIn</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </div>

@@ -7,6 +7,7 @@ export const VOID_PROFILE = {
   availability: 'OPEN FOR FREELANCE PROJECTS · AI SYSTEMS & ENGINEERING ROLES',
   email: 'anirudhjanjirala@gmail.com',
   github: 'https://github.com/anirudhjanjirala',
+  linkedin: 'https://www.linkedin.com/in/janjirala-anirudh/',
   education: 'B.Tech in Computer Science & Engineering (2021–2025) · Vaagdevi College of Engineering (JNTUH)',
 };
 

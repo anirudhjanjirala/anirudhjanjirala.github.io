@@ -128,14 +128,24 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
 
             <div className="max-w-5xl w-full mx-auto pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#FFF8E8]/60">
               <span>{VOID_PROFILE.email}</span>
-              <a
-                href={VOID_PROFILE.github}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#DFFF00] hover:underline"
-              >
-                github.com/anirudhjanjirala
-              </a>
+              <div className="flex flex-wrap items-center gap-5">
+                <a
+                  href={VOID_PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#DFFF00] hover:underline"
+                >
+                  github.com/anirudhjanjirala
+                </a>
+                <a
+                  href={VOID_PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#DFFF00] hover:underline"
+                >
+                  linkedin.com/in/janjirala-anirudh
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
