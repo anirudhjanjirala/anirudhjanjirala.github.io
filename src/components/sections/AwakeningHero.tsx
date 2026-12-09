@@ -29,15 +29,15 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       data-section-index="0"
       className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-24 pb-10 px-5 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip"
     >
-      {/* Left-Column Typography Stage — Keeps Top-Right & Right Stage Clean for the Symbiote */}
-      <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-14 sm:pt-8 pb-6">
-        <div className="max-w-4xl space-y-5">
+      {/* Two-Column Hero: Left Typography + Right Visual */}
+      <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-14 sm:pt-8 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="lg:col-span-7 space-y-5">
           <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#080908]/85 leading-relaxed">
             AI &amp; FULL-STACK ENGINEER · OPEN FOR FREELANCE
           </div>
 
           <div className="overflow-hidden">
-            <h1 className="font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.86] text-[#080908] text-[clamp(2.85rem,8.8vw,8.2rem)]">
+            <h1 className="font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.86] text-[#080908] text-[clamp(2.85rem,8vw,7.4rem)]">
               <motion.span
                 style={{ x: firstLineX }}
                 initial={reducedMotion ? false : { y: 55, opacity: 0 }}
@@ -88,6 +88,21 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
             </div>
           </motion.div>
         </div>
+
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.65, delay: 0.12 }}
+          className="lg:col-span-5 flex justify-center lg:justify-end"
+        >
+          <div className="w-full max-w-[360px] sm:max-w-[400px] rounded-[2rem] border-2 border-[#080908] bg-white overflow-hidden shadow-[8px_8px_0_#080908]">
+            <img
+              src="./hero-visual.jpg"
+              alt="Anirudh Janjirala"
+              className="w-full h-auto max-h-[480px] object-cover block"
+            />
+          </div>
+        </motion.div>
       </div>
 
       {/* Bottom Telemetry Kept Strictly Inside Left High-Contrast Safe Zone */}
