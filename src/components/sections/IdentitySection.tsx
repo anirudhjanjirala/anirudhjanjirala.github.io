@@ -112,29 +112,15 @@ export const IdentitySection: React.FC = () => {
               />
             </motion.svg>
 
-            <motion.div
-              animate={
-                reducedMotion
-                  ? undefined
-                  : {
-                      borderRadius: [
-                        '2rem 3.4rem 2.2rem 3.2rem',
-                        '3.4rem 2.2rem 3.2rem 2rem',
-                        '2rem 3.4rem 2.2rem 3.2rem',
-                      ],
-                    }
-              }
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative bg-[#DFFF00] border-2 border-[#DFFF00] pt-6 px-4 overflow-hidden animate-float-slow"
-            >
+            <div className="relative rounded-[2rem] bg-[#DFFF00] border-2 border-[#DFFF00] pt-6 px-4 overflow-hidden">
               <motion.div style={{ y: avatarY }} className="will-change-transform">
                 <img
                   src="./anirudh-avatar.png"
                   alt="Anirudh Janjirala stylized character portrait"
-                  className="liquid-hover w-full h-auto max-h-[440px] object-contain mx-auto block select-none group-hover:scale-[1.04]"
+                  className="w-full h-auto max-h-[440px] object-contain mx-auto block select-none group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                 />
               </motion.div>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>

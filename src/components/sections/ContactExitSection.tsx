@@ -303,6 +303,7 @@ export const ContactExitSection: React.FC = () => {
                 <button
                   type="submit"
                   disabled={sending}
+                  data-magnetic
                   data-cursor-label="SEND"
                   className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#DFFF00] py-3 px-5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-[#080908] hover:bg-[#FFF8E8] disabled:opacity-60 transition-colors"
                 >
@@ -314,6 +315,7 @@ export const ContactExitSection: React.FC = () => {
                   href={gmailComposeUrl}
                   target="_blank"
                   rel="noreferrer"
+                  data-magnetic
                   data-cursor-label="GMAIL"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DFFF00]/50 bg-[#141612] py-3 px-4 font-mono text-xs font-bold text-[#DFFF00] hover:bg-[#DFFF00] hover:text-[#080908] transition-colors"
                 >

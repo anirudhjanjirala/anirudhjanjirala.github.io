@@ -101,32 +101,18 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
 
         <motion.div
           style={{ y: gifY }}
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
+          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, delay: 0.12 }}
           className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <motion.div
-            animate={
-              reducedMotion
-                ? undefined
-                : {
-                    borderRadius: [
-                      '2rem 3.2rem 2.4rem 3rem',
-                      '3.2rem 2rem 3rem 2.4rem',
-                      '2rem 3.2rem 2.4rem 3rem',
-                    ],
-                  }
-            }
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            className="group animate-float-slow w-full max-w-[360px] sm:max-w-[400px] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[8px_8px_0_#080908]"
-          >
+          <div className="group w-full max-w-[360px] sm:max-w-[400px] rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[8px_8px_0_#080908]">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"
-              className="liquid-hover w-full h-auto max-h-[480px] object-cover block group-hover:scale-[1.03]"
+              className="w-full h-auto max-h-[480px] object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
-          </motion.div>
+          </div>
         </motion.div>
       </div>
 

@@ -3,8 +3,8 @@ import { SectionId } from '../../types/portfolio';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 /**
- * Attaches smooth cursor-direction magnetic pull to all `[data-magnetic]` elements
- * on desktop fine-pointer devices without replacing the native browser cursor.
+ * Attaches elastic jelly-like magnetic pull + squash-and-stretch toward the cursor
+ * on all `[data-magnetic]` buttons without replacing the native browser cursor.
  */
 export function useMagneticHover(reducedMotion: boolean) {
   useEffect(() => {
@@ -15,19 +15,28 @@ export function useMagneticHover(reducedMotion: boolean) {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-magnetic]'));
 
     els.forEach((el) => {
-      el.style.transition = el.style.transition
-        ? `${el.style.transition}, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)`
-        : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.willChange = 'transform';
 
       const onMove = (e: PointerEvent) => {
         const rect = el.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.35;
-        const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.35;
-        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        const relX = (e.clientX - (rect.left + rect.width * 0.5)) / Math.max(1, rect.width * 0.5);
+        const relY = (e.clientY - (rect.top + rect.height * 0.5)) / Math.max(1, rect.height * 0.5);
+
+        const dx = relX * 14;
+        const dy = relY * 10;
+        const mag = Math.min(1.2, Math.hypot(relX, relY));
+        const scaleX = 1 + mag * 0.08;
+        const scaleY = 1 - mag * 0.04;
+        const skewX = relX * relY * -4;
+
+        el.style.transition = 'transform 0.14s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}) skewX(${skewX.toFixed(2)}deg)`;
       };
 
       const onLeave = () => {
-        el.style.transform = 'translate3d(0px, 0px, 0)';
+        // Elastic jelly rebound on release
+        el.style.transition = 'transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        el.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1) skewX(0deg)';
       };
 
       el.addEventListener('pointermove', onMove, { passive: true });
