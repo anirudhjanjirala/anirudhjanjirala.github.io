@@ -10,7 +10,7 @@ export const ProcessSection: React.FC = () => {
   const reducedMotion = usePrefersReducedMotion();
 
   const phase = PROCESS_PHASES[activeIndex] ?? PROCESS_PHASES[0];
-  const pct = ((activeIndex + 1) / PROCESS_PHASES.length) * 100;
+  const pct = (activeIndex / (PROCESS_PHASES.length - 1)) * 100;
 
   const selectPhase = (idx: number) => {
     const wrapped = (idx + PROCESS_PHASES.length) % PROCESS_PHASES.length;
