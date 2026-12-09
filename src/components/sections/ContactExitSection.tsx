@@ -77,12 +77,21 @@ export const ContactExitSection: React.FC = () => {
         }),
       });
       if (!res.ok) throw new Error('Request failed');
+      const data = (await res.json().catch(() => null)) as { success?: boolean | string; message?: string } | null;
+      if (data && (data.success === false || data.success === 'false')) {
+        throw new Error(data.message || 'Activation required');
+      }
       setSent(true);
       setName('');
       setEmail('');
       setMessage('');
-    } catch {
-      setError('Direct delivery hit a network block — click "Open in Gmail" below for instant compose.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.toLowerCase().includes('activat')) {
+        setError('Check anirudhjanjirala@gmail.com (including Spam) for FormSubmit activation link — or click "Open in Gmail" right now.');
+      } else {
+        setError('Direct delivery hit a block — click "Open in Gmail" below for instant compose.');
+      }
     } finally {
       setSending(false);
     }
