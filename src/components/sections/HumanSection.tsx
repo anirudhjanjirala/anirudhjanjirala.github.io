@@ -13,29 +13,29 @@ export const HumanSection: React.FC = () => {
       data-slide-scroll="true"
       className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-16 lg:pr-20 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
     >
-      <div className="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 items-center py-1">
-        {/* Back Editorial Portrait Plane */}
+      <div className="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-stretch py-1">
+        {/* Left Editorial Portrait Plane — Matches Right Card Height */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, x: -24, scale: 0.94 }}
+          initial={reducedMotion ? false : { opacity: 0, x: -24, scale: 0.96 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
           transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="md:col-start-1 md:col-span-6 md:row-start-1 relative"
+          className="md:col-span-5 flex justify-center md:justify-stretch"
         >
-          <div className="relative w-full max-w-[170px] sm:max-w-[220px] md:max-w-[320px] lg:max-w-[400px] mx-auto md:mx-0 aspect-[4/5] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden comic-panel-dark bg-[#DFFF00] group">
+          <div className="relative w-full max-w-[230px] sm:max-w-[270px] md:max-w-none md:h-full rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden border-2 border-[#DFFF00] bg-[#DFFF00] flex items-end justify-center pt-4 px-3 group">
             <img
               src="./anirudh-human.webp"
               alt="Anirudh Janjirala portrait"
-              className="w-full h-full pt-3 px-2 object-contain object-bottom transition-transform duration-700 group-hover:scale-105"
+              className="w-full h-full max-h-[250px] sm:max-h-[300px] md:max-h-[390px] object-contain object-bottom transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
         </motion.div>
 
-        {/* Overlapping Contrast Card */}
+        {/* Right Contrast Card — Clean Uniform Border & Equal Height */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, x: 24, y: 12 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
+          initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="md:col-start-6 md:col-span-7 md:row-start-1 md:-ml-4 relative z-10 rounded-[1.5rem] sm:rounded-[2rem] border-2 border-[#DFFF00] shadow-[5px_5px_0_#DFFF00] bg-[#080908] text-[#FFF8E8] p-4 sm:p-6 lg:p-8 space-y-3 sm:space-y-4"
+          className="md:col-span-7 relative z-10 rounded-[1.5rem] sm:rounded-[2rem] border-2 border-[#DFFF00] bg-[#080908] text-[#FFF8E8] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-4"
         >
           <div className="inline-block bg-[#DFFF00] text-[#080908] px-3 py-0.5 -rotate-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
             06 // HUMAN SIDE
