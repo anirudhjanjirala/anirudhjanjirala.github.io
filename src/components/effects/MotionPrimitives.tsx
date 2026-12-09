@@ -321,12 +321,22 @@ export const MagneticJellyBridge: React.FC = () => {
           jy = my;
         }
         activeEl = hit;
-      } else if (activeEl) {
-        const r = activeEl.getBoundingClientRect();
-        const dist = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
-        if (dist > Math.max(r.width, r.height) * 0.85) {
-          activeEl = null;
-        }
+      } else {
+        // Detect nearby magnetic buttons within 42px outside their border so jelly stretches outside the border!
+        let closest: HTMLElement | null = null;
+        let bestDist = Infinity;
+        const candidates = document.querySelectorAll<HTMLElement>('[data-magnetic]');
+        candidates.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const cx = Math.max(r.left, Math.min(mx, r.right));
+          const cy = Math.max(r.top, Math.min(my, r.bottom));
+          const edgeDist = Math.hypot(mx - cx, my - cy);
+          if (edgeDist < 42 && edgeDist < bestDist) {
+            bestDist = edgeDist;
+            closest = el;
+          }
+        });
+        activeEl = closest;
       }
     };
 
@@ -341,11 +351,11 @@ export const MagneticJellyBridge: React.FC = () => {
       if (!path || !drop || !svg) return;
 
       if (activeEl) {
-        strength += (1 - strength) * 0.22;
-        jx += (mx - jx) * 0.34;
-        jy += (my - jy) * 0.34;
+        strength += (1 - strength) * 0.25;
+        jx += (mx - jx) * 0.45;
+        jy += (my - jy) * 0.45;
       } else {
-        strength += (0 - strength) * 0.18;
+        strength += (0 - strength) * 0.2;
       }
 
       if (strength < 0.03 || !activeEl) {
@@ -356,6 +366,8 @@ export const MagneticJellyBridge: React.FC = () => {
       const rect = activeEl.getBoundingClientRect();
       const bx = rect.left + rect.width * 0.5;
       const by = rect.top + rect.height * 0.5;
+      const halfW = rect.width * 0.5;
+      const halfH = rect.height * 0.5;
 
       const dx = jx - bx;
       const dy = jy - by;
@@ -363,16 +375,19 @@ export const MagneticJellyBridge: React.FC = () => {
       const nx = -dy / dist;
       const ny = dx / dist;
 
-      // Anchor blob near the button edge pointing toward cursor
-      const baseR = Math.min(18, Math.max(10, rect.height * 0.36)) * strength;
-      const tipR = Math.max(5.5, 9 - dist * 0.03) * strength;
+      // Project anchor cleanly onto the button's exact outer border edge (slightly tucked 3px inside so zero gap)
+      const borderScale = 1 / Math.max(0.001, Math.abs(dx) / Math.max(1, halfW - 3), Math.abs(dy) / Math.max(1, halfH - 3));
+      const clampedScale = Math.min(1, borderScale);
+      const ax = bx + dx * clampedScale;
+      const ay = by + dy * clampedScale;
 
-      const ax = bx + (dx / dist) * Math.min(dist * 0.32, rect.width * 0.28);
-      const ay = by + (dy / dist) * Math.min(dist * 0.32, rect.height * 0.28);
+      const stretchDist = Math.hypot(jx - ax, jy - ay);
+      const baseR = Math.min(24, Math.max(12, halfH * 0.82)) * strength;
+      const tipR = Math.max(4.5, 7.5 - stretchDist * 0.04) * strength;
 
       const midX = (ax + jx) * 0.5;
       const midY = (ay + jy) * 0.5;
-      const neck = Math.max(2.2, Math.min(baseR, tipR) * 0.42);
+      const neck = Math.max(2.0, Math.min(baseR, tipR) * 0.36);
 
       const d = [
         `M ${(ax + nx * baseR).toFixed(1)} ${(ay + ny * baseR).toFixed(1)}`,
@@ -386,7 +401,7 @@ export const MagneticJellyBridge: React.FC = () => {
       drop.setAttribute('cx', jx.toFixed(1));
       drop.setAttribute('cy', jy.toFixed(1));
       drop.setAttribute('r', tipR.toFixed(1));
-      svg.style.opacity = String(Math.min(0.9, strength).toFixed(2));
+      svg.style.opacity = String(Math.min(0.95, strength).toFixed(2));
     };
 
     raf = requestAnimationFrame(tick);
