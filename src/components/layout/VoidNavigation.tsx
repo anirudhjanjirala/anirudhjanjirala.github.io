@@ -32,29 +32,29 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
   return (
     <>
       {/* Minimal Fixed Pill Navigation — Solid Opaque Obsidian Over All Sections */}
-      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-4 sm:px-8 pt-4 sm:pt-5 flex items-center justify-between gap-2">
+      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-5 flex items-center justify-between gap-2">
         <button
           type="button"
           data-cursor-label="TOP"
           onClick={() => handleGo('awakening')}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
+          className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
         >
           <span>ANIRUDH</span>
           <span className="opacity-50">·</span>
-          <span className="truncate max-w-[120px] sm:max-w-none">{currentMeta.label}</span>
+          <span className="truncate max-w-[92px] sm:max-w-none">{currentMeta.label}</span>
         </button>
 
         <nav
           aria-label="Primary Navigation"
           style={reducedMotion ? undefined : { filter: 'url(#symbiote-goo)' }}
-          className="pointer-events-auto flex items-center gap-2.5"
+          className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5"
         >
           <button
             type="button"
             data-magnetic
             data-cursor-label="EMAIL"
             onClick={() => handleGo('exit')}
-            className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
+            className="inline-flex items-center rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
           >
             EMAIL
           </button>
@@ -66,7 +66,7 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close navigation index' : 'Open navigation index'}
             onClick={() => setMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#080908] text-[#DFFF00] border border-[#DFFF00]/35 px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#DFFF00] hover:text-[#080908] hover:border-[#080908] transition-colors shadow-sm"
           >
             <span>{menuOpen ? 'CLOSE' : 'INDEX'}</span>
             {menuOpen && <X className="w-3.5 h-3.5" />}

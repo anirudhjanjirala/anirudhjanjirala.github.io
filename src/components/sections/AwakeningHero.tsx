@@ -48,7 +48,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       id="awakening"
       ref={heroRef}
       data-section-index="0"
-      className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-24 pb-10 px-5 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
+      className="relative min-h-screen w-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-20 sm:pt-24 pb-8 sm:pb-10 px-4 sm:px-8 md:px-14 flex flex-col justify-between overflow-x-clip [perspective:1200px]"
     >
       {/* Giant Scroll-Reactive Cinema Watermark */}
       <motion.div
@@ -59,7 +59,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
         AI ENGINEER · FULL-STACK ARCHITECT · OPEN FOR FREELANCE ·
       </motion.div>
       {/* Two-Column Hero: Left Typography + Right Visual */}
-      <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-14 sm:pt-8 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div className="relative z-20 max-w-7xl w-full mx-auto my-auto pt-4 sm:pt-8 pb-4 sm:pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         <div className="lg:col-span-7 space-y-5">
           <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#080908]/85 leading-relaxed">
             AI &amp; FULL-STACK ENGINEER · OPEN FOR FREELANCE
@@ -125,7 +125,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
           transition={{ duration: 0.65, delay: 0.12 }}
           className="lg:col-span-5 flex justify-center lg:justify-end will-change-transform"
         >
-          <div className="group w-full max-w-[360px] sm:max-w-[400px] rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[8px_8px_0_#080908]">
+          <div className="group w-full max-w-[270px] sm:max-w-[380px] rounded-[2rem] border-2 border-[#080908] bg-[#DFFF00] overflow-hidden shadow-[6px_6px_0_#080908] sm:shadow-[8px_8px_0_#080908]">
             <img
               src="./hero-visual.gif"
               alt="Anirudh Janjirala"

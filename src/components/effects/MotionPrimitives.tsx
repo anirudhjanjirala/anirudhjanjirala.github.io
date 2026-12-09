@@ -152,7 +152,7 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
 
     const seed = (w: number, h: number) => {
       particles.length = 0;
-      const count = w < 768 ? 140 : 320;
+      const count = w < 768 ? 75 : 320;
       for (let i = 0; i < count; i++) {
         const bx = Math.random() * w;
         const by = Math.random() * h;
@@ -236,8 +236,8 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
           p.x += (dx / dist) * force * 6.5;
           p.y += (dy / dist) * force * 6.5;
 
-          // Connect constellation synapse line near pointer
-          if (i % 2 === 0) {
+          // Connect constellation synapse line near pointer on desktop
+          if (w >= 768 && i % 2 === 0) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mx, my);

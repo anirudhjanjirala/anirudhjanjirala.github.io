@@ -49,10 +49,10 @@ export const CinematicCurtain: React.FC = () => {
             initial={{ y: 0 }}
             exit={{ y: '-100%' }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-            className="h-1/2 w-full bg-[#080908] flex items-end justify-between px-6 sm:px-14 pb-4 border-b border-[#DFFF00]/30"
+            className="h-1/2 w-full bg-[#080908] flex items-end justify-between gap-2 px-4 sm:px-14 pb-4 border-b border-[#DFFF00]/30"
           >
-            <span className="font-mono text-xs tracking-[0.24em] text-[#DFFF00] uppercase">
-              ANIRUDH JANJIRALA // PORTFOLIO REEL
+            <span className="font-mono text-[10px] sm:text-xs tracking-[0.18em] sm:tracking-[0.24em] text-[#DFFF00] uppercase truncate">
+              ANIRUDH JANJIRALA // REEL
             </span>
             <span className="font-mono text-xs font-bold text-[#DFFF00]">{pct}%</span>
           </motion.div>

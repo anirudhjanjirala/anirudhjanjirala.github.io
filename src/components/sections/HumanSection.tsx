@@ -25,7 +25,7 @@ export const HumanSection: React.FC = () => {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">
         {/* Back Editorial Portrait Plane */}
         <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 relative">
-          <div className="relative w-full max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2.25rem] overflow-hidden border-2 border-[#DFFF00] bg-[#DFFF00] group">
+          <div className="relative w-full max-w-[340px] sm:max-w-[460px] mx-auto lg:mx-0 aspect-[4/5] rounded-[2.25rem] overflow-hidden border-2 border-[#DFFF00] bg-[#DFFF00] group">
             <motion.div style={{ y: photoY }} className="w-full h-full pt-4 px-2 will-change-transform">
               <img
                 src="./anirudh-human.webp"
