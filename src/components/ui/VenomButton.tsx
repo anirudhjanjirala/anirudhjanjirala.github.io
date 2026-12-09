@@ -210,14 +210,55 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const onDarkRef = useRef(onDark);
   onDarkRef.current = onDark;
   const reduced = !!useReducedMotion();
-  const [fallback, setFallback] = useState(!enableWebGL || disabled || reduced);
+  const [nearPtr, setNearPtr] = useState(false);
+  const [glFailed, setGlFailed] = useState(false);
 
+  const webglActive = enableWebGL && !disabled && !reduced && nearPtr && !glFailed;
+  const fallback = !webglActive;
+
+  // Lightweight proximity listener: only mount a WebGL context when pointer is near this button,
+  // keeping total active WebGL contexts <= 3 page-wide so browsers never drop contexts into white boxes.
   useEffect(() => {
     if (!enableWebGL || disabled || reduced) {
-      setFallback(true);
+      setNearPtr(false);
       return;
     }
-    setFallback(false);
+    if (typeof window === 'undefined' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+
+    const activateDist = sense + 45;
+    const deactivateDist = sense + 95;
+    let mounted = false;
+
+    const onGlobalMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const el = btnRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      const cx = Math.max(r.left, Math.min(e.clientX, r.right));
+      const cy = Math.max(r.top, Math.min(e.clientY, r.bottom));
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+      if (!mounted && d <= activateDist) {
+        mounted = true;
+        setGlFailed(false);
+        setNearPtr(true);
+      } else if (mounted && d > deactivateDist) {
+        mounted = false;
+        setNearPtr(false);
+      }
+    };
+
+    window.addEventListener('pointermove', onGlobalMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onGlobalMove);
+    };
+  }, [enableWebGL, disabled, reduced, sense]);
+
+  useEffect(() => {
+    if (!webglActive) return;
 
     const stage = stageRef.current;
     const btn = btnRef.current;
@@ -267,13 +308,13 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
 
     if (!gl || !prog || !fx) {
       disposeGL();
-      setFallback(true);
+      setGlFailed(true);
       return;
     }
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
-      setFallback(true);
+      setGlFailed(true);
     };
     glc.addEventListener('webglcontextlost', onContextLost);
     gl.useProgram(prog);
@@ -848,7 +889,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       glc.removeEventListener('webglcontextlost', onContextLost);
       disposeGL();
     };
-  }, [strands, sense, reach, release, reduced, disabled, enableWebGL]);
+  }, [webglActive, strands, sense, reach, release]);
 
   const sizeClass =
     size === 'xs'
@@ -876,7 +917,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
 
   return (
     <div ref={stageRef} className="relative inline-flex items-center justify-center">
-      {!fallback && !disabled && enableWebGL && (
+      {webglActive && (
         <>
           <canvas
             ref={glRef}
