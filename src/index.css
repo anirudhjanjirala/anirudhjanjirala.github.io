@@ -2,7 +2,7 @@
 
 @theme {
   --color-acid: #dfff00;
-  --color-orange-hot: #ff5a1f;
+  --color-orange-hot: #DFFF00;
   --color-void: #080908;
   --color-ivory: #fff8e8;
   --color-graphite: #20221c;
@@ -31,8 +31,8 @@
   }
 
   ::selection {
-    background-color: #ff5a1f;
-    color: #080908;
+    background-color: #080908;
+    color: #DFFF00;
   }
 }
 

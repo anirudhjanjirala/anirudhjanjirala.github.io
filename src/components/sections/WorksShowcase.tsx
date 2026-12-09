@@ -3,19 +3,15 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Github } from 'lucide-react';
 import { WORKS_DATA } from '../../data/worksData';
-import { ProjectCategory, ProjectWork } from '../../types/portfolio';
+import { ProjectCategory } from '../../types/portfolio';
 import { ProjectVisualPreview } from './ProjectVisualPreview';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface WorksShowcaseProps {
-  onSelectProject: (project: ProjectWork) => void;
-}
-
 const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'AI / ML', 'Open Source'];
 
-export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject }) => {
+export const WorksShowcase: React.FC = () => {
   const [filter, setFilter] = useState<ProjectCategory>('All');
   const [progress, setProgress] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -126,9 +122,7 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
             {items.map((project) => (
               <article
                 key={project.id}
-                onClick={() => onSelectProject(project)}
-                data-cursor-label="INSPECT"
-                className="group cursor-pointer w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 lg:hover:-translate-y-1"
+                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-3xl bg-[#080908] text-[#FFF8E8] border-2 border-[#080908] p-5 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-300 lg:hover:-translate-y-1"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   <div className="lg:col-span-6 space-y-4">
@@ -204,11 +198,6 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ onSelectProject })
                       </a>
                     )}
                   </div>
-
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#DFFF00] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Open Dossier</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
                 </div>
               </article>
             ))}

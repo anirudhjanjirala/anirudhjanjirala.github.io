@@ -35,8 +35,8 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
       <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
           <span>MULTI-ASSET TERMINAL STREAM</span>
-          <span className="inline-flex items-center gap-1.5 text-[#FF5A1F]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF5A1F] animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 text-[#DFFF00]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DFFF00] animate-pulse" />
             POLARS // FASTAPI
           </span>
         </div>
@@ -51,7 +51,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
           <motion.path
             d="M0,78 Q60,92 120,60 T240,68 T360,36"
             fill="none"
-            stroke="#FF5A1F"
+            stroke="#DFFF00"
             strokeWidth="1.6"
             strokeDasharray="4 4"
             animate={reducedMotion ? undefined : { strokeDashoffset: [0, -32] }}
@@ -73,7 +73,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
       <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] text-[#FFF8E8] p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
           <span>TENSOR OPS &amp; TOKEN PIPELINE</span>
-          <span className="text-[#FF5A1F]">C++ / PYTHON</span>
+          <span className="text-[#DFFF00]">C++ / PYTHON</span>
         </div>
 
         <div className="grid grid-cols-6 gap-2 my-auto">
@@ -111,12 +111,12 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
       <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] p-4 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
           <span>26-WEEK WALK-FORWARD HOLDOUT</span>
-          <span className="text-[#FF5A1F]">7 AUTOML FAMILIES</span>
+          <span className="text-[#DFFF00]">7 AUTOML FAMILIES</span>
         </div>
 
         <svg viewBox="0 0 360 110" className="w-full h-28">
-          <line x1="230" y1="8" x2="230" y2="104" stroke="#FF5A1F" strokeWidth="1.4" strokeDasharray="3 3" />
-          <text x="236" y="20" fill="#FF5A1F" fontSize="9" fontFamily="IBM Plex Mono">
+          <line x1="230" y1="8" x2="230" y2="104" stroke="#DFFF00" strokeWidth="1.4" strokeDasharray="3 3" />
+          <text x="236" y="20" fill="#DFFF00" fontSize="9" fontFamily="IBM Plex Mono">
             NO-LEAK HOLDOUT →
           </text>
           <path
@@ -191,7 +191,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
     <div className="relative h-52 sm:h-60 rounded-2xl border border-[#DFFF00]/30 bg-[#080908] text-[#FFF8E8] p-4 flex flex-col justify-between overflow-hidden">
       <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-[#DFFF00]">
         <span>5-TABLE SQLITE PIPELINE</span>
-        <span className="text-[#FF5A1F]">IQR + USDA VERIFIED</span>
+        <span className="text-[#DFFF00]">IQR + USDA VERIFIED</span>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2 my-auto">

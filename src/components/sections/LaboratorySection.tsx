@@ -118,7 +118,7 @@ export const LaboratorySection: React.FC = () => {
                     ) : (
                       <span
                         className={`h-2 w-2 rounded-full transition-colors ${
-                          active ? 'bg-[#FF5A1F]' : 'bg-white/20 group-hover:bg-[#DFFF00]'
+                          active ? 'bg-[#DFFF00]' : 'bg-white/20 group-hover:bg-[#DFFF00]'
                         }`}
                       />
                     )}

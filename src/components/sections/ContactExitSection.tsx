@@ -268,7 +268,7 @@ export const ContactExitSection: React.FC = () => {
                 />
               </div>
 
-              {error && <p className="font-mono text-xs text-[#FF5A1F]">{error}</p>}
+              {error && <p className="font-mono text-xs text-[#DFFF00]">{error}</p>}
 
               <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                 <button

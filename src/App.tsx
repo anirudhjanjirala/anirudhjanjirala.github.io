@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { ProjectWork, SECTION_INDEX, SectionId } from './types/portfolio';
+import { useCallback, useEffect, useState } from 'react';
+import { SECTION_INDEX, SectionId } from './types/portfolio';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSymbioteScroll } from './hooks/useSymbioteScroll';
 import { VoidNavigation } from './components/layout/VoidNavigation';
@@ -11,38 +11,11 @@ import { ProcessSection } from './components/sections/ProcessSection';
 import { HumanSection } from './components/sections/HumanSection';
 import { ContactExitSection } from './components/sections/ContactExitSection';
 
-const ProjectDetailModal = lazy(() =>
-  import('./components/sections/ProjectDetailModal').then((m) => ({
-    default: m.ProjectDetailModal,
-  })),
-);
-
 export function App() {
   const [activeSection, setActiveSection] = useState<SectionId>('awakening');
-  const [selectedProject, setSelectedProject] = useState<ProjectWork | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useSymbioteScroll(reducedMotion);
-
-  useEffect(() => {
-    const onPopState = () => {
-      setSelectedProject(null);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const handleOpenProject = useCallback((project: ProjectWork) => {
-    setSelectedProject(project);
-    window.history.pushState({ projectId: project.id }, '', `#work-${project.id}`);
-  }, []);
-
-  const handleCloseProject = useCallback(() => {
-    setSelectedProject(null);
-    if (window.location.hash.startsWith('#work-')) {
-      window.history.back();
-    }
-  }, []);
 
   useEffect(() => {
     const elements = SECTION_INDEX.map((s) => document.getElementById(s.id)).filter(
@@ -101,21 +74,13 @@ export function App() {
           onGoContact={() => navigateToSection('exit')}
         />
         <IdentitySection />
-        <WorksShowcase onSelectProject={handleOpenProject} />
+        <WorksShowcase />
         <LaboratorySection />
         <ProcessSection />
         <HumanSection />
       </main>
 
       <ContactExitSection />
-
-      <Suspense fallback={null}>
-        <ProjectDetailModal
-          project={selectedProject}
-          onClose={handleCloseProject}
-          onSelectProject={handleOpenProject}
-        />
-      </Suspense>
     </div>
   );
 }
