@@ -35,17 +35,18 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
 
   return (
     <>
-      {/* Minimal Fixed Pill Navigation — Adapts to Slide Background */}
+      {/* Minimal Fixed Pill Navigation — VenomButton Pills Adapting to Slide Background */}
       <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-4 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => handleGo('awakening')}
-          className={`pointer-events-auto inline-flex items-center rounded-full px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.6)] hover:scale-[1.03] transition-all duration-300 cursor-pointer ${
-            isDarkSlide ? 'bg-[#DFFF00] text-[#080908]' : 'bg-[#080908] text-[#DFFF00]'
-          }`}
-        >
-          <span>ANIRUDH JANJIRALA</span>
-        </button>
+        <div className="pointer-events-auto">
+          <VenomButton
+            size="xs"
+            onDark={isDarkSlide}
+            strands={5}
+            onClick={() => handleGo('awakening')}
+          >
+            <span>ANIRUDH JANJIRALA</span>
+          </VenomButton>
+        </div>
 
         <nav
           aria-label="Primary Navigation"
