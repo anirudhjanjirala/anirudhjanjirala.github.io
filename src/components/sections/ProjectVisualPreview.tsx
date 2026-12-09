@@ -86,7 +86,7 @@ export const ProjectVisualPreview: React.FC<ProjectVisualPreviewProps> = ({
                   : {
                       borderColor:
                         cell % 4 === 0
-                          ? ['rgba(255,90,31,0.3)', 'rgba(255,90,31,0.9)', 'rgba(255,90,31,0.3)']
+                          ? ['rgba(223,255,0,0.3)', 'rgba(223,255,0,0.9)', 'rgba(223,255,0,0.3)']
                           : ['rgba(223,255,0,0.2)', 'rgba(223,255,0,0.8)', 'rgba(223,255,0,0.2)'],
                     }
               }
