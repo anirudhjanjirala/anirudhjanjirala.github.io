@@ -209,6 +209,13 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const fxRef = useRef<HTMLCanvasElement>(null);
   const onDarkRef = useRef(onDark);
   onDarkRef.current = onDark;
+  const lastPtrRef = useRef<{ x: number; y: number; isTouch: boolean; down: boolean; at: number }>({
+    x: -999,
+    y: -999,
+    isTouch: false,
+    down: false,
+    at: 0,
+  });
   const reduced = !!useReducedMotion();
   const [nearPtr, setNearPtr] = useState(false);
   const [glFailed, setGlFailed] = useState(false);
@@ -216,44 +223,81 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const webglActive = enableWebGL && !disabled && !reduced && nearPtr && !glFailed;
   const fallback = !webglActive;
 
-  // Lightweight proximity listener: only mount a WebGL context when pointer is near this button,
-  // keeping total active WebGL contexts <= 3 page-wide so browsers never drop contexts into white boxes.
+  // Proximity + touch listener: mounts WebGL when cursor/finger interacts near this button,
+  // keeping total active WebGL contexts <= 3 page-wide across desktop, tablet, and mobile.
   useEffect(() => {
-    if (!enableWebGL || disabled || reduced) {
+    if (!enableWebGL || disabled || reduced || typeof window === 'undefined') {
       setNearPtr(false);
       return;
     }
-    if (typeof window === 'undefined' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      return;
-    }
 
-    const activateDist = sense + 45;
-    const deactivateDist = sense + 95;
+    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const activateDist = isTouchDevice ? Math.min(110, sense) : sense + 45;
+    const deactivateDist = isTouchDevice ? Math.min(150, sense + 40) : sense + 95;
     let mounted = false;
+    let idleTimer = 0;
 
-    const onGlobalMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+    const checkPoint = (x: number, y: number, isTouch: boolean) => {
       const el = btnRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
-      const cx = Math.max(r.left, Math.min(e.clientX, r.right));
-      const cy = Math.max(r.top, Math.min(e.clientY, r.bottom));
-      const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+      const cx = Math.max(r.left, Math.min(x, r.right));
+      const cy = Math.max(r.top, Math.min(y, r.bottom));
+      const d = Math.hypot(x - cx, y - cy);
 
       if (!mounted && d <= activateDist) {
+        window.clearTimeout(idleTimer);
+        lastPtrRef.current = { x, y, isTouch, down: isTouch, at: performance.now() };
         mounted = true;
         setGlFailed(false);
         setNearPtr(true);
-      } else if (mounted && d > deactivateDist) {
-        mounted = false;
-        setNearPtr(false);
+      } else if (mounted) {
+        lastPtrRef.current = { x, y, isTouch, down: isTouch, at: performance.now() };
+        if (d > deactivateDist && !isTouch) {
+          mounted = false;
+          setNearPtr(false);
+        }
       }
     };
 
+    const onGlobalMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      checkPoint(e.clientX, e.clientY, false);
+    };
+
+    const onGlobalDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      window.clearTimeout(idleTimer);
+      checkPoint(e.clientX, e.clientY, true);
+    };
+
+    const onGlobalUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary || !mounted) return;
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        mounted = false;
+        setNearPtr(false);
+      }, 1650);
+    };
+
+    const onGlobalCancel = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !mounted) return;
+      window.clearTimeout(idleTimer);
+      mounted = false;
+      setNearPtr(false);
+    };
+
     window.addEventListener('pointermove', onGlobalMove, { passive: true });
+    window.addEventListener('pointerdown', onGlobalDown, { passive: true });
+    window.addEventListener('pointerup', onGlobalUp, { passive: true });
+    window.addEventListener('pointercancel', onGlobalCancel, { passive: true });
     return () => {
+      window.clearTimeout(idleTimer);
       window.removeEventListener('pointermove', onGlobalMove);
+      window.removeEventListener('pointerdown', onGlobalDown);
+      window.removeEventListener('pointerup', onGlobalUp);
+      window.removeEventListener('pointercancel', onGlobalCancel);
     };
   }, [enableWebGL, disabled, reduced, sense]);
 
@@ -427,22 +471,52 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       measure();
     };
 
-    const ptr = { x: -999, y: -999, inside: false };
-    const place = (e: PointerEvent) => {
+    const LINGER = 1100;
+    const ptr = { x: -999, y: -999, inside: false, touch: false, down: false, upAt: 0 };
+    const placePoint = (clientX: number, clientY: number) => {
       const a = glc.getBoundingClientRect();
       const k = w && a.width ? a.width / w : 1;
-      ptr.x = (e.clientX - a.left) / k;
-      ptr.y = (e.clientY - a.top) / k;
+      ptr.x = (clientX - a.left) / k;
+      ptr.y = (clientY - a.top) / k;
       ptr.inside = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= w && ptr.y <= h;
     };
+    const place = (e: PointerEvent) => placePoint(e.clientX, e.clientY);
+    if (lastPtrRef.current.x > -500) {
+      ptr.touch = lastPtrRef.current.isTouch;
+      ptr.down = lastPtrRef.current.down;
+      ptr.upAt = lastPtrRef.current.at;
+      placePoint(lastPtrRef.current.x, lastPtrRef.current.y);
+    }
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') {
+        if (!ptr.down || !e.isPrimary) return;
+        ptr.touch = true;
+      } else {
+        ptr.touch = false;
+      }
       place(e);
     };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      ptr.touch = true;
+      ptr.down = true;
+      place(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary || !ptr.down) return;
+      ptr.down = false;
+      ptr.upAt = performance.now();
+      if (e.type === 'pointercancel') {
+        ptr.inside = false;
+      }
+    };
     const onLeaveWindow = () => {
-      ptr.inside = false;
+      if (!ptr.touch) ptr.inside = false;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('pointercancel', onUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', onLeaveWindow);
 
     let mode: 'idle' | 'seek' | 'grow' | 'hold' | 'snap' = 'idle';
@@ -560,32 +634,39 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       measure();
       const time = (now - t0) / 1000;
 
+      if (ptr.touch && !ptr.down && ptr.inside && now - ptr.upAt > LINGER) {
+        ptr.inside = false;
+      }
       const live = ptr.inside;
-      hand = { x: ptr.x, y: ptr.y };
+      hand = { x: ptr.x, y: ptr.touch ? ptr.y - 26 : ptr.y };
       near = nearest(hand.x, hand.y);
       const D = Math.max(0, near.dist);
+      const dk = ptr.touch ? Math.max(0.55, Math.min(1, window.innerWidth / 560)) : 1;
+      const sn = sense * dk;
+      const rc = reach * dk;
+      const rl = release * dk;
       const cx = pill.x + pill.w / 2;
       lean +=
         ((live ? Math.max(-1, Math.min(1, (hand.x - cx) / (pill.w * 1.5))) : 0) - lean) *
         Math.min(1, dt * 4);
 
-      if (mode === 'idle' && live && D < sense) spawn();
-      else if (mode === 'snap' && !violentSnap && live && D < sense) mode = 'seek';
-      else if (mode === 'seek' && (!live || D > sense + 25)) snap(false);
-      else if (mode === 'seek' && D < reach) {
+      if (mode === 'idle' && live && D < sn) spawn();
+      else if (mode === 'snap' && !violentSnap && live && D < sn) mode = 'seek';
+      else if (mode === 'seek' && (!live || D > sn + 25)) snap(false);
+      else if (mode === 'seek' && D < rc) {
         mode = 'grow';
         grow = 0;
-      } else if ((mode === 'grow' || mode === 'hold') && (!live || D > release)) snap(true);
+      } else if ((mode === 'grow' || mode === 'hold') && (!live || D > rl)) snap(true);
 
       const holding = mode === 'hold' || mode === 'grow';
       const seeking = mode === 'seek';
       const fT = seeking
-        ? Math.max(0, Math.min(1, (sense - D) / Math.max(1, sense - reach)))
+        ? Math.max(0, Math.min(1, (sn - D) / Math.max(1, sn - rc)))
         : holding
           ? 1
           : 0;
       seekF += (fT - seekF) * Math.min(1, dt * 5);
-      stretch = holding ? Math.min(1, D / release) : 0;
+      stretch = holding ? Math.min(1, D / Math.max(1, rl)) : 0;
       if (mode === 'grow') {
         grow = Math.min(1, grow + dt / 0.3);
         if (grow >= 1) mode = 'hold';
@@ -885,6 +966,9 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       io.disconnect();
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
       glc.removeEventListener('webglcontextlost', onContextLost);
       disposeGL();
@@ -899,7 +983,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
         : 'px-3.5 py-2 text-[10px] sm:text-[11px]';
 
   const textColor = onDark ? 'text-[#080908]' : 'text-[#DFFF00]';
-  const sharedClasses = `relative z-20 inline-flex items-center justify-center gap-1.5 rounded-full font-mono font-bold uppercase tracking-[0.14em] ${textColor} outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
+  const sharedClasses = `relative z-20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-mono font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] ${textColor} outline-none select-none cursor-pointer disabled:opacity-35 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#DFFF00] ${sizeClass} ${className}`;
 
   const pillStyle: React.CSSProperties = {
     background: fallback
@@ -916,7 +1000,11 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   };
 
   return (
-    <div ref={stageRef} className="relative inline-flex items-center justify-center">
+    <div
+      ref={stageRef}
+      style={{ touchAction: 'pan-y' }}
+      className="relative inline-flex items-center justify-center"
+    >
       {webglActive && (
         <>
           <canvas

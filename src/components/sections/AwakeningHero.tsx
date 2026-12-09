@@ -37,7 +37,7 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
       id="awakening"
       data-section-index="0"
       data-slide-scroll="true"
-      className="relative w-full h-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-14 flex flex-col justify-center overflow-y-auto overflow-x-hidden no-scrollbar [perspective:1200px]"
+      className="relative w-full h-full bg-[#DFFF00] text-[#080908] symbiote-grid-acid pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-16 lg:pr-20 flex flex-col justify-center overflow-y-auto overflow-x-hidden no-scrollbar [perspective:1200px]"
     >
       {/* Giant Background Watermark */}
       <motion.div

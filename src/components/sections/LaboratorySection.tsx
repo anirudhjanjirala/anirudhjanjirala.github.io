@@ -29,7 +29,7 @@ export const LaboratorySection: React.FC = () => {
       id="laboratory"
       data-section-index="3"
       data-slide-scroll="true"
-      className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-14 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center"
+      className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-16 lg:pr-20 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center"
     >
       <div className="max-w-6xl w-full mx-auto my-auto space-y-3 sm:space-y-4 py-1">
         {/* Header */}

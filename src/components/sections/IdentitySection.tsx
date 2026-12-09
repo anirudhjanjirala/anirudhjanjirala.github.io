@@ -29,7 +29,7 @@ export const IdentitySection: React.FC = () => {
       id="identity"
       data-section-index="1"
       data-slide-scroll="true"
-      className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-14 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
+      className="relative w-full h-full bg-[#080908] text-[#FFF8E8] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-16 lg:pr-20 symbiote-grid-dark overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
     >
       <div className="max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-8 items-center py-1">
         {/* Left Editorial Identity */}

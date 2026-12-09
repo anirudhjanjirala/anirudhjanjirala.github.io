@@ -36,7 +36,7 @@ export const VoidNavigation: React.FC<VoidNavigationProps> = ({ activeSection, o
   return (
     <>
       {/* Minimal Fixed Pill Navigation — VenomButton Pills Adapting to Slide Background */}
-      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-3 sm:px-8 pt-3 sm:pt-4 flex items-center justify-between gap-2">
+      <header className="pointer-events-none fixed top-0 inset-x-0 z-[60] px-2.5 sm:px-8 pt-3 sm:pt-4 flex items-center justify-between gap-1.5 sm:gap-2">
         <div className="pointer-events-auto">
           <VenomButton
             size="xs"

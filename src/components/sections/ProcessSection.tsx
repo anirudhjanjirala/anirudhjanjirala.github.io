@@ -24,7 +24,7 @@ export const ProcessSection: React.FC = () => {
       id="process"
       data-section-index="4"
       data-slide-scroll="true"
-      className="relative w-full h-full bg-[#DFFF00] text-[#080908] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-14 symbiote-grid-acid overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
+      className="relative w-full h-full bg-[#DFFF00] text-[#080908] pt-14 sm:pt-16 pb-16 px-4 sm:px-8 md:px-10 md:pr-16 lg:pr-20 symbiote-grid-acid overflow-y-auto overflow-x-hidden no-scrollbar flex items-center"
     >
       <div className="max-w-6xl w-full mx-auto space-y-3.5 sm:space-y-5 my-auto py-1">
         {/* Header */}
