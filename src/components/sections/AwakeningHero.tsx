@@ -100,14 +100,19 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
             transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.14 }}
             className="space-y-4 pt-1 will-change-transform"
           >
-            <div className="inline-block comic-panel bg-[#FFF8E8] text-[#080908] rounded-2xl px-4 py-3 -rotate-[0.6deg] max-w-xl">
-              <p className="font-display text-lg sm:text-2xl font-extrabold uppercase tracking-tight leading-[1.12]">
+            <div className="relative inline-block comic-panel bg-[#FFF8E8] text-[#080908] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 -rotate-[0.5deg] max-w-full sm:max-w-xl">
+              <p className="font-display text-base sm:text-2xl font-extrabold uppercase tracking-tight leading-[1.18]">
                 &ldquo;I build intelligent things that{' '}
-                <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 py-0.5 rotate-1">
+                <span className="inline-block bg-[#080908] text-[#DFFF00] px-2 py-0.5 rotate-1 whitespace-nowrap">
                   come alive.
                 </span>
                 &rdquo;
               </p>
+              {/* Comic speech tail notch */}
+              <span
+                aria-hidden="true"
+                className="hidden sm:block absolute -bottom-2.5 left-8 w-4 h-4 bg-[#FFF8E8] border-r-[3px] border-b-[3px] border-[#080908] rotate-45"
+              />
             </div>
 
             <p className="text-sm sm:text-base text-[#080908]/90 font-semibold leading-relaxed max-w-lg">

@@ -132,7 +132,7 @@ export const WorksShowcase: React.FC = () => {
                 onPointerLeave={(e) => {
                   e.currentTarget.style.transform = '';
                 }}
-                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-2xl sm:rounded-3xl bg-[#080908] text-[#FFF8E8] border-[3px] border-[#080908] shadow-[8px_8px_0_#FFF8E8] p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-300 ease-out will-change-transform"
+                className="group w-full lg:w-[820px] xl:w-[880px] shrink-0 rounded-2xl sm:rounded-3xl bg-[#080908] text-[#FFF8E8] border-[3px] border-[#080908] shadow-[5px_5px_0_#FFF8E8] sm:shadow-[8px_8px_0_#FFF8E8] p-4 sm:p-8 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-300 ease-out will-change-transform"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   <div className="lg:col-span-6 space-y-4">

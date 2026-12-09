@@ -187,7 +187,7 @@ export const ContactExitSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.08 }}
-          className="lg:col-span-6 rounded-3xl border-[3px] border-[#080908] shadow-[8px_8px_0_#080908] bg-[#080908] text-[#FFF8E8] p-5 sm:p-8"
+          className="lg:col-span-6 rounded-3xl border-[3px] border-[#080908] shadow-[5px_5px_0_#080908] sm:shadow-[8px_8px_0_#080908] bg-[#080908] text-[#FFF8E8] p-5 sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFFF00]">

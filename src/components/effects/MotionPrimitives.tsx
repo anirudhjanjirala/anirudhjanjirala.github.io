@@ -34,7 +34,6 @@ export function useMagneticHover(reducedMotion: boolean) {
       };
 
       const onLeave = () => {
-        // Elastic jelly rebound on release
         el.style.transition = 'transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)';
         el.style.transform = 'translate3d(0px, 0px, 0) scale(1, 1) skewX(0deg)';
       };
@@ -109,25 +108,33 @@ export const SymbioteSvgFilters: React.FC = () => {
   );
 };
 
-interface Particle {
+interface ComicSpark {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   baseX: number;
   baseY: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vRot: number;
   size: number;
+  kind: 'star' | 'bolt' | 'diamond';
 }
 
-interface Shockwave {
+interface ComicPopBurst {
   x: number;
   y: number;
-  radius: number;
+  label: string;
+  scale: number;
   alpha: number;
+  rot: number;
 }
 
+const COMIC_WORDS = ['ZAP!', 'POW!', 'SNAP!', 'BAM!', 'BOOM!'];
+
 /**
- * Interactive Constellation Particle Field + Click Shockwave Ripples.
+ * Interactive Comic Action Field: floating comic sparks/stars that spin & scatter near cursor,
+ * plus comic jagged starbursts ("ZAP!", "POW!", "SNAP!") on click/tap.
  */
 export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = ({
   activeSection,
@@ -147,23 +154,27 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const particles: Particle[] = [];
-    const shockwaves: Shockwave[] = [];
+    const sparks: ComicSpark[] = [];
+    const bursts: ComicPopBurst[] = [];
 
     const seed = (w: number, h: number) => {
-      particles.length = 0;
-      const count = w < 768 ? 75 : 320;
+      sparks.length = 0;
+      const count = w < 768 ? 18 : 34;
+      const kinds: ComicSpark['kind'][] = ['star', 'bolt', 'diamond'];
       for (let i = 0; i < count; i++) {
         const bx = Math.random() * w;
         const by = Math.random() * h;
-        particles.push({
+        sparks.push({
           x: bx,
           y: by,
           baseX: bx,
           baseY: by,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: (Math.random() - 0.5) * 0.45,
-          size: 1.1 + Math.random() * 1.9,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.018,
+          size: 5 + Math.random() * 6,
+          kind: kinds[i % kinds.length],
         });
       }
     };
@@ -181,6 +192,8 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
 
     let mx = -9999;
     let my = -9999;
+    let wordIdx = 0;
+
     const onMove = (e: PointerEvent) => {
       mx = e.clientX;
       my = e.clientY;
@@ -190,81 +203,137 @@ export const InteractiveParticleField: React.FC<{ activeSection: SectionId }> = 
       my = -9999;
     };
     const onDown = (e: PointerEvent) => {
-      shockwaves.push({ x: e.clientX, y: e.clientY, radius: 8, alpha: 0.55 });
+      bursts.push({
+        x: e.clientX,
+        y: e.clientY,
+        label: COMIC_WORDS[wordIdx % COMIC_WORDS.length],
+        scale: 0.35,
+        alpha: 1,
+        rot: (Math.random() - 0.5) * 0.32,
+      });
+      wordIdx++;
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerleave', onLeave);
     window.addEventListener('pointerdown', onDown, { passive: true });
 
+    const drawSpark = (s: ComicSpark, color: string) => {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+
+      if (s.kind === 'star') {
+        for (let i = 0; i < 4; i++) {
+          const ang = (i * Math.PI) / 4;
+          ctx.moveTo(Math.cos(ang) * -s.size, Math.sin(ang) * -s.size);
+          ctx.lineTo(Math.cos(ang) * s.size, Math.sin(ang) * s.size);
+        }
+      } else if (s.kind === 'bolt') {
+        ctx.moveTo(-s.size * 0.3, -s.size);
+        ctx.lineTo(s.size * 0.35, -s.size * 0.1);
+        ctx.lineTo(-s.size * 0.1, -s.size * 0.1);
+        ctx.lineTo(s.size * 0.3, s.size);
+      } else {
+        ctx.moveTo(0, -s.size * 0.85);
+        ctx.lineTo(s.size * 0.65, 0);
+        ctx.lineTo(0, s.size * 0.85);
+        ctx.lineTo(-s.size * 0.65, 0);
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawComicBurst = (b: ComicPopBurst, onDark: boolean) => {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      ctx.scale(b.scale, b.scale);
+      ctx.globalAlpha = b.alpha;
+
+      // Jagged 10-point comic action starburst
+      const spikes = 10;
+      const outerR = 34;
+      const innerR = 20;
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i / (spikes * 2)) * Math.PI * 2;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = onDark ? '#DFFF00' : '#080908';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = onDark ? '#080908' : '#FFF8E8';
+      ctx.stroke();
+
+      ctx.fillStyle = onDark ? '#080908' : '#DFFF00';
+      ctx.font = '700 13px "Bangers", "IBM Plex Mono", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, 0, 1);
+
+      ctx.restore();
+    };
+
     let raf = 0;
-    const render = (now: number) => {
+    const render = () => {
       raf = requestAnimationFrame(render);
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const t = now * 0.0007;
 
       ctx.clearRect(0, 0, w, h);
 
       const sec = sectionRef.current;
       const onDark = sec === 'identity' || sec === 'laboratory' || sec === 'human';
-      const inkRgb = onDark ? '223, 255, 0' : '8, 9, 8';
+      const sparkColor = onDark ? 'rgba(223, 255, 0, 0.25)' : 'rgba(8, 9, 8, 0.22)';
 
-      ctx.fillStyle = `rgba(${inkRgb}, 0.28)`;
-      ctx.strokeStyle = `rgba(${inkRgb}, 0.16)`;
-      ctx.lineWidth = 0.8;
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.baseX += s.vx;
+        s.baseY += s.vy;
+        s.rot += s.vRot;
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.baseX += p.vx;
-        p.baseY += p.vy;
+        if (s.baseX < -20) s.baseX = w + 20;
+        if (s.baseX > w + 20) s.baseX = -20;
+        if (s.baseY < -20) s.baseY = h + 20;
+        if (s.baseY > h + 20) s.baseY = -20;
 
-        if (p.baseX < 0) p.baseX = w;
-        if (p.baseX > w) p.baseX = 0;
-        if (p.baseY < 0) p.baseY = h;
-        if (p.baseY > h) p.baseY = 0;
-
-        const waveX = Math.sin(t + i * 0.2) * 3.5;
-        const waveY = Math.cos(t + i * 0.2) * 3.5;
-
-        const dx = p.x - mx;
-        const dy = p.y - my;
+        const dx = s.x - mx;
+        const dy = s.y - my;
         const dist = Math.hypot(dx, dy);
 
-        if (dist < 150 && dist > 0.1) {
-          const force = (150 - dist) / 150;
-          p.x += (dx / dist) * force * 6.5;
-          p.y += (dy / dist) * force * 6.5;
-
-          // Connect constellation synapse line near pointer on desktop
-          if (w >= 768 && i % 2 === 0) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(mx, my);
-            ctx.stroke();
-          }
+        if (dist < 140 && dist > 0.1) {
+          const force = (140 - dist) / 140;
+          s.x += (dx / dist) * force * 7;
+          s.y += (dy / dist) * force * 7;
+          s.rot += force * 0.12;
         } else {
-          p.x += (p.baseX + waveX - p.x) * 0.06;
-          p.y += (p.baseY + waveY - p.y) * 0.06;
+          s.x += (s.baseX - s.x) * 0.06;
+          s.y += (s.baseY - s.y) * 0.06;
         }
 
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        drawSpark(s, sparkColor);
       }
 
-      // Expanding click shockwaves
-      for (let s = shockwaves.length - 1; s >= 0; s--) {
-        const sw = shockwaves[s];
-        sw.radius += 7.5;
-        sw.alpha *= 0.93;
-        if (sw.alpha < 0.02) {
-          shockwaves.splice(s, 1);
+      // Click / Tap Comic Action Bursts
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.scale += (1.28 - b.scale) * 0.18;
+        b.alpha *= 0.94;
+        if (b.alpha < 0.03) {
+          bursts.splice(i, 1);
           continue;
         }
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${inkRgb}, ${sw.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+        drawComicBurst(b, onDark);
       }
     };
 
