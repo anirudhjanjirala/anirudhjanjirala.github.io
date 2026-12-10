@@ -108,9 +108,6 @@ export const AwakeningHero: React.FC<AwakeningHeroProps> = ({ onExploreWorks }) 
               <VenomButton
                 size="md"
                 strands={7}
-                sense={82}
-                reach={40}
-                release={74}
                 onClick={onExploreWorks}
               >
                 <span>Explore Projects</span>

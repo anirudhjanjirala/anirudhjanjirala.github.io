@@ -17,7 +17,8 @@ const MS = 7;
 const NP = 12;
 const MSPK = 8;
 const MDROP = 6;
-const HALO = 72;
+const HALO = 170;
+const IDLE_PAD = 26;
 
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
@@ -136,12 +137,174 @@ void main(){
     float glint1 = pow(max(dot(R, normalize(vec3(-0.35, -0.75, 0.56))), 0.0), 70.0) * 1.2;
     float glint2 = pow(max(dot(R, normalize(vec3(0.55, -0.35, 0.76))), 0.0), 140.0) * 0.55;
     vec3 darkLacquer = vec3(0.008, 0.008, 0.01) + min(env(R) * fres, 1.0) * vec3(0.93, 0.94, 0.97) + glint1 + glint2;
-    vec3 acidLacquer = vec3(0.875, 1.0, 0.0) * (0.64 + 0.36 * max(n.z, 0.0)) + min(env(R) * fres, 0.55) * vec3(1.0, 1.0, 0.88) + (glint1 + glint2) * 0.65;
+    vec3 acidLacquer = vec3(0.875, 1.0, 0.0) * (0.44 + 0.50 * max(n.z, 0.0)) + min(env(R) * fres, 0.78) * vec3(1.0, 1.0, 0.92) + (glint1 + glint2) * 0.9;
     col = mix(darkLacquer, acidLacquer, uAcidMode);
   }
   float alpha = aa + (1.0 - aa) * sh;
   gl_FragColor = vec4(col * aa, alpha);
 }`;
+
+/*
+ * Single shared offscreen WebGL rasterizer for idle pills so every VenomButton displays the exact
+ * glossy 3D jelly/lacquer pill from frame 1 (even before the cursor approaches) while holding
+ * only one shared static GL context across the entire app.
+ */
+type StaticGLState = {
+  canvas: HTMLCanvasElement;
+  gl: WebGLRenderingContext;
+  uRes: WebGLUniformLocation | null;
+  uDpr: WebGLUniformLocation | null;
+  uPill: WebGLUniformLocation | null;
+  uAcidMode: WebGLUniformLocation | null;
+};
+
+let sharedStaticGL: StaticGLState | null = null;
+let sharedStaticDisabled = false;
+const staticPillCache = new Map<string, HTMLCanvasElement>();
+
+function getSharedStaticGL(): StaticGLState | null {
+  if (sharedStaticDisabled || typeof document === 'undefined') return null;
+  if (sharedStaticGL) {
+    if (sharedStaticGL.gl.isContextLost()) {
+      sharedStaticGL = null;
+      staticPillCache.clear();
+    } else {
+      return sharedStaticGL;
+    }
+  }
+
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
+  if (!gl) {
+    sharedStaticDisabled = true;
+    return null;
+  }
+
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      gl.deleteShader(s);
+      return null;
+    }
+    return s;
+  };
+
+  const vs = sh(gl.VERTEX_SHADER, VERT);
+  const fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) {
+    if (vs) gl.deleteShader(vs);
+    if (fs) gl.deleteShader(fs);
+    if (prog) gl.deleteProgram(prog);
+    sharedStaticDisabled = true;
+    return null;
+  }
+
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog);
+    sharedStaticDisabled = true;
+    return null;
+  }
+
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, 1, 1, 1, -1, -1, 1, -1]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(aLoc);
+  gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+  // Zero out dynamic uniforms once; static pills have uCount = 0 and no mound/spikes/drops.
+  gl.uniform4fv(gl.getUniformLocation(prog, 'uPts'), new Float32Array(MS * NP * 4));
+  gl.uniform1f(gl.getUniformLocation(prog, 'uCount'), 0);
+  gl.uniform4fv(gl.getUniformLocation(prog, 'uSpk'), new Float32Array(MSPK * 4));
+  gl.uniform4fv(gl.getUniformLocation(prog, 'uSpkR'), new Float32Array(MSPK * 4));
+  gl.uniform4fv(gl.getUniformLocation(prog, 'uDrop'), new Float32Array(MDROP * 4));
+  gl.uniform4f(gl.getUniformLocation(prog, 'uMound'), 0, 0, 0, 0);
+  gl.uniform2f(gl.getUniformLocation(prog, 'uMoundR'), 0, 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uLean'), 0);
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    sharedStaticGL = null;
+  });
+
+  sharedStaticGL = {
+    canvas,
+    gl,
+    uRes: gl.getUniformLocation(prog, 'uRes'),
+    uDpr: gl.getUniformLocation(prog, 'uDpr'),
+    uPill: gl.getUniformLocation(prog, 'uPill'),
+    uAcidMode: gl.getUniformLocation(prog, 'uAcidMode'),
+  };
+  return sharedStaticGL;
+}
+
+function paintStaticLacquerPill(
+  target: HTMLCanvasElement,
+  pillW: number,
+  pillH: number,
+  onDark: boolean,
+): boolean {
+  if (pillW <= 2 || pillH <= 2) return false;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const totalW = pillW + IDLE_PAD * 2;
+  const totalH = pillH + IDLE_PAD * 2;
+  const cw = Math.max(1, Math.round(totalW * dpr));
+  const ch = Math.max(1, Math.round(totalH * dpr));
+  const key = `${Math.round(pillW * 2)}_${Math.round(pillH * 2)}_${dpr.toFixed(2)}_${onDark ? 1 : 0}`;
+
+  let snap = staticPillCache.get(key);
+  if (!snap) {
+    const state = getSharedStaticGL();
+    if (!state) return false;
+    const { canvas, gl, uRes, uDpr, uPill, uAcidMode } = state;
+
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    gl.viewport(0, 0, cw, ch);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(uRes, cw, ch);
+    gl.uniform1f(uDpr, dpr);
+    gl.uniform4f(uPill, IDLE_PAD, IDLE_PAD, pillW, pillH);
+    gl.uniform1f(uAcidMode, onDark ? 1.0 : 0.0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    snap = document.createElement('canvas');
+    snap.width = cw;
+    snap.height = ch;
+    const sctx = snap.getContext('2d');
+    if (!sctx) return false;
+    sctx.drawImage(canvas, 0, 0);
+
+    if (staticPillCache.size >= 48) {
+      const oldestKey = staticPillCache.keys().next().value;
+      if (oldestKey !== undefined) staticPillCache.delete(oldestKey);
+    }
+    staticPillCache.set(key, snap);
+  }
+
+  if (target.width !== cw || target.height !== ch) {
+    target.width = cw;
+    target.height = ch;
+  }
+  const tctx = target.getContext('2d');
+  if (!tctx) return false;
+  tctx.clearRect(0, 0, cw, ch);
+  tctx.drawImage(snap, 0, 0);
+  return true;
+}
 
 type Strand = {
   x: Float32Array;
@@ -197,14 +360,15 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   size = 'sm',
   onDark = false,
   strands = 7,
-  sense = 200,
-  reach = 100,
-  release = 160,
+  sense = 155,
+  reach = 78,
+  release = 135,
   enableWebGL = true,
   className = '',
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLElement>(null);
+  const idleRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
   const onDarkRef = useRef(onDark);
@@ -219,12 +383,44 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
   const reduced = !!useReducedMotion();
   const [nearPtr, setNearPtr] = useState(false);
   const [glFailed, setGlFailed] = useState(false);
+  const [idlePainted, setIdlePainted] = useState(false);
 
   const webglActive = enableWebGL && !disabled && !reduced && nearPtr && !glFailed;
-  const fallback = !webglActive;
+  const fallback = !webglActive && !idlePainted;
 
-  // Proximity + touch listener: mounts WebGL when cursor/finger interacts near this button,
-  // keeping total active WebGL contexts <= 3 page-wide across desktop, tablet, and mobile.
+  // Render exact WebGL lacquer idle snapshot whenever layout size, text, or theme polarity changes.
+  useEffect(() => {
+    if (!enableWebGL || reduced || typeof window === 'undefined') {
+      setIdlePainted(false);
+      return;
+    }
+    const btn = btnRef.current;
+    const idleCanvas = idleRef.current;
+    if (!btn || !idleCanvas) return;
+
+    const repaint = () => {
+      const w = btn.offsetWidth || btn.getBoundingClientRect().width;
+      const h = btn.offsetHeight || btn.getBoundingClientRect().height;
+      const ok = paintStaticLacquerPill(idleCanvas, w, h, onDark);
+      setIdlePainted(ok);
+    };
+
+    repaint();
+    const ro = new ResizeObserver(repaint);
+    ro.observe(btn);
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) repaint();
+    });
+
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+    };
+  }, [enableWebGL, reduced, onDark, size, children]);
+
+  // Proximity + touch listener: mounts live interactive WebGL tendrils when cursor/finger approaches,
+  // keeping total active WebGL contexts well under browser limits across desktop, tablet, and mobile.
   useEffect(() => {
     if (!enableWebGL || disabled || reduced || typeof window === 'undefined') {
       setNearPtr(false);
@@ -232,8 +428,8 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
     }
 
     const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-    const activateDist = isTouchDevice ? Math.min(110, sense) : sense + 45;
-    const deactivateDist = isTouchDevice ? Math.min(150, sense + 40) : sense + 95;
+    const activateDist = isTouchDevice ? Math.min(110, sense) : Math.min(HALO - 4, sense + 12);
+    const deactivateDist = isTouchDevice ? Math.min(150, sense + 40) : Math.min(HALO + 35, sense + 45);
     let mounted = false;
     let idleTimer = 0;
 
@@ -951,6 +1147,7 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
     const ro = new ResizeObserver(() => fit());
     ro.observe(stage);
     fit();
+    draw(performance.now());
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible && !raf) {
@@ -1005,6 +1202,22 @@ export const VenomButton: React.FC<VenomButtonProps> = ({
       style={{ touchAction: 'pan-y' }}
       className="relative inline-flex items-center justify-center"
     >
+      {enableWebGL && !reduced && (
+        <canvas
+          ref={idleRef}
+          aria-hidden="true"
+          style={{
+            left: -IDLE_PAD,
+            top: -IDLE_PAD,
+            width: `calc(100% + ${IDLE_PAD * 2}px)`,
+            height: `calc(100% + ${IDLE_PAD * 2}px)`,
+          }}
+          className={`pointer-events-none absolute z-[9] ${
+            webglActive || !idlePainted ? 'opacity-0' : disabled ? 'opacity-45' : 'opacity-100'
+          }`}
+        />
+      )}
+
       {webglActive && (
         <>
           <canvas
