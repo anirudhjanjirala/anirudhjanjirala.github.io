@@ -42,7 +42,7 @@ small {
   letter-spacing: 0.07em;
 }
 .runway {
-  height: calc(810svh + 100dvh);
+  height: calc(135svh + 100dvh);
   position: relative;
 }
 .scene {
@@ -52,10 +52,11 @@ small {
   top: 0;
   perspective: 1300px;
 }
-.marker {
+#entry {
   height: 100dvh;
   position: absolute;
   left: 0;
+  top: 135svh;
   pointer-events: none;
 }
 header,
@@ -282,6 +283,8 @@ i {
 }
 
 header {
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 10;
   background: var(--paper);
   margin: 0;
@@ -292,11 +295,11 @@ header {
   inset: 0;
   overflow: hidden;
 }
-.frame:not(.hero) {
+.scene .frame:not(.hero) {
   visibility: hidden;
 }
 .jump {
-  position: absolute;
+  position: fixed;
   z-index: 10;
   bottom: 2svh;
   right: 4vw;
@@ -376,7 +379,7 @@ header {
 }
 .mobile {
   width: min(20vw, 30svh);
-  transform: rotate(-6deg);
+  rotate: -6deg;
   background: #101012;
   padding: 6px;
   border-radius: 14% / 9%;
@@ -576,7 +579,12 @@ header {
     overflow: visible;
     perspective: none;
   }
-  .marker,
+  .scene .frame:not(.hero) {
+    visibility: visible;
+  }
+  #entry {
+    top: 100dvh;
+  }
   .jump,
   .gate {
     display: none;
@@ -607,7 +615,7 @@ html {
 .jump {
   bottom: 1.4svh;
 }
-.marker {
+#entry {
   width: 1px;
 }
 
@@ -939,5 +947,28 @@ header nav a,
   }
   .jump {
     display: none;
+  }
+}
+
+.chapter {
+  position: relative;
+  height: 100dvh;
+  overflow: clip;
+}
+.chapter::before {
+  content: "";
+  position: absolute;
+  top: 4svh;
+  left: 4vw;
+  right: 4vw;
+  height: 1px;
+  background: #12121426;
+}
+.chapter .title {
+  transform-origin: center top;
+}
+@media (prefers-reduced-motion: reduce) {
+  header {
+    position: fixed;
   }
 }

@@ -47,44 +47,57 @@ const services = [
   ],
   ["Data & forecasting", "Automated data pipelines and forecasting reports."],
 ];
+function Project({ i }: { i: number }) {
+  const [name, type, desc, stack, repo] = projects[i];
+  return (
+    <section
+      className={(i ? "frame chapter" : "frame") + " project item" + i}
+      id={["work", "sravani", "setu"][i]}
+    >
+      <div className="title">
+        <h2>{name.toUpperCase()}</h2>
+        <em>{["Trading", "Voice AI", "CRM"][i]}</em>
+      </div>
+      <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
+        <img
+          src={["./agam.png", "./voice.png", "./setu.png"][i]}
+          alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
+        />
+      </div>
+      <div className="summary">
+        <small>Selected work &nbsp; 0{i + 1} / 03</small>
+        <h3>
+          {type}
+          <span>.</span>
+        </h3>
+        <a href={git + "/" + repo}>
+          View code <ArrowUpRight size={18} />
+        </a>
+      </div>
+      <div className="story">
+        <p>{desc}</p>
+        <small>{stack}</small>
+      </div>
+    </section>
+  );
+}
 function jump(dir: number) {
-  const ids = [
-    "top",
-    "work",
-    "sravani",
-    "setu",
-    "about",
-    "services",
-    "contact",
-  ];
-  const step = document.getElementById("work")!.offsetTop;
-  const index = Math.round(scrollY / step);
-  document
-    .getElementById(ids[(index + dir + 7) % 7])
-    ?.scrollIntoView({ behavior: "smooth" });
+  const nodes = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      "#top,#entry,#sravani,#setu,#about,#services,#contact",
+    ),
+  );
+  const ordered = dir > 0 ? nodes : [...nodes].reverse();
+  const dest =
+    ordered.find((el) => dir * el.getBoundingClientRect().top > 12) ??
+    ordered[0];
+  dest.scrollIntoView({ behavior: "smooth" });
 }
 export default function App() {
   const [open, set] = useState(-1),
     [copied, copy] = useState(false);
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      const markers = Array.from(
-        document.querySelectorAll<HTMLElement>(".marker"),
-      );
-      const sections = Array.from(
-        document.querySelectorAll<HTMLElement>(".frame"),
-      );
-      markers.forEach((el, i) => {
-        sections[i].id = el.id;
-        el.removeAttribute("id");
-      });
-      return () =>
-        markers.forEach((el, i) => {
-          el.id = sections[i].id;
-          sections[i].removeAttribute("id");
-        });
-    });
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from("h1", { clipPath: "inset(0 0 100% 0)", duration: 0.78 });
       gsap.from(".autograph", {
@@ -92,17 +105,8 @@ export default function App() {
         duration: 0.8,
         delay: 0.45,
       });
-      const frames = gsap.utils.toArray<HTMLElement>(".frame");
+      const frames = gsap.utils.toArray<HTMLElement>(".scene .frame");
       const gate = document.querySelector(".gate")!;
-      // Camera yaw, pitch and roll for each gap between scenes.
-      const angles = [
-        [0, -9, 0],
-        [23, 5, -4],
-        [-22, -7, 4],
-        [0, 17, -3],
-        [17, -8, 3],
-        [-14, 10, 0],
-      ];
       let prior = -1;
       function draw(pos: number) {
         const active = Math.round(pos);
@@ -117,20 +121,10 @@ export default function App() {
           }
           el.style.visibility = "visible";
           const z = d > 0 ? -5400 * t * t : 1180 * t;
-          const [yaw, pitch, roll] = angles[d > 0 ? i - 1 : i] ?? [0, 0, 0];
-          const bend =
-            Math.sin(t * Math.PI * 0.78) *
-            Math.sign(d) *
-            Math.min(1, innerWidth / 900 + 0.35);
-
           gsap.set(el, {
             z,
-            rotationY: yaw * bend,
-            rotationX: pitch * bend,
-            rotation: roll * bend,
-            xPercent: yaw * bend * 0.32,
-            yPercent: -pitch * bend * 0.22,
             opacity: a,
+            rotationX: -9 * Math.sin(t * Math.PI * 0.78) * Math.sign(d),
             transformOrigin: "50% 50%",
           });
         });
@@ -142,31 +136,76 @@ export default function App() {
         });
         prior = active;
       }
+      // Only the opening zoom is pinned. The remaining sections scroll natively.
       const trigger = ScrollTrigger.create({
         trigger: ".runway",
         start: "top top",
-        end: () => "+=" + document.getElementById("contact")!.offsetTop,
-        onUpdate: (self) => draw(self.progress * 6),
-        onRefresh: (self) => draw(self.progress * 6),
-        snap: {
-          // Treat fractional mobile pixel offsets as a settled frame.
-          snapTo: (progress: number, self?: ScrollTrigger) => {
-            const page = progress * 6;
-            const nearest = Math.round(page);
-              if (Math.abs(page - nearest) < 0.003) return progress;
-            if (!self || Math.abs(page - nearest) < 0.055) return nearest / 6;
-            return (
-              (self.direction > 0 ? Math.ceil(page) : Math.floor(page)) / 6
-            );
-          },
-          duration: { min: 0.24, max: 0.72 },
-          delay: 0.16,
-          inertia: false,
-          directional: false,
-        },
+        end: () => "+=" + document.getElementById("entry")!.offsetTop,
+        onUpdate: (self) => draw(self.progress),
+        onRefresh: (self) => draw(self.progress),
       });
-      draw(trigger.progress * 6);
+      draw(trigger.progress);
+      gsap.utils.toArray<HTMLElement>(".chapter").forEach((section, index) => {
+        const subject = section.querySelector(
+          ".device, .portrait, .offers, .connect",
+        );
+        if (!subject) return;
+        const side = index % 2 === 0 ? 1 : -1;
+        const angle = index < 2 ? 14 : 6;
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.18,
+          },
+        });
+        // Keep the device's CSS centering and base rotation separate from the camera.
+        const camera = { yaw: angle * side, pitch: 7, scale: 0.82, lift: 7 };
+        function updateCamera() {
+          (subject as HTMLElement).style.transform =
+            `perspective(1200px) translateY(${camera.lift}%) rotateY(${camera.yaw}deg) rotateX(${camera.pitch}deg) scale(${camera.scale})`;
+        }
+        updateCamera();
+        timeline
+          .to(
+            camera,
+            {
+              yaw: 0,
+              pitch: 0,
+              scale: 1,
+              lift: 0,
+              duration: 0.4,
+              onUpdate: updateCamera,
+            },
+            0,
+          )
+          .to(
+            camera,
+            {
+              yaw: -angle * 0.65 * side,
+              pitch: -4,
+              scale: 1.05,
+              lift: -4,
+              duration: 0.35,
+              onUpdate: updateCamera,
+            },
+            0.65,
+          )
+          .fromTo(
+            section.querySelector(".title"),
+            { scale: 0.88, yPercent: 10 },
+            { scale: 1, yPercent: 0, duration: 0.35 },
+            0,
+          );
+      });
       return () => {
+        document
+          .querySelectorAll<HTMLElement>(
+            ".chapter .device,.chapter .portrait,.chapter .offers,.chapter .connect",
+          )
+          .forEach((el) => el.style.removeProperty("transform"));
         frames.forEach((el) => {
           el.inert = false;
           el.removeAttribute("style");
@@ -194,21 +233,22 @@ export default function App() {
           ?.scrollIntoView({ behavior: "smooth" });
       }}
     >
+      <header>
+        <a className="logo" href="#top">
+          AJ<span>.</span>
+        </a>
+        <nav>
+          <a href="#entry">Work</a>
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+        </nav>
+        <a className="cta" href="#contact">
+          Get in touch <ArrowUpRight size={18} />
+        </a>
+      </header>
       <div className="runway">
+        <div id="entry" />
         <div className="scene">
-          <header>
-            <a className="logo" href="#top">
-              AJ<span>.</span>
-            </a>
-            <nav>
-              <a href="#work">Work</a>
-              <a href="#about">About</a>
-              <a href="#services">Services</a>
-            </nav>
-            <a className="cta" href="#contact">
-              Get in touch <ArrowUpRight size={18} />
-            </a>
-          </header>
           <section className="frame hero">
             <div className="name">
               <h1>ANIRUDH</h1>
@@ -221,7 +261,7 @@ export default function App() {
                 <br />
                 engineer<span>.</span>
               </h2>
-              <a className="explore" href="#work">
+              <a className="explore" href="#entry">
                 <ArrowDown size={18} /> View projects
               </a>
             </div>
@@ -243,178 +283,130 @@ export default function App() {
             W<span>O</span>RK
           </div>
 
-          {projects.map(([name, type, desc, stack, repo], i) => (
-            <section className={"frame project item" + i} key={name}>
-              <div className="title">
-                <h2>{name.toUpperCase()}</h2>
-                <em>{["Trading", "Voice AI", "CRM"][i]}</em>
-              </div>
-              <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
-                <img
-                  src={["./agam.png", "./voice.png", "./setu.png"][i]}
-                  alt={
-                    name +
-                    (i === 2 ? " dashboard with sample data" : " interface")
-                  }
-                />
-              </div>
-              <div className="summary">
-                <small>Selected work &nbsp; 0{i + 1} / 03</small>
-                <h3>
-                  {type}
-                  <span>.</span>
-                </h3>
-                <a href={git + "/" + repo}>
-                  View code <ArrowUpRight size={18} />
-                </a>
-              </div>
-              <div className="story">
-                <p>{desc}</p>
-                <small>{stack}</small>
-              </div>
-            </section>
-          ))}
-          <section className="frame profile">
-            <div className="title">
-              <h2>ABOUT</h2>
-              <em>me</em>
-            </div>
-            <img
-              className="portrait"
-              src="./anirudh-human.webp"
-              alt="Anirudh"
-            />
-            <div className="summary">
-              <small>Hyderabad, India</small>
-              <h3>
-                Anirudh <br />
-                Janjirala<span>.</span>
-              </h3>
-              <a href={git}>GitHub ↗</a>
-            </div>
-            <div className="story">
-              <p>
-                I build voice agents and full-stack products. My four merged
-                open-source fixes span{" "}
-                <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
-                  OpenVINO GenAI
-                </a>{" "}
-                and{" "}
-                <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
-                  Red Hat’s AAP demo
-                </a>
-                .
-              </p>
-            </div>
-          </section>
-          <section className="frame services">
-            <div className="title">
-              <h2>SERVICES</h2>
-              <em>for hire</em>
-            </div>
-            <div className="offers">
-              {services.map(([label, desc], i) => (
-                <div key={label}>
-                  <button
-                    aria-expanded={open === i}
-                    onClick={() => set(open === i ? -1 : i)}
-                  >
-                    {label}
-                    {open === i ? <Minus /> : <Plus />}
-                  </button>
-                  {open === i && (
-                    <p>
-                      {desc}{" "}
-                      <a
-                        href={
-                          "mailto:" +
-                          email +
-                          "?subject=" +
-                          encodeURIComponent(label)
-                        }
-                      >
-                        Enquire ↗
-                      </a>
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-          <footer className="frame contact">
-            <div className="title">
-              <h2>LET’S TALK</h2>
-              <em>Get in touch</em>
-            </div>
-            <div className="connect">
-              <small>Available for freelance projects</small>
-              <div>
-                <a href={"mailto:" + email}>{email}</a>
-                <button
-                  aria-label="Copy email"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(email);
-                      copy(true);
-                      setTimeout(() => copy(false), 1800);
-                    } catch {
-                      location.href = "mailto:" + email;
-                    }
-                  }}
-                >
-                  {copied ? <Check /> : <Copy />}
-                </button>
-              </div>
-              <nav>
-                <a href={git}>GitHub ↗</a>
-                <a href="https://www.linkedin.com/in/janjirala-anirudh/">
-                  LinkedIn ↗
-                </a>
-                <a href="#top">
-                  Top <ArrowUp size={16} />
-                </a>
-              </nav>
-            </div>
-          </footer>
-          <div className="jump">
-            <a
-              aria-label="Previous section"
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
-                jump(-1);
-              }}
-            >
-              <ArrowUp size={17} />
-            </a>
-            <a
-              aria-label="Next section"
-              href="#work"
-              onClick={(e) => {
-                e.preventDefault();
-                jump(1);
-              }}
-            >
-              <ArrowDown size={17} />
-            </a>
-          </div>
+          <Project i={0} />
         </div>
-        {[
-          "topStart",
-          "work",
-          "sravani",
-          "setu",
-          "about",
-          "services",
-          "contact",
-        ].map((id, i) => (
-          <div
-            className="marker"
-            key={id}
-            id={id}
-            style={{ top: i * 135 + "svh" }}
-          />
-        ))}
+      </div>
+      <Project i={1} />
+      <Project i={2} />
+      <section id="about" className="frame chapter profile">
+        <div className="title">
+          <h2>ABOUT</h2>
+          <em>me</em>
+        </div>
+        <img className="portrait" src="./anirudh-human.webp" alt="Anirudh" />
+        <div className="summary">
+          <small>Hyderabad, India</small>
+          <h3>
+            Anirudh <br />
+            Janjirala<span>.</span>
+          </h3>
+          <a href={git}>GitHub ↗</a>
+        </div>
+        <div className="story">
+          <p>
+            I build voice agents and full-stack products. My four merged
+            open-source fixes span{" "}
+            <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
+              OpenVINO GenAI
+            </a>{" "}
+            and{" "}
+            <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
+              Red Hat’s AAP demo
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+      <section id="services" className="frame chapter services">
+        <div className="title">
+          <h2>SERVICES</h2>
+          <em>for hire</em>
+        </div>
+        <div className="offers">
+          {services.map(([label, desc], i) => (
+            <div key={label}>
+              <button
+                aria-expanded={open === i}
+                onClick={() => set(open === i ? -1 : i)}
+              >
+                {label}
+                {open === i ? <Minus /> : <Plus />}
+              </button>
+              {open === i && (
+                <p>
+                  {desc}{" "}
+                  <a
+                    href={
+                      "mailto:" +
+                      email +
+                      "?subject=" +
+                      encodeURIComponent(label)
+                    }
+                  >
+                    Enquire ↗
+                  </a>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+      <footer id="contact" className="frame chapter contact">
+        <div className="title">
+          <h2>LET’S TALK</h2>
+          <em>Get in touch</em>
+        </div>
+        <div className="connect">
+          <small>Available for freelance projects</small>
+          <div>
+            <a href={"mailto:" + email}>{email}</a>
+            <button
+              aria-label="Copy email"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(email);
+                  copy(true);
+                  setTimeout(() => copy(false), 1800);
+                } catch {
+                  location.href = "mailto:" + email;
+                }
+              }}
+            >
+              {copied ? <Check /> : <Copy />}
+            </button>
+          </div>
+          <nav>
+            <a href={git}>GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/janjirala-anirudh/">
+              LinkedIn ↗
+            </a>
+            <a href="#top">
+              Top <ArrowUp size={16} />
+            </a>
+          </nav>
+        </div>
+      </footer>
+      <div className="jump">
+        <a
+          aria-label="Previous section"
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            jump(-1);
+          }}
+        >
+          <ArrowUp size={17} />
+        </a>
+        <a
+          aria-label="Next section"
+          href="#entry"
+          onClick={(e) => {
+            e.preventDefault();
+            jump(1);
+          }}
+        >
+          <ArrowDown size={17} />
+        </a>
       </div>
     </main>
   );
