@@ -1879,3 +1879,16 @@ header nav a.is-active {
   .contact .connect nav { margin-top: 4svh; }
   .studio .offer h2 { font-size: 9svh; }
 }
+
+/* Only the entering sheet casts a shadow. Both endpoints are flat. */
+.scene :is(.journal, .studio) {
+  --lift: 0;
+  border-radius: calc(3.5vmin * var(--lift)) calc(3.5vmin * var(--lift)) 0 0;
+  box-shadow: 0 -1.5svh 6svh rgb(19 22 34 / calc(.11 * var(--lift)));
+}
+.journal figure, .studio .showcase {
+  scale: calc(1 + .065 * var(--lift));
+}
+.journal .notes, .studio .offer > div:last-child {
+  translate: 0 calc(3.5svh * var(--lift));
+}

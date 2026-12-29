@@ -536,18 +536,27 @@ export default function App() {
         });
       }
 
-      // After the last project, move both pages one-to-one with the scroll.
+      // The next page rises over a receding page. Derive all motion from
+      // scroll position so reversing direction never starts a second tween.
       function passage(from: number, to: number, t: number) {
+        const depth = to === 4 || to === 5;
+        const progress = depth ? smooth(t) : t;
+        const lift = depth ? Math.sin(progress * Math.PI) : 0;
         frames.forEach((el, i) => {
-          const visible = (i === from && t < 1) || (i === to && t > 0);
+          const entering = i === to;
+          const visible = (i === from && t < 1) || (entering && t > 0);
           el.inert = !visible;
           el.style.visibility = visible ? "visible" : "hidden";
           if (!visible) return;
-          el.style.zIndex = "1";
-          el.style.opacity = "1";
+          const retreat = depth && !entering ? progress : 0;
+          const y = entering ? 100 * (1 - progress) : depth ? -9 * progress : -100 * t;
+          el.style.zIndex = entering ? "2" : "1";
+          el.style.opacity = String(1 - .68 * retreat);
           el.style.clipPath = "none";
-          const y = (i === from ? -t : 1 - t) * 100;
-          el.style.transform = `translate3d(0, ${y}%, 0)`;
+          el.style.transform = `translate3d(0, ${y}%, 0) scale(${1 - .14 * retreat})`;
+          if (i === 4 || i === 5) {
+            el.style.setProperty("--lift", String(entering ? lift : 0));
+          }
         });
       }
       let prior = -1;
@@ -667,7 +676,7 @@ export default function App() {
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:0.68,ease:"power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:0.78,ease:Math.max(from,to) === 6 ? "power2.inOut" : "none",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
