@@ -587,12 +587,7 @@ export default function App() {
           el.style.clipPath = "none";
           el.style.transformOrigin = "50% 50%";
         });
-        const k = clamp((pos - 0.18) / 0.63);
-        if (k > 0 && k < 1) {
-          gate.style.visibility = "visible";
-          gate.style.opacity = Math.min(1, k * 4, (1 - k) * 5).toFixed(3);
-          gate.style.transform = `scale(${(Math.pow(48, k) * 0.26).toFixed(3)})`;
-        } else if (gate.style.visibility !== "hidden") {
+        if (gate.style.visibility !== "hidden") {
           gate.style.visibility = "hidden";
           gate.style.opacity = "0";
         }

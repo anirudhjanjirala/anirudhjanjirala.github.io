@@ -981,8 +981,7 @@ header nav a,
   will-change: transform, opacity;
 }
 .gate {
-  z-index: 4;
-  will-change: transform, opacity;
+  display: none;
 }
 
 .scene.tracking .project {
