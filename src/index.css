@@ -573,31 +573,33 @@ header {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .runway,
-  .scene {
-    height: auto;
-    overflow: visible;
-    perspective: none;
-  }
-  .scene .frame:not(.hero) {
-    visibility: visible;
-  }
-  .stop {
-    display: none;
-  }
-  .jump,
-  .gate {
-    display: none;
-  }
-  .scene .frame {
-    visibility: visible;
-    position: relative;
-    height: var(--screen-height, 100dvh);
-  }
-  header {
-    position: absolute;
-    top: 0;
-    width: 100%;
+  :root:not(.motion-opt-in) {
+    .runway,
+    .scene {
+      height: auto;
+      overflow: visible;
+      perspective: none;
+    }
+    .scene .frame:not(.hero) {
+      visibility: visible;
+    }
+    .stop {
+      display: none;
+    }
+    .jump,
+    .gate {
+      display: none;
+    }
+    .scene .frame {
+      visibility: visible;
+      position: relative;
+      height: var(--screen-height, 100dvh);
+    }
+    header {
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
   }
 }
 
@@ -605,8 +607,10 @@ html {
   scroll-behavior: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  :root:not(.motion-opt-in) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 .hero .bio h2 {
@@ -941,20 +945,24 @@ header nav a,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene {
-    height: auto;
-  }
-  .frame {
-    transform: none !important;
-  }
-  .jump {
-    display: none;
+  :root:not(.motion-opt-in) {
+    .scene {
+      height: auto;
+    }
+    .frame {
+      transform: none !important;
+    }
+    .jump {
+      display: none;
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  header {
-    position: fixed;
+  :root:not(.motion-opt-in) {
+    header {
+      position: fixed;
+    }
   }
 }
 
@@ -1029,5 +1037,50 @@ header nav a,
     left: 37%;
     width: 26%;
     height: 8%;
+  }
+}
+
+.play-work {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .play-work {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    min-height: 44px;
+  }
+  .manual-work {
+    display: none;
+  }
+  .play-work svg {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    padding: 12px;
+  }
+}
+.stop-tour {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 4vw;
+  z-index: 11;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: var(--black);
+  color: white;
+  border-radius: 24px;
+  padding: 0 16px;
+  height: 42px;
+}
+@media (orientation: portrait) {
+  .scene.tracking .device {
+    will-change: transform;
+  }
+  .signal {
+    width: 21%;
+    left: 39.5%;
   }
 }

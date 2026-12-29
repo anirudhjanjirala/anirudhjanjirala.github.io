@@ -2,6 +2,8 @@ import { useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowDown,
+  Play,
+  Square,
   ArrowUp,
   Plus,
   Minus,
@@ -100,6 +102,8 @@ function jump(dir: number) {
   dest.scrollIntoView({ behavior: "smooth" });
 }
 export default function App() {
+  const [playing, setPlaying] = useState(false);
+  const [override, setOverride] = useState(false);
   const [open, set] = useState(-1),
     [copied, copy] = useState(false);
   useLayoutEffect(() => {
@@ -119,21 +123,23 @@ export default function App() {
     syncHeight();
     viewport?.addEventListener("resize", scheduleHeight);
     window.addEventListener("resize", scheduleHeight);
+    root.classList.toggle("motion-opt-in", override);
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      const anchors = gsap.utils.toArray<HTMLElement>(".stop");
-      const sections = gsap.utils.toArray<HTMLElement>(".frame:not(.hero)");
-      anchors.forEach((anchor, i) => {
-        anchor.removeAttribute("id");
-        sections[i].id = stops[i];
-      });
-      return () =>
+    if (!override)
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        const anchors = gsap.utils.toArray<HTMLElement>(".stop");
+        const sections = gsap.utils.toArray<HTMLElement>(".frame:not(.hero)");
         anchors.forEach((anchor, i) => {
-          sections[i].removeAttribute("id");
-          anchor.id = stops[i];
+          anchor.removeAttribute("id");
+          sections[i].id = stops[i];
         });
-    });
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+        return () =>
+          anchors.forEach((anchor, i) => {
+            sections[i].removeAttribute("id");
+            anchor.id = stops[i];
+          });
+      });
+    mm.add(override ? "all" : "(prefers-reduced-motion: no-preference)", () => {
       gsap.from("h1", { clipPath: "inset(0 0 100% 0)", duration: 0.78 });
       gsap.from(".autograph", {
         clipPath: "inset(0 100% 0 0)",
@@ -180,15 +186,18 @@ export default function App() {
         const side = segment === 0 ? 1 : -1;
         const distance = Math.min(u, 1 - u);
         const close = smooth((distance - 0.05) / 0.32);
-        const travel = smooth((u - 0.25) / 0.5);
+        const portrait = innerWidth < innerHeight;
+        const travel = portrait
+          ? smooth((u - 0.2) / 0.6)
+          : smooth((u - 0.25) / 0.5);
         const copyExit = smooth((distance - 0.045) / 0.21);
-        const narrow = innerWidth < innerHeight;
+        const narrow = portrait;
         const camera = segment + travel;
         strip.style.opacity = String(copyExit);
         strip.style.setProperty("--travel", String((pos - 1) / 2));
         strip.style.backgroundPositionX = -camera * innerWidth * 0.14 + "px";
-        const across = side * (0.5 - travel) * (narrow ? 107 : 80);
-        signal.style.transform = `translate3d(${across + (narrow ? 2 : 10)}vw,0,0) scaleY(${0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)})`;
+        const across = side * (0.5 - travel) * (narrow ? 118 : 80);
+        signal.style.transform = `translate3d(${across + (narrow ? 6 : 10)}vw,0,0) scaleY(${0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)})`;
         signal.style.opacity = String(
           smooth((0.42 - Math.abs(travel - 0.5)) / 0.23),
         );
@@ -210,10 +219,10 @@ export default function App() {
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
           const roll = side * close * (1 - 2 * u) * 5;
-          const x = offset * (narrow ? 107 : 80);
+          const x = offset * (narrow ? 118 : 80);
           const y = close * ((narrow ? 6 : -11) + side * delta * 12);
           const magnification =
-            index === 1 ? (narrow ? 2.12 : 1.56) : narrow ? 1.28 : 1.68;
+            index === 1 ? (narrow ? 2.08 : 1.56) : narrow ? 1.52 : 1.68;
           const scale = 1 + (magnification - 1) * close;
           screen.style.transform = `translate3d(${x}vw,${y}svh,0) perspective(1400px) rotateY(${yaw}deg) rotateX(${pitch}deg) rotateZ(${roll}deg) scale(${scale})`;
           screen.style.opacity = String(
@@ -330,12 +339,53 @@ export default function App() {
     });
     return () => {
       mm.revert();
+      root.classList.remove("motion-opt-in");
       viewport?.removeEventListener("resize", scheduleHeight);
       window.removeEventListener("resize", scheduleHeight);
       cancelAnimationFrame(pending);
       root.style.removeProperty("--screen-height");
     };
-  }, []);
+  }, [override]);
+  useLayoutEffect(() => {
+    if (!playing) return;
+    const finish = () => setPlaying(false);
+    const interrupt = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest(".stop-tour")) return;
+      finish();
+    };
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key.startsWith("Arrow") || e.key === " ")
+        finish();
+    };
+    const cursor = { y: window.scrollY };
+    const reel = gsap.timeline({
+      onComplete: finish,
+      onUpdate: () => window.scrollTo(0, cursor.y),
+    });
+    // Resolve each anchor when its shot starts so mobile browser chrome can resize.
+    for (const [index, id] of ["entry", "sravani", "setu"].entries()) {
+      reel.to(
+        cursor,
+        {
+          y: () => document.getElementById(id)!.offsetTop,
+          duration: index ? 3.6 : 1.6,
+          ease: index ? "none" : "power1.inOut",
+        },
+        index ? "+=0.42" : 0,
+      );
+    }
+    window.addEventListener("pointerdown", interrupt);
+    window.addEventListener("wheel", interrupt, { passive: true });
+    window.addEventListener("keydown", keys);
+    window.addEventListener("orientationchange", finish);
+    return () => {
+      reel.kill();
+      window.removeEventListener("pointerdown", interrupt);
+      window.removeEventListener("wheel", interrupt);
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("orientationchange", finish);
+    };
+  }, [playing]);
   return (
     <main
       id="top"
@@ -346,7 +396,7 @@ export default function App() {
         if (
           !target ||
           e.defaultPrevented ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
+          (!override && matchMedia("(prefers-reduced-motion: reduce)").matches)
         )
           return;
         e.preventDefault();
@@ -390,7 +440,18 @@ export default function App() {
                 <br />
                 engineer<span>.</span>
               </h2>
-              <a className="explore" href="#entry">
+              <button
+                className="explore play-work"
+                onClick={() => {
+                  if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+                    setOverride(true);
+                  setPlaying(true);
+                }}
+              >
+                <Play size={18} fill="currentColor" />
+                Play work
+              </button>
+              <a className="explore manual-work" href="#entry">
                 <ArrowDown size={18} /> View projects
               </a>
             </div>
@@ -540,6 +601,12 @@ export default function App() {
           </footer>
         </div>
       </div>
+      {playing && (
+        <button className="stop-tour" onClick={() => setPlaying(false)}>
+          <Square size={12} fill="currentColor" />
+          Stop
+        </button>
+      )}
       <div className="jump">
         <a
           aria-label="Previous section"
