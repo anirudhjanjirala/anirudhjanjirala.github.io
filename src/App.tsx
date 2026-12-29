@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -312,20 +312,18 @@ export default function App() {
   const [activeStop, setActiveStop] = useState(0);
   const [openStudy, setOpenStudy] = useState<number | null>(null);
 
+  const fly = useRef<((id:string)=>boolean) | null>(null);
   function jump(dir: number) {
     const nextIdx = Math.max(
       0,
       Math.min(allSectionIds.length - 1, activeStop + dir),
     );
     if (nextIdx === activeStop) return;
-    const dest = document.getElementById(allSectionIds[nextIdx]);
-    if (dest) {
-      dest.scrollIntoView({ behavior: "smooth" });
-    }
+    jumpToId(allSectionIds[nextIdx]);
   }
 
   function jumpToId(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (!fly.current?.(id)) document.getElementById(id)?.scrollIntoView({behavior:fly.current?"smooth":"instant"});
   }
 
   // Idle preload off-screen images after Hero mounts to prevent first-scroll pop-in.
@@ -527,6 +525,29 @@ export default function App() {
           right.style.transform = `translate3d(${(12 * copyExit).toFixed(2)}vw,0,0)`;
         });
       }
+      // Each destination has a distinct approach, mirrored on the return trip.
+      const paths = [[-22, 7, -3], [17, -14, 2], [-8, 19, -2]];
+      function camera(el:HTMLElement, distance:number, incoming:boolean, section:number, direction:number) {
+        const [yaw,pitch,roll]=paths[section-4] ?? paths[0];
+        const phase = smooth((distance-.07)/.59);
+        const tilt = (incoming ? 1 : -1)*direction*phase;
+        const strength = Math.min(1, 1250/Math.max(vw,vh));
+        const reveal = incoming ? smooth((.65-distance)/.34) : 1;
+        if (!reveal || (!incoming && distance>=.54)) {
+          el.style.visibility="hidden";
+          return;
+        }
+        const opacity = incoming ? 1 : 1-smooth((distance-.22)/.32);
+        const scale = incoming ? Math.sqrt(reveal)*(1-.22*phase) : 1+phase*.95;
+        const x = yaw*tilt*.82;
+        const y = pitch*tilt*.72;
+        el.style.visibility="visible";
+        el.style.zIndex=incoming?"2":"1";
+        el.style.opacity=String(opacity);
+        el.style.clipPath="none";
+        el.style.transformOrigin="50% 50%";
+        el.style.transform=`perspective(1400px) translate3d(${x}%,${y}%,0) rotateY(${yaw*tilt*strength}deg) rotateX(${pitch*tilt*strength}deg) rotateZ(${roll*tilt}deg) scale(${scale})`;
+      }
       let prior = -1;
       function draw(pos: number) {
         const active = Math.round(pos);
@@ -555,7 +576,7 @@ export default function App() {
           }
           const incoming = d > 0;
           const gap = incoming ? i - 1 : i;
-          const [yaw, pitch] = turns[gap] ?? [0, 0];
+          const [, pitch] = turns[gap] ?? [0, 0];
           // Original WORK camera path, with perspective local to each plane.
           if (gap === 0) {
             const t = clamp((Math.abs(d) - 0.12) / 0.72);
@@ -572,24 +593,7 @@ export default function App() {
             el.style.opacity = String(alpha);
             return;
           }
-          const distance = Math.abs(d);
-          const phase = smooth((distance - 0.08) / 0.54);
-          const bend = Math.sin(phase * Math.PI * 0.75) * Math.sign(d);
-          const reveal = incoming ? smooth((0.70 - distance) / 0.30) : 1;
-          const alpha = incoming ? 1 : 1 - smooth((distance - 0.23) / 0.26);
-          if (alpha < 0.002 || reveal === 0) {
-            el.style.visibility = "hidden";
-            return;
-          }
-          el.style.visibility = "visible";
-          el.style.zIndex = incoming ? "2" : "1";
-          const scale = incoming ? (1 - phase * 0.32) * Math.sqrt(reveal) : 1 + phase * 0.62;
-          const shiftX = yaw * bend * 0.28;
-          const shiftY = pitch * bend * -0.22;
-          el.style.transform = `perspective(1300px) translate3d(${shiftX.toFixed(2)}%,${shiftY.toFixed(2)}%,0) scale(${scale.toFixed(4)}) rotateY(${(yaw * bend * 0.65).toFixed(2)}deg) rotateX(${(pitch * bend * 0.55).toFixed(2)}deg)`;
-          el.style.opacity = alpha.toFixed(3);
-          el.style.clipPath = "none";
-          el.style.transformOrigin = "50% 50%";
+          camera(el, Math.abs(d), incoming, gap+1, 1);
         });
         const k = clamp((pos - 0.18) / 0.63);
         if (k > 0 && k < 1) {
@@ -604,7 +608,9 @@ export default function App() {
       }
       // Keep free scrolling and map every section anchor to a resting view.
       let positions: number[] = [];
+      let flight: gsap.core.Tween | undefined;
       function update(progress: number) {
+        if (flight) return;
         if (!positions.length) return;
         const y = progress * positions[positions.length - 1];
         const index = positions.findIndex((stop) => stop >= y);
@@ -632,7 +638,44 @@ export default function App() {
           update(self.progress);
         },
       });
+      function cancelFlight(){
+        if(!flight)return;
+        flight.kill();
+        flight=undefined;
+        window.scrollTo(0,positions[prior]);draw(prior);
+      }
+      // Direct navigation bypasses unrelated sections, even across several stops.
+      fly.current=(id)=>{
+        const to=allSectionIds.findIndex(key=>key===id);
+        if(to<0||!positions.length)return false;
+        const from=prior;
+        cancelFlight();
+        if(from<0||from===to||Math.max(from,to)<4)return false;
+        leaveTracking();
+        gate.style.visibility="hidden";
+
+        const state={t:0};
+        flight=gsap.to(state,{t:1,duration:1.08,ease:"sine.inOut",onUpdate:()=>{
+          const t=state.t;
+
+          const active=t<.5?from:to;
+          if(prior!==active)setActiveStop(active);
+          prior=active;
+          frames.forEach((el,i)=>{
+            el.inert=i!==active;
+            if(i!==from&&i!==to){el.style.visibility="hidden";return;}
+            camera(el,i===from?t:1-t,i===to,Math.max(from,to),Math.sign(to-from));
+          });
+        },onComplete:()=>{window.scrollTo(0,positions[to]);flight=undefined;draw(to)}});
+        return true;
+      };
+      window.addEventListener("wheel",cancelFlight,{passive:true});
+      window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
+        flight?.kill();
+        fly.current=null;
+        window.removeEventListener("wheel",cancelFlight);
+        window.removeEventListener("touchstart",cancelFlight);
         window.removeEventListener("resize", updateViewport);
         leaveTracking();
         frames.forEach((el) => {
@@ -704,9 +747,7 @@ export default function App() {
         )
           return;
         e.preventDefault();
-        document
-          .querySelector(target.hash)
-          ?.scrollIntoView({ behavior: "smooth" });
+        jumpToId(target.hash.slice(1));
       }}
     >
       <header>
