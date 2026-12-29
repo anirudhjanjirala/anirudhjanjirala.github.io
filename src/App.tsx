@@ -556,17 +556,27 @@ export default function App() {
           const incoming = d > 0;
           const gap = incoming ? i - 1 : i;
           const [yaw, pitch] = turns[gap] ?? [0, 0];
-          const opening = gap === 0;
-          // Give WORK its own interval. A tilted transparent page must never
-          // crossfade over another page of copy.
+          // Original WORK camera path, with perspective local to each plane.
+          if (gap === 0) {
+            const t = clamp((Math.abs(d) - 0.12) / 0.72);
+            const alpha = incoming ? smooth((pos - 0.49) / 0.14) : 1 - smooth((pos - 0.14) / 0.21);
+            const aperture = smooth((pos - 0.65) / 0.16);
+
+            const z = (incoming ? -5000 : 2300) * t * t;
+            const tilt = pitch * Math.sin(t * Math.PI) * Math.sign(d);
+            const radius = 0.058 * vw * Math.pow(48, clamp((pos - 0.18) / 0.63)) * 0.26 * (1 - z / 1300);
+            el.style.clipPath = incoming && aperture < 1 ? "circle(" + (radius + aperture * Math.max(vw, vh)) + "px at center)" : "none";
+            el.style.visibility = alpha > 0 ? "visible" : "hidden";
+            el.style.zIndex = incoming ? "2" : "1";
+            el.style.transform = `perspective(1300px) translateZ(${z}px) rotateX(${tilt}deg)`;
+            el.style.opacity = String(alpha);
+            return;
+          }
           const distance = Math.abs(d);
-          const phase = smooth((distance - 0.08) / (opening ? (incoming ? 0.28 : 0.20) : 0.54));
+          const phase = smooth((distance - 0.08) / 0.54);
           const bend = Math.sin(phase * Math.PI * 0.75) * Math.sign(d);
-          const reveal = incoming && !opening
-            ? smooth((0.70 - distance) / 0.30)
-            : 1;
-          const alpha = opening ? 1 - phase
-            : incoming ? 1 : 1 - smooth((distance - 0.23) / 0.26);
+          const reveal = incoming ? smooth((0.70 - distance) / 0.30) : 1;
+          const alpha = incoming ? 1 : 1 - smooth((distance - 0.23) / 0.26);
           if (alpha < 0.002 || reveal === 0) {
             el.style.visibility = "hidden";
             return;
@@ -581,10 +591,10 @@ export default function App() {
           el.style.clipPath = "none";
           el.style.transformOrigin = "50% 50%";
         });
-        const k = clamp((pos - 0.24) / 0.48);
+        const k = clamp((pos - 0.18) / 0.63);
         if (k > 0 && k < 1) {
           gate.style.visibility = "visible";
-          gate.style.opacity = Math.min(1, k * 6, (1 - k) * 6).toFixed(3);
+          gate.style.opacity = Math.min(1, k * 4, (1 - k) * 5).toFixed(3);
           gate.style.transform = `scale(${(Math.pow(48, k) * 0.26).toFixed(3)})`;
         } else if (gate.style.visibility !== "hidden") {
           gate.style.visibility = "hidden";
