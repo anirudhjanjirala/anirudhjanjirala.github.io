@@ -1,3 +1,4 @@
+import { ProjectArt, Signal } from "./ProjectArt";
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
@@ -245,12 +246,6 @@ function ServiceVisual({ index }: { index: number }) {
 }
 const stops = ["entry", "sravani", "setu", "about", "services", "contact"];
 
-function Bloom() {
-  return <svg className="bloom" viewBox="-24 -24 48 48" aria-hidden="true">
-    {Array.from({length:12},(_,i)=><path key={i} transform={`rotate(${i*30})`} d="M-2.4 -1 L-3.4 -23 L3.4 -23 L2.4 -1Z" />)}
-  </svg>;
-}
-
 function Project({
   i,
   onOpenStudy,
@@ -262,14 +257,27 @@ function Project({
   return (
     <section className={"frame project item" + i}>
       <div className="title">
-        <small>Selected projects &nbsp; / &nbsp; 0{i + 1} of 03</small>
+        <small>Work &nbsp; / &nbsp; 0{i + 1} of 03</small>
         <h2>{name}<span>.</span></h2>
         <em>{type}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
+        <ProjectArt index={i} />
         <button
           type="button"
           className="device-btn"
+          onPointerMove={e => {
+            if (e.pointerType !== "mouse") return;
+            const box = e.currentTarget.getBoundingClientRect();
+            const device = e.currentTarget.parentElement!;
+            device.style.setProperty("--tilt-x", String((e.clientX - box.left) / box.width - .5));
+            device.style.setProperty("--tilt-y", String((e.clientY - box.top) / box.height - .5));
+          }}
+          onPointerLeave={e => {
+            const device = e.currentTarget.parentElement!;
+            device.style.removeProperty("--tilt-x");
+            device.style.removeProperty("--tilt-y");
+          }}
           aria-label={"Read " + name + " case study"}
           onClick={() => onOpenStudy(i)}
         >
@@ -288,7 +296,7 @@ function Project({
             className="study-link"
             onClick={() => onOpenStudy(i)}
           >
-            Case study
+            Case study <ArrowUpRight size={16} />
           </button>
           <a
             href={git + "/" + repo}
@@ -374,6 +382,37 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  // Start the detail view at the visible mockup, including when opened from Services.
+  useLayoutEffect(() => {
+    if (openStudy === null) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = document.querySelector<HTMLElement>(".study-backdrop")!;
+    const panel = dialog.querySelector<HTMLElement>(".study-drawer")!;
+    const source = document.querySelector<HTMLElement>(
+      `.item${openStudy}:not([inert]) .device, .studio:not([inert]) .showcase`
+    );
+    const siblings = Array.from(dialog.parentElement!.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el !== dialog && !el.inert
+    );
+    siblings.forEach(el => { el.inert = true; });
+    panel.querySelector("button")?.focus({preventScroll:true});
+    if (source && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const rect = source.getBoundingClientRect();
+      const dest = panel.getBoundingClientRect();
+      const dx = rect.left + rect.width / 2 - dest.left - dest.width / 2;
+      const dy = rect.top + rect.height / 2 - dest.top - dest.height / 2;
+      const scale = Math.min(.9, Math.max(.36, rect.width / dest.width));
+      panel.animate([
+        {transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: .2},
+        {transform: "none", opacity: 1},
+      ], {duration: 450, easing: "cubic-bezier(.2,.82,.2,1)"});
+    }
+    return () => {
+      siblings.forEach(el => { el.inert = false; });
+      previous?.focus({preventScroll:true});
+    };
+  }, [openStudy]);
 
   // Lock background scroll while Case Study drawer is open.
   useEffect(() => {
@@ -470,7 +509,8 @@ export default function App() {
         left: frame.querySelector<HTMLElement>(".summary")!,
         right: frame.querySelector<HTMLElement>(".story")!,
       }));
-      const signal = strip.querySelector<HTMLElement>(".signal")!;
+      const signal = strip.querySelector<SVGSVGElement>(".signal")!;
+      const strands = Array.from(signal.querySelectorAll("path"));
       let tracking = false;
       function leaveTracking() {
         if (!tracking) return;
@@ -478,6 +518,7 @@ export default function App() {
         scene.classList.remove("tracking");
         strip.style.opacity = "0";
         shots.forEach(({ screen, title, left, right }) => {
+          screen.style.removeProperty("--depart");
           screen.style.transform = "";
           screen.style.opacity = "";
           title.style.transform = "";
@@ -500,7 +541,7 @@ export default function App() {
         const travel = portrait
           ? smooth((u - 0.2) / 0.6)
           : smooth((u - 0.25) / 0.5);
-        const copyExit = smooth((distance - 0.045) / 0.21);
+        const copyExit = smooth((distance - 0.045) / 0.155);
         const narrow = portrait;
         const camera = segment + travel;
         strip.style.opacity = String(copyExit);
@@ -508,11 +549,18 @@ export default function App() {
         if (dots) {
           dots.style.transform = `translate3d(${(-camera * vw * 0.14).toFixed(1)}px,0,0)`;
         }
-        const across = side * (0.5 - travel) * (narrow ? 118 : 80);
-        signal.style.transform = `translate3d(${(across + (narrow ? 6 : 10)).toFixed(2)}vw,0,0) scaleY(${(0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)).toFixed(3)})`;
-        signal.style.opacity = String(
-          smooth((0.42 - Math.abs(travel - 0.5)) / 0.23),
-        );
+        // Stretch one continuous line between the two devices at the crossing.
+        signal.style.opacity = String(smooth((.46 - Math.abs(travel - .5)) / .24));
+        // The second move climbs across the device stack instead of retracing it.
+        const climb = segment === 1 ? Math.sin(travel * Math.PI) : 0;
+        signal.style.transform = `rotate(${climb * (narrow ? 68 : 28)}deg) scale(${1 + climb * (narrow ? .72 : .12)})`;
+        const phase = (segment + u) * Math.PI * 3;
+        strands.forEach((line, j) => {
+          const depth = j / (strands.length - 1);
+          const a = 125 * Math.cos(phase + depth * 3.2);
+          const b = 106 * Math.sin(phase + depth * 3.2);
+          line.setAttribute("d", `M0 100 C160 ${100+a} 185 ${100-b} 300 100 S440 ${100+a} 600 100`);
+        });
         shots.forEach(({ frame, screen, title, left, right }, index) => {
           const delta = index - camera;
           const visible = Math.abs(delta) < 1;
@@ -521,12 +569,13 @@ export default function App() {
           frame.style.transform = "none";
           frame.style.opacity = "1";
           frame.style.clipPath = "none";
+          screen.style.setProperty("--depart", String(copyExit));
           const offset = delta * side;
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
-          const roll = side * close * (1 - 2 * u) * 5;
-          const x = offset * (narrow ? 118 : 80) - (narrow ? 0 : 21 * close);
-          const y = close * ((narrow ? 6 : -11) + side * delta * 12);
+          const roll = side * close * (1 - 2 * u) * 5 + climb * delta * 17;
+          const x = offset * (narrow ? 118 - climb * 61 : 80 - climb * 7) - (narrow ? 0 : 21 * close);
+          const y = close * ((narrow ? 4 : -5) + side * delta * (12 + climb * (narrow ? 83 : 64)));
           const magnification =
             index === 1 ? (narrow ? 2.08 : 1.56) : narrow ? 1.52 : 1.68;
           const scale = 1 + (magnification - 1) * close;
@@ -594,7 +643,6 @@ export default function App() {
       }
       let prior = -1;
       function draw(pos: number) {
-        root.style.setProperty("--turn", (pos * 90) + "deg");
         const active = Math.round(pos);
         if (prior !== active) {
           setActiveStop(active);
@@ -724,7 +772,6 @@ export default function App() {
         const state={t:0};
         flight=gsap.to(state,{t:1,duration:0.78,ease:to === 4 && from > 0 && from < 4 ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
-          root.style.setProperty("--turn", (90 * (from + (to-from)*t)) + "deg");
 
           const active=t<.5?from:to;
           if(prior!==active)setActiveStop(active);
@@ -758,7 +805,6 @@ export default function App() {
       viewport?.removeEventListener("resize", scheduleHeight);
       window.removeEventListener("resize", scheduleHeight);
       cancelAnimationFrame(pending);
-      root.style.removeProperty("--turn");
       root.style.removeProperty("--screen-height");
     };
   }, [override]);
@@ -821,7 +867,7 @@ export default function App() {
     >
       <header>
         <a className="logo" aria-label="Anirudh Janjirala, home" href="#top">
-          <Bloom /> AJ
+          <img src="./aj.svg" width="55" height="40" alt="AJ" />
         </a>
         <nav aria-label="Primary navigation">
           <a
@@ -895,20 +941,7 @@ export default function App() {
 
           <div className="film" aria-hidden="true">
             <span className="film-dots" />
-            <aside className="signal">
-              {Array.from({ length: 31 }, (_, i) => (
-                <i
-                  key={i}
-                  style={{
-                    height:
-                      6 +
-                      Math.pow(Math.sin((i * Math.PI) / 30), 2) *
-                        (26 + 65 * Math.pow(Math.cos(i * 4.2), 2)) +
-                      "%",
-                  }}
-                />
-              ))}
-            </aside>
+            <Signal />
           </div>
           <Project i={0} onOpenStudy={setOpenStudy} />
           <Project i={1} onOpenStudy={setOpenStudy} />

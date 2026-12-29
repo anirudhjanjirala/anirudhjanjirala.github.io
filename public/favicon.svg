@@ -1,5 +1,6 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#f8f6ef" stroke="#121214" stroke-width="2.5" />
-  <text x="27" y="45" fill="#121214" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="-2.5" text-anchor="middle">AJ</text>
-  <circle cx="51" cy="41.5" r="4.5" fill="#e3421b" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -18 100 100" fill="none">
+  <rect x="-6" y="-18" width="100" height="100" rx="21" fill="#f8f6ef"/>
+  <path fill="#1d1c19" fill-rule="evenodd" d="M1 57 32 6h15l8 51H41l-1.4-10H22l-5.7 10H1Zm27-21h10.1l-1.8-14.5L28 36Z"/>
+  <path fill="#e3421b" d="M69 21h14l-5 24c-2.1 10.1-8.3 15-18.5 15H49l-1.8-12H59c3 0 5-1.7 5.7-5.2L69 21Z"/>
+  <circle cx="78" cy="10" r="7.5" fill="#e3421b"/>
 </svg>
