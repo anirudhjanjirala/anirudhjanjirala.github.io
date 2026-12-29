@@ -1824,3 +1824,11 @@ header nav a.is-active {
     clip-path: inset(0);
   }
 }
+
+.iris-layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 2;
+}

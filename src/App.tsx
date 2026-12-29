@@ -525,28 +525,52 @@ export default function App() {
           right.style.transform = `translate3d(${(12 * copyExit).toFixed(2)}vw,0,0)`;
         });
       }
-      // Each destination has a distinct approach, mirrored on the return trip.
-      const paths = [[-22, 7, -3], [17, -14, 2], [-8, 19, -2]];
-      function camera(el:HTMLElement, distance:number, incoming:boolean, section:number, direction:number) {
-        const [yaw,pitch,roll]=paths[section-4] ?? paths[0];
-        const phase = smooth((distance-.07)/.59);
-        const tilt = (incoming ? 1 : -1)*direction*phase;
-        const strength = Math.min(1, 1250/Math.max(vw,vh));
-        const reveal = incoming ? smooth((.65-distance)/.34) : 1;
-        if (!reveal || (!incoming && distance>=.54)) {
-          el.style.visibility="hidden";
-          return;
+
+      // The masks share a vanishing point, but pass the viewer at different depths.
+      const layers = gsap.utils.toArray<HTMLElement>(".iris-layer");
+      function aperture(t:number, section:number) {
+        const depth = smooth((t-.18)/.62);
+        const x = 50 + (section===4 ? -18 : 14)*(1-depth);
+        const y = 50 + (section===6 ? 17 : -4)*(1-depth);
+        function mask(progress:number) {
+          if(progress>=1) return "none";
+          const r = progress*Math.hypot(vw*.72,vh*.7);
+          if(section===5) {
+            const a=x-95*progress, b=x+95*progress;
+            return `polygon(${a+17}% 0, ${b+17}% 0, ${b-17}% 100%, ${a-17}% 100%)`;
+          }
+          if(section===6) return `ellipse(${r*1.65}px ${r}px at ${x}% ${y}%)`;
+          return `circle(${r}px at ${x}% ${y}%)`;
         }
-        const opacity = incoming ? 1 : 1-smooth((distance-.22)/.32);
-        const scale = incoming ? Math.sqrt(reveal)*(1-.22*phase) : 1+phase*.95;
-        const x = yaw*tilt*.82;
-        const y = pitch*tilt*.72;
-        el.style.visibility="visible";
-        el.style.zIndex=incoming?"2":"1";
-        el.style.opacity=String(opacity);
-        el.style.clipPath="none";
-        el.style.transformOrigin="50% 50%";
-        el.style.transform=`perspective(1400px) translate3d(${x}%,${y}%,0) rotateY(${yaw*tilt*strength}deg) rotateX(${pitch*tilt*strength}deg) rotateZ(${roll*tilt}deg) scale(${scale})`;
+        layers.forEach((layer,i)=>{
+          const p=smooth((t-.19-i*.026)/.46);
+          layer.style.visibility=p>0 && t<.81 ? "visible":"hidden";
+          if(p>0 && t<.81) layer.style.clipPath=mask(p);
+        });
+        return mask(smooth((t-.34)/.46));
+      }
+      function passage(from:number,to:number,t:number) {
+        const section=Math.max(from,to);
+        const clip=aperture(t,section);
+        const push=smooth((t-.12)/.48);
+        const land=1-smooth((t-.32)/.55);
+        frames.forEach((el,i)=>{
+          if(i!==from && i!==to){
+            el.style.visibility="hidden";
+            return;
+          }
+          const entering=i===to;
+          el.style.visibility=(entering ? t>.34 : t<.65)?"visible":"hidden";
+          el.style.zIndex=entering?"3":"1";
+          el.style.opacity="1";
+          el.style.clipPath=entering?clip:"none";
+          el.style.transformOrigin="50% 50%";
+          const amount=entering?land:push;
+          const scale=1+amount*(entering ? .16 : .42);
+          const dx=section===6?0:(section===4?1:-1)*amount*(entering ? -3 : 12);
+          const dy=section===6?amount*(entering ? 4 : -14):0;
+          el.style.transform=amount ? `translate3d(${dx}%,${dy}%,0) scale(${scale})` : "none";
+        });
       }
       let prior = -1;
       function draw(pos: number) {
@@ -554,6 +578,16 @@ export default function App() {
         if (prior !== active) {
           setActiveStop(active);
         }
+        if (pos > 3) {
+          leaveTracking();
+          gate.style.visibility="hidden";
+          const start=Math.min(Math.floor(pos),frames.length-2);
+          passage(start,start+1,pos-start);
+          frames.forEach((el,i)=>{el.inert=i!==active});
+          prior=active;
+          return;
+        }
+        layers.forEach(layer=>{layer.style.visibility="hidden"});
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
             if (i < 1 || i > 3) el.style.visibility = "hidden";
@@ -593,7 +627,7 @@ export default function App() {
             el.style.opacity = String(alpha);
             return;
           }
-          camera(el, Math.abs(d), incoming, gap+1, 1);
+
         });
         const k = clamp((pos - 0.18) / 0.63);
         if (k > 0 && k < 1) {
@@ -629,6 +663,23 @@ export default function App() {
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
+        // Finish partial reveals after input stops, leaving the project rail free.
+        snap: {
+          inertia: false,
+          delay: 0.2,
+          duration: { min: 0.2, max: 0.48 },
+          ease: "power2.inOut",
+          snapTo: (progress: number, trigger?: ScrollTrigger) => {
+            const end = positions[positions.length - 1];
+            const y = progress * end;
+            if (flight || !end || y <= positions[3]) return progress;
+            const next = positions.findIndex(stop => stop >= y);
+            if (next < 4) return progress;
+            const fraction = (y - positions[next-1]) / (positions[next] - positions[next-1]);
+            if (fraction < .07 || fraction > .93) return progress;
+            return positions[trigger?.direction === -1 ? next-1 : next] / end;
+          },
+        },
         onRefresh: (self) => {
           updateViewport();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
@@ -661,11 +712,8 @@ export default function App() {
           const active=t<.5?from:to;
           if(prior!==active)setActiveStop(active);
           prior=active;
-          frames.forEach((el,i)=>{
-            el.inert=i!==active;
-            if(i!==from&&i!==to){el.style.visibility="hidden";return;}
-            camera(el,i===from?t:1-t,i===to,Math.max(from,to),Math.sign(to-from));
-          });
+          passage(Math.min(from,to),Math.max(from,to),from<to?t:1-t);
+          frames.forEach((el,i)=>{el.inert=i!==active});
         },onComplete:()=>{window.scrollTo(0,positions[to]);flight=undefined;draw(to)}});
         return true;
       };
@@ -673,6 +721,7 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         flight?.kill();
+        layers.forEach(layer=>layer.style.visibility="hidden");
         fly.current=null;
         window.removeEventListener("wheel",cancelFlight);
         window.removeEventListener("touchstart",cancelFlight);
@@ -788,6 +837,9 @@ export default function App() {
           />
         ))}
         <div className="scene">
+          {["#121214", "#243fff", "#839aff", "#243fff", "#1521a7", "#121214"].map((background,i)=>(
+            <div className="iris-layer" key={i} style={{background}} aria-hidden="true" />
+          ))}
           <section className="frame hero">
             <div className="name">
               <h1>ANIRUDH</h1>
