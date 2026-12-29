@@ -429,6 +429,7 @@ export default function App() {
       });
       const frames = gsap.utils.toArray<HTMLElement>(".scene .frame");
       const gate = document.querySelector<HTMLElement>(".gate")!;
+      const gateWord = gate.querySelector<HTMLElement>(".gate-word")!;
       const anchors = gsap.utils.toArray<HTMLElement>(".stop");
       const clamp = gsap.utils.clamp(0, 1);
       function smooth(v: number) {
@@ -587,9 +588,19 @@ export default function App() {
           el.style.clipPath = "none";
           el.style.transformOrigin = "50% 50%";
         });
-        if (gate.style.visibility !== "hidden") {
+        const gateIn = smooth((pos - 0.12) / 0.16);
+        const gateOut = 1 - smooth((pos - 0.72) / 0.18);
+        const gateAlpha = gateIn * gateOut;
+        if (pos > 0.08 && pos < 0.94 && gateAlpha > 0.004) {
+          const k = clamp((pos - 0.16) / 0.68);
+          const zoom = 0.58 * Math.pow(28, k * k);
+          gate.style.visibility = "visible";
+          gate.style.opacity = gateAlpha.toFixed(3);
+          gateWord.style.transform = `scale(${zoom.toFixed(3)})`;
+        } else if (gate.style.visibility !== "hidden") {
           gate.style.visibility = "hidden";
           gate.style.opacity = "0";
+          gateWord.style.transform = "scale(0.58)";
         }
         prior = active;
       }
@@ -781,7 +792,9 @@ export default function App() {
             />
           </section>
           <div className="gate" aria-hidden="true">
-            W<span>O</span>RK
+            <div className="gate-word">
+              W<span>O</span>RK
+            </div>
           </div>
 
           <div className="film" aria-hidden="true">

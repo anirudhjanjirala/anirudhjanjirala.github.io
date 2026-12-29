@@ -203,19 +203,30 @@ i {
   box-shadow: 0 0 0 4px #243fff20;
 }
 .gate {
-  font-size: 30vw;
-  line-height: 1;
-  font-weight: 920;
-  letter-spacing: -0.04em;
-  transform-origin: 47% 50%;
   position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  z-index: 4;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
 }
-.gate span {
+.gate-word {
+  font-size: min(22vw, 32svh);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  padding: 0 0.18em;
+  white-space: nowrap;
+  color: var(--black);
+  transform-origin: 43.5% 50%;
+  will-change: transform;
+}
+.gate-word span {
   color: var(--blue);
 }
 @media (max-aspect-ratio: 9/10),
@@ -979,9 +990,6 @@ header nav a,
 .frame {
   background: var(--paper);
   will-change: transform, opacity;
-}
-.gate {
-  display: none;
 }
 
 .scene.tracking .project {
