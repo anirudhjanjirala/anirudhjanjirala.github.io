@@ -1,3 +1,4 @@
+import { Silk } from "./Silk";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -144,6 +145,7 @@ const wheat = [
   [212.17, 208.64],
 ];
 function ServiceVisual({ index }: { index: number }) {
+  const [week, setWeek] = useState(12);
   if (index === 1)
     return (
       <figure className="previewWindow">
@@ -158,6 +160,7 @@ function ServiceVisual({ index }: { index: number }) {
     );
   if (index === 2)
     return (
+      <div className="chart-reader">
       <svg
         className="wheat"
         viewBox="0 0 420 258"
@@ -204,6 +207,10 @@ function ServiceVisual({ index }: { index: number }) {
             strokeDasharray={k ? "6 4" : undefined}
           />
         ))}
+        <g transform={"translate(" + (48 + 14.3 * week) + " 0)"}>
+          <path d="M0 60V220" stroke="currentColor" opacity=".45"/>
+          {wheat[week].map((price,k)=><circle key={k} cy={620-2*price} r="5" fill={k?"var(--blue)":"currentColor"} stroke="white"/>)}
+        </g>
         <text x="48" y="245">
           Jun 12, 2026
         </text>
@@ -211,6 +218,10 @@ function ServiceVisual({ index }: { index: number }) {
           Dec 4, 2026
         </text>
       </svg>
+      <input type="range" min="0" max={wheat.length-1} value={week}
+        aria-label="Wheat price comparison week" onChange={e=>setWeek(+e.target.value)} />
+      <output>{new Date(2026,5,12+7*week).toLocaleDateString("en-US",{month:"short",day:"numeric"})} · Actual ${wheat[week][0].toFixed(2)} · Forecast ${wheat[week][1].toFixed(2)}</output>
+      </div>
     );
   return (
     <svg className="mark" viewBox="0 0 420 320" aria-hidden="true">
@@ -543,7 +554,7 @@ export default function App() {
           return `circle(${r}px at ${x}% ${y}%)`;
         }
         layers.forEach((layer,i)=>{
-          const p=smooth((t-.19-i*.026)/.46);
+          const p=smooth((t-.19-i*.072)/.46);
           layer.style.visibility=p>0 && t<.81 ? "visible":"hidden";
           if(p>0 && t<.81) layer.style.clipPath=mask(p);
         });
@@ -837,10 +848,11 @@ export default function App() {
           />
         ))}
         <div className="scene">
-          {["#121214", "#243fff", "#839aff", "#243fff", "#1521a7", "#121214"].map((background,i)=>(
+          {["#1623aa", "#647eff"].map((background,i)=>(
             <div className="iris-layer" key={i} style={{background}} aria-hidden="true" />
           ))}
           <section className="frame hero">
+            <Silk />
             <div className="name">
               <h1>ANIRUDH</h1>
               <div className="autograph">Janjirala</div>
@@ -921,7 +933,7 @@ export default function App() {
                 Hi, I’m <em>Anirudh.</em>
               </h2>
               <p>
-                I’m a freelance AI and full-stack engineer in Hyderabad. I like
+                I build AI products and web apps in Hyderabad. I like
                 working on the details that make software useful, like letting a
                 caller switch languages halfway through booking an appointment.
               </p>
@@ -966,7 +978,16 @@ export default function App() {
               </div>
             </div>
             <div className="offer" key={service} aria-live="polite">
-              <ServiceVisual index={service} />
+              {service === 2 ? (
+                <div className="showcase"><ServiceVisual index={service} /></div>
+              ) : (
+                <div className="showcase">
+                  <ServiceVisual index={service} />
+                  <button className="preview-study" onClick={()=>setOpenStudy(service+1)}>
+                    Explore {services[service][2]} case study <ArrowUpRight size={16}/>
+                  </button>
+                </div>
+              )}
               <div>
                 <h2>
                   {services[service][0]}
@@ -1011,6 +1032,7 @@ export default function App() {
             </div>
           </section>
           <footer className="frame contact">
+            <Silk night />
             <div className="title">
               <h2>LET’S TALK</h2>
               <em>Get in touch</em>
