@@ -1056,19 +1056,6 @@ header nav a,
   }
 }
 
-/* Scroll Progress Line & Active Nav Indicator */
-.scroll-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--blue);
-  transform-origin: left center;
-  transform: scaleX(0);
-  pointer-events: none;
-  will-change: transform;
-}
 header nav a.is-active {
   color: var(--blue);
   font-weight: 700;

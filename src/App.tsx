@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -313,7 +313,6 @@ export default function App() {
     [copied, copy] = useState(false);
   const [activeStop, setActiveStop] = useState(0);
   const [openStudy, setOpenStudy] = useState<number | null>(null);
-  const progressBarRef = useRef<HTMLSpanElement>(null);
 
   function jump(dir: number) {
     const nextIdx = Math.max(
@@ -619,9 +618,6 @@ export default function App() {
           update(self.progress);
         },
         onUpdate: (self) => {
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
-          }
           update(self.progress);
         },
       });
@@ -703,11 +699,6 @@ export default function App() {
       }}
     >
       <header>
-        <span
-          ref={progressBarRef}
-          aria-hidden="true"
-          className="scroll-progress"
-        />
         <a className="logo" href="#top">
           AJ<span>.</span>
         </a>
@@ -807,11 +798,6 @@ export default function App() {
                 />
               ))}
             </aside>
-            <div>
-              <span>01</span>
-              <b />
-              <span>03</span>
-            </div>
           </div>
           <Project i={0} onOpenStudy={setOpenStudy} />
           <Project i={1} onOpenStudy={setOpenStudy} />
