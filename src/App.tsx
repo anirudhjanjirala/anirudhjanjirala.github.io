@@ -556,28 +556,24 @@ export default function App() {
           const incoming = d > 0;
           const gap = incoming ? i - 1 : i;
           const [yaw, pitch] = turns[gap] ?? [0, 0];
-          const t = clamp((Math.abs(d) - 0.12) / 0.72);
-          const eased = smooth(t);
-          const bend = Math.sin(t * Math.PI) * Math.sign(d);
           const opening = gap === 0;
-          const alpha = opening
-            ? 1 - smooth((t - 0.25) / 0.45)
-            : incoming
-              ? smooth(1 - t)
-              : 1 - smooth((t - 0.12) / 0.48);
-          if (alpha <= 0.004) {
-            if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
+          // Give WORK its own interval. A tilted transparent page must never
+          // crossfade over another page of copy.
+          const distance = Math.abs(d);
+          const phase = smooth((distance - 0.08) / (opening ? (incoming ? 0.28 : 0.20) : 0.54));
+          const bend = Math.sin(phase * Math.PI * 0.75) * Math.sign(d);
+          const reveal = incoming && !opening
+            ? smooth((0.70 - distance) / 0.30)
+            : 1;
+          const alpha = opening ? 1 - phase
+            : incoming ? 1 : 1 - smooth((distance - 0.23) / 0.26);
+          if (alpha < 0.002 || reveal === 0) {
+            el.style.visibility = "hidden";
             return;
           }
           el.style.visibility = "visible";
-          // Keep outgoing frame strictly above incoming frame in 2D stacking order
-          // with per-element perspective so two tilted frames NEVER intersect or tear.
-          el.style.zIndex = incoming ? "1" : "2";
-          const scale = incoming
-            ? opening
-              ? 0.86 + 0.14 * (1 - eased)
-              : 0.9 + 0.1 * (1 - eased)
-            : 1 + (opening ? 0.24 : 0.14) * eased;
+          el.style.zIndex = incoming ? "2" : "1";
+          const scale = incoming ? (1 - phase * 0.32) * Math.sqrt(reveal) : 1 + phase * 0.62;
           const shiftX = yaw * bend * 0.28;
           const shiftY = pitch * bend * -0.22;
           el.style.transform = `perspective(1300px) translate3d(${shiftX.toFixed(2)}%,${shiftY.toFixed(2)}%,0) scale(${scale.toFixed(4)}) rotateY(${(yaw * bend * 0.65).toFixed(2)}deg) rotateX(${(pitch * bend * 0.55).toFixed(2)}deg)`;
@@ -585,10 +581,10 @@ export default function App() {
           el.style.clipPath = "none";
           el.style.transformOrigin = "50% 50%";
         });
-        const k = clamp((pos - 0.18) / 0.63);
+        const k = clamp((pos - 0.24) / 0.48);
         if (k > 0 && k < 1) {
           gate.style.visibility = "visible";
-          gate.style.opacity = Math.min(1, k * 4, (1 - k) * 5).toFixed(3);
+          gate.style.opacity = Math.min(1, k * 6, (1 - k) * 6).toFixed(3);
           gate.style.transform = `scale(${(Math.pow(48, k) * 0.26).toFixed(3)})`;
         } else if (gate.style.visibility !== "hidden") {
           gate.style.visibility = "hidden";
