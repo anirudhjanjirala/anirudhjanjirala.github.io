@@ -50,8 +50,8 @@ small {
   overflow: hidden;
   position: sticky;
   top: 0;
-  perspective: 1300px;
   contain: layout paint style;
+  isolation: isolate;
 }
 .stop {
   height: var(--screen-height, 100dvh);
@@ -981,7 +981,7 @@ header nav a,
   will-change: transform, opacity;
 }
 .gate {
-  z-index: 2;
+  z-index: 4;
   will-change: transform, opacity;
 }
 

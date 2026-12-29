@@ -538,6 +538,7 @@ export default function App() {
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
             if (i < 1 || i > 3) el.style.visibility = "hidden";
+            el.style.zIndex = "";
             el.inert = i !== active;
           });
           gate.style.visibility = "hidden";
@@ -558,26 +559,32 @@ export default function App() {
           const gap = incoming ? i - 1 : i;
           const [yaw, pitch] = turns[gap] ?? [0, 0];
           const t = clamp((Math.abs(d) - 0.12) / 0.72);
+          const eased = smooth(t);
           const bend = Math.sin(t * Math.PI) * Math.sign(d);
           const opening = gap === 0;
           const alpha = opening
-            ? 1 - smooth((t - 0.28) / 0.42)
+            ? 1 - smooth((t - 0.25) / 0.45)
             : incoming
-              ? 1
-              : 1 - smooth((t - 0.21) / 0.31);
-          if (!alpha) {
+              ? smooth(1 - t)
+              : 1 - smooth((t - 0.12) / 0.48);
+          if (alpha <= 0.004) {
             if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
             return;
           }
           el.style.visibility = "visible";
-          // Move the entire page through the camera plane with direct compositor writes.
-          const z = incoming ? -(opening ? 5000 : 2750) * t * t : 2300 * t * t;
-          el.style.transform = `translate3d(${(yaw * bend * 0.24).toFixed(2)}%,0,${z.toFixed(1)}px) rotateY(${(yaw * bend).toFixed(2)}deg) rotateX(${(pitch * bend).toFixed(2)}deg) rotateZ(${(yaw * bend * 0.12).toFixed(2)}deg)`;
+          // Keep outgoing frame strictly above incoming frame in 2D stacking order
+          // with per-element perspective so two tilted frames NEVER intersect or tear.
+          el.style.zIndex = incoming ? "1" : "2";
+          const scale = incoming
+            ? opening
+              ? 0.86 + 0.14 * (1 - eased)
+              : 0.9 + 0.1 * (1 - eased)
+            : 1 + (opening ? 0.24 : 0.14) * eased;
+          const shiftX = yaw * bend * 0.28;
+          const shiftY = pitch * bend * -0.22;
+          el.style.transform = `perspective(1300px) translate3d(${shiftX.toFixed(2)}%,${shiftY.toFixed(2)}%,0) scale(${scale.toFixed(4)}) rotateY(${(yaw * bend * 0.65).toFixed(2)}deg) rotateX(${(pitch * bend * 0.55).toFixed(2)}deg)`;
           el.style.opacity = alpha.toFixed(3);
-          el.style.clipPath =
-            incoming && !opening && t > 0.5
-              ? `circle(${(74 * smooth((0.78 - t) / 0.28)).toFixed(2)}vmax at center)`
-              : "none";
+          el.style.clipPath = "none";
           el.style.transformOrigin = "50% 50%";
         });
         const k = clamp((pos - 0.18) / 0.63);
