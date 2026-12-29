@@ -56,8 +56,6 @@ const caseStudies = [
     ],
     stack: ["Next.js 16", "React 19", "FastAPI", "Polars", "SQLAlchemy"],
     repoUrl: git + "/Agam-Paper-Trading",
-    liveUrl: "https://agam-paper-trading.vercel.app",
-    liveLabel: "Open live demo",
   },
   {
     name: "Sravani Voice Agent",
@@ -1099,16 +1097,6 @@ export default function App() {
                 >
                   View code <ArrowUpRight size={17} />
                 </a>
-                {caseStudies[openStudy].liveUrl && (
-                  <a
-                    className="study-live"
-                    href={caseStudies[openStudy].liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {caseStudies[openStudy].liveLabel} <ArrowUpRight size={16} />
-                  </a>
-                )}
               </div>
             </div>
           </div>
