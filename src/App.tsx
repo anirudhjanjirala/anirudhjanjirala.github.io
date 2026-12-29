@@ -97,6 +97,22 @@ export default function App() {
   const [open, set] = useState(-1),
     [copied, copy] = useState(false);
   useLayoutEffect(() => {
+    // Some mobile browsers update the visual viewport before CSS viewport units.
+    const viewport = window.visualViewport;
+    const root = document.documentElement;
+    let pending = 0;
+    function syncHeight() {
+      pending = 0;
+      if (viewport && Math.abs(viewport.scale - 1) > 0.01) return;
+      const height = Math.round(viewport?.height ?? window.innerHeight);
+      if (height > 0) root.style.setProperty("--screen-height", height + "px");
+    }
+    function scheduleHeight() {
+      if (!pending) pending = requestAnimationFrame(syncHeight);
+    }
+    syncHeight();
+    viewport?.addEventListener("resize", scheduleHeight);
+    window.addEventListener("resize", scheduleHeight);
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from("h1", { clipPath: "inset(0 0 100% 0)", duration: 0.78 });
@@ -212,7 +228,13 @@ export default function App() {
         });
       };
     });
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+      viewport?.removeEventListener("resize", scheduleHeight);
+      window.removeEventListener("resize", scheduleHeight);
+      cancelAnimationFrame(pending);
+      root.style.removeProperty("--screen-height");
+    };
   }, []);
   return (
     <main

@@ -42,18 +42,18 @@ small {
   letter-spacing: 0.07em;
 }
 .runway {
-  height: calc(135svh + 100dvh);
+  height: calc(135svh + var(--screen-height, 100dvh));
   position: relative;
 }
 .scene {
-  height: 100dvh;
+  height: var(--screen-height, 100dvh);
   overflow: hidden;
   position: sticky;
   top: 0;
   perspective: 1300px;
 }
 #entry {
-  height: 100dvh;
+  height: var(--screen-height, 100dvh);
   position: absolute;
   left: 0;
   top: 135svh;
@@ -275,8 +275,8 @@ i {
   .bio:before {
     content: "";
     position: absolute;
-    inset: -10vh -110vw -5vh -6vw;
-    background: linear-gradient(transparent, #06060acc);
+    inset: -12svh -110vw -12svh -6vw;
+    background: linear-gradient(transparent, #06060a40 30%, #06060aca 78%);
     pointer-events: none;
     z-index: -1;
   }
@@ -583,7 +583,7 @@ header {
     visibility: visible;
   }
   #entry {
-    top: 100dvh;
+    top: var(--screen-height, 100dvh);
   }
   .jump,
   .gate {
@@ -592,7 +592,7 @@ header {
   .scene .frame {
     visibility: visible;
     position: relative;
-    height: 100dvh;
+    height: var(--screen-height, 100dvh);
   }
   header {
     position: absolute;
@@ -694,13 +694,15 @@ header nav a,
     bottom: -55%;
   }
   .availability {
-    top: min(33svh, calc(14svh + 32vw));
+    top: min(32%, calc(14svh + 32vw));
   }
   .hero .portrait {
-    height: min(72svh, 165vw);
+    height: min(72%, 175vw);
+    max-width: none;
+    width: auto;
   }
   .bio {
-    bottom: 5svh;
+    bottom: max(5%, calc(18px + env(safe-area-inset-bottom)));
   }
   .bio h2 {
     font-size: min(9vw, 5svh);
@@ -952,7 +954,7 @@ header nav a,
 
 .chapter {
   position: relative;
-  height: 100dvh;
+  height: var(--screen-height, 100dvh);
   overflow: clip;
 }
 .chapter::before {
