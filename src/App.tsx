@@ -58,7 +58,105 @@ const services = [
     "food-commodity-price-forecasting",
   ],
 ];
-function Mark({ index }: { index: number }) {
+// Wheat, one-week horizon, Jun 12–Dec 4 2026. Actual and walk-forward forecast.
+// https://github.com/anirudhjanjirala/food-commodity-price-forecasting/blob/main/reports/holdout_predictions.csv
+const wheat = [
+  [215.12, 216.86],
+  [220.85, 214.39],
+  [216.0, 220.15],
+  [214.28, 215.29],
+  [224.73, 213.56],
+  [242.01, 224.06],
+  [252.21, 241.42],
+  [241.48, 251.67],
+  [235.36, 240.89],
+  [238.91, 234.75],
+  [248.66, 238.32],
+  [265.1, 248.11],
+  [273.9, 264.63],
+  [263.8, 273.47],
+  [265.11, 263.33],
+  [261.82, 264.64],
+  [251.55, 261.34],
+  [252.6, 251.03],
+  [245.83, 252.09],
+  [233.43, 245.29],
+  [222.85, 232.84],
+  [220.11, 222.22],
+  [217.36, 219.47],
+  [213.46, 216.71],
+  [209.32, 212.8],
+  [212.17, 208.64],
+];
+function ServiceVisual({ index }: { index: number }) {
+  if (index === 1)
+    return (
+      <figure className="previewWindow">
+        <figcaption>
+          <span>● ● ●</span> SETU / Demo workspace
+        </figcaption>
+        <img
+          src="./setu.png"
+          alt="SETU web app with sample contacts, open leads and follow-up tasks"
+        />
+      </figure>
+    );
+  if (index === 2)
+    return (
+      <svg
+        className="wheat"
+        viewBox="0 0 420 258"
+        role="img"
+        aria-label="Weekly wheat prices from June to December 2026, actual prices and one-week forecasts in US dollars per metric ton"
+      >
+        <text x="12" y="27" fontWeight="750" fontSize="21">
+          Wheat
+        </text>
+        <text x="12" y="48">
+          USD / metric ton
+        </text>
+        <path d="M196 22h25" stroke="currentColor" strokeWidth="3" />
+        <text x="228" y="27">
+          Actual
+        </text>
+        <path
+          d="M293 22h25"
+          stroke="var(--blue)"
+          strokeWidth="3"
+          strokeDasharray="6 3"
+        />
+        <text x="324" y="27">
+          Forecast
+        </text>
+        {[200, 220, 240, 260, 280].map((n) => (
+          <g key={n} transform={"translate(0 " + (620 - 2 * n) + ")"}>
+            <text x="10" y="5">
+              {n}
+            </text>
+            <path d="M48 0H407" stroke="#12121426" />
+          </g>
+        ))}
+        {[0, 1].map((k) => (
+          <polyline
+            key={k}
+            points={wheat
+              .map((r, i) => [48 + 14.3 * i, 620 - 2 * r[k]].join(","))
+              .join(" ")}
+            fill="none"
+            stroke={k ? "var(--blue)" : "currentColor"}
+            strokeWidth="3"
+            strokeLinejoin="round"
+            strokeDasharray={k ? "6 4" : undefined}
+          />
+        ))}
+        <text x="48" y="245">
+          Jun 12, 2026
+        </text>
+        <text x="405" textAnchor="end" y="245">
+          Dec 4, 2026
+        </text>
+      </svg>
+    );
   return (
     <svg className="mark" viewBox="0 0 420 320" aria-hidden="true">
       {Array.from({ length: 39 }, (_, i) => {
@@ -67,7 +165,7 @@ function Mark({ index }: { index: number }) {
             10 +
             Math.sin((i * Math.PI) / 38) ** 2 *
               (40 + 88 * Math.cos(i * 0.54) ** 2);
-        return index === 0 ? (
+        return (
           <line
             key={i}
             x1={x}
@@ -76,21 +174,6 @@ function Mark({ index }: { index: number }) {
             y2={160 + h}
             strokeWidth="7"
             strokeLinecap="round"
-          />
-        ) : index === 1 ? (
-          <rect
-            key={i}
-            x={80 + i * 2.5}
-            y={28 + i * 2.5}
-            width={260 - i * 5}
-            height={260 - i * 5}
-            rx="18"
-            transform={"rotate(" + i * 2.7 + " 210 160)"}
-          />
-        ) : (
-          <path
-            key={i}
-            d={`M15 ${210 + i * 2} Q110 ${30 + i * 6} 188 ${150 + i * 3} T405 ${20 + i * 3}`}
           />
         );
       })}
@@ -587,7 +670,7 @@ export default function App() {
               </div>
             </div>
             <div className="offer" key={service} aria-live="polite">
-              <Mark index={service} />
+              <ServiceVisual index={service} />
               <div>
                 <h2>
                   {services[service][0]}

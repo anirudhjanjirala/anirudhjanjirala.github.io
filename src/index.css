@@ -1348,3 +1348,56 @@ header nav a,
     margin-top: 2svh;
   }
 }
+
+.previewWindow,
+.wheat {
+  width: 100%;
+  max-height: 44svh;
+  justify-self: center;
+}
+.previewWindow {
+  margin: 0;
+  width: min(100%, 59svh);
+  border: 1px solid #14152233;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 16px 34px #10194217;
+}
+.previewWindow figcaption {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  font: 500 clamp(10px, 1vw, 16px) "IBM Plex Mono";
+  padding: 0.65em 0.9em;
+}
+.previewWindow img {
+  width: 100%;
+  display: block;
+}
+.wheat {
+  font-size: 16px;
+  fill: currentColor;
+}
+@media (max-aspect-ratio: 9/10) {
+  .previewWindow {
+    width: min(100%, 37svh);
+    max-height: none;
+  }
+  .wheat {
+    max-height: 26svh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheat polyline {
+    animation: trace 0.9s ease-out both;
+  }
+}
+@keyframes trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
