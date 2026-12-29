@@ -42,7 +42,7 @@ small {
   letter-spacing: 0.07em;
 }
 .runway {
-  height: calc(135svh + var(--screen-height, 100dvh));
+  height: calc(635svh + var(--screen-height, 100dvh));
   position: relative;
 }
 .scene {
@@ -52,11 +52,11 @@ small {
   top: 0;
   perspective: 1300px;
 }
-#entry {
+.stop {
   height: var(--screen-height, 100dvh);
   position: absolute;
   left: 0;
-  top: 135svh;
+
   pointer-events: none;
 }
 header,
@@ -582,8 +582,8 @@ header {
   .scene .frame:not(.hero) {
     visibility: visible;
   }
-  #entry {
-    top: var(--screen-height, 100dvh);
+  .stop {
+    display: none;
   }
   .jump,
   .gate {
@@ -615,7 +615,7 @@ html {
 .jump {
   bottom: 1.4svh;
 }
-#entry {
+.stop {
   width: 1px;
 }
 
@@ -952,25 +952,15 @@ header nav a,
   }
 }
 
-.chapter {
-  position: relative;
-  height: var(--screen-height, 100dvh);
-  overflow: clip;
-}
-.chapter::before {
-  content: "";
-  position: absolute;
-  top: 4svh;
-  left: 4vw;
-  right: 4vw;
-  height: 1px;
-  background: #12121426;
-}
-.chapter .title {
-  transform-origin: center top;
-}
 @media (prefers-reduced-motion: reduce) {
   header {
     position: fixed;
   }
+}
+
+.frame {
+  background: var(--paper);
+}
+.gate {
+  z-index: 2;
 }
