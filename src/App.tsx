@@ -1,4 +1,3 @@
-import { Silk } from "./Silk";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -537,50 +536,18 @@ export default function App() {
         });
       }
 
-      // The masks share a vanishing point, but pass the viewer at different depths.
-      const layers = gsap.utils.toArray<HTMLElement>(".iris-layer");
-      function aperture(t:number, section:number) {
-        const depth = smooth((t-.18)/.62);
-        const x = 50 + (section===4 ? -18 : 14)*(1-depth);
-        const y = 50 + (section===6 ? 17 : -4)*(1-depth);
-        function mask(progress:number) {
-          if(progress>=1) return "none";
-          const r = progress*Math.hypot(vw*.72,vh*.7);
-          if(section===5) {
-            const a=x-95*progress, b=x+95*progress;
-            return `polygon(${a+17}% 0, ${b+17}% 0, ${b-17}% 100%, ${a-17}% 100%)`;
-          }
-          if(section===6) return `ellipse(${r*1.65}px ${r}px at ${x}% ${y}%)`;
-          return `circle(${r}px at ${x}% ${y}%)`;
-        }
-        layers.forEach((layer,i)=>{
-          const p=smooth((t-.19-i*.072)/.46);
-          layer.style.visibility=p>0 && t<.81 ? "visible":"hidden";
-          if(p>0 && t<.81) layer.style.clipPath=mask(p);
-        });
-        return mask(smooth((t-.34)/.46));
-      }
-      function passage(from:number,to:number,t:number) {
-        const section=Math.max(from,to);
-        const clip=aperture(t,section);
-        const push=smooth((t-.12)/.48);
-        const land=1-smooth((t-.32)/.55);
-        frames.forEach((el,i)=>{
-          if(i!==from && i!==to){
-            el.style.visibility="hidden";
-            return;
-          }
-          const entering=i===to;
-          el.style.visibility=(entering ? t>.34 : t<.65)?"visible":"hidden";
-          el.style.zIndex=entering?"3":"1";
-          el.style.opacity="1";
-          el.style.clipPath=entering?clip:"none";
-          el.style.transformOrigin="50% 50%";
-          const amount=entering?land:push;
-          const scale=1+amount*(entering ? .16 : .42);
-          const dx=section===6?0:(section===4?1:-1)*amount*(entering ? -3 : 12);
-          const dy=section===6?amount*(entering ? 4 : -14):0;
-          el.style.transform=amount ? `translate3d(${dx}%,${dy}%,0) scale(${scale})` : "none";
+      // After the last project, move both pages one-to-one with the scroll.
+      function passage(from: number, to: number, t: number) {
+        frames.forEach((el, i) => {
+          const visible = (i === from && t < 1) || (i === to && t > 0);
+          el.inert = !visible;
+          el.style.visibility = visible ? "visible" : "hidden";
+          if (!visible) return;
+          el.style.zIndex = "1";
+          el.style.opacity = "1";
+          el.style.clipPath = "none";
+          const y = (i === from ? -t : 1 - t) * 100;
+          el.style.transform = `translate3d(0, ${y}%, 0)`;
         });
       }
       let prior = -1;
@@ -594,11 +561,9 @@ export default function App() {
           gate.style.visibility="hidden";
           const start=Math.min(Math.floor(pos),frames.length-2);
           passage(start,start+1,pos-start);
-          frames.forEach((el,i)=>{el.inert=i!==active});
           prior=active;
           return;
         }
-        layers.forEach(layer=>{layer.style.visibility="hidden"});
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
             if (i < 1 || i > 3) el.style.visibility = "hidden";
@@ -674,23 +639,6 @@ export default function App() {
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
-        // Finish partial reveals after input stops, leaving the project rail free.
-        snap: {
-          inertia: false,
-          delay: 0.2,
-          duration: { min: 0.2, max: 0.48 },
-          ease: "power2.inOut",
-          snapTo: (progress: number, trigger?: ScrollTrigger) => {
-            const end = positions[positions.length - 1];
-            const y = progress * end;
-            if (flight || !end || y <= positions[3]) return progress;
-            const next = positions.findIndex(stop => stop >= y);
-            if (next < 4) return progress;
-            const fraction = (y - positions[next-1]) / (positions[next] - positions[next-1]);
-            if (fraction < .07 || fraction > .93) return progress;
-            return positions[trigger?.direction === -1 ? next-1 : next] / end;
-          },
-        },
         onRefresh: (self) => {
           updateViewport();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
@@ -712,19 +660,20 @@ export default function App() {
         if(to<0||!positions.length)return false;
         const from=prior;
         cancelFlight();
-        if(from<0||from===to||Math.max(from,to)<4)return false;
+        if (from < 0 || from === to || Math.max(from, to) < 4) return false;
+        // Adjacent links can use the current native scroll offset, even mid-page.
+        if (Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:1.08,ease:"sine.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:0.68,ease:"power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
           if(prior!==active)setActiveStop(active);
           prior=active;
           passage(Math.min(from,to),Math.max(from,to),from<to?t:1-t);
-          frames.forEach((el,i)=>{el.inert=i!==active});
         },onComplete:()=>{window.scrollTo(0,positions[to]);flight=undefined;draw(to)}});
         return true;
       };
@@ -732,7 +681,6 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         flight?.kill();
-        layers.forEach(layer=>layer.style.visibility="hidden");
         fly.current=null;
         window.removeEventListener("wheel",cancelFlight);
         window.removeEventListener("touchstart",cancelFlight);
@@ -848,11 +796,7 @@ export default function App() {
           />
         ))}
         <div className="scene">
-          {["#1623aa", "#647eff"].map((background,i)=>(
-            <div className="iris-layer" key={i} style={{background}} aria-hidden="true" />
-          ))}
           <section className="frame hero">
-            <Silk />
             <div className="name">
               <h1>ANIRUDH</h1>
               <div className="autograph">Janjirala</div>
@@ -933,9 +877,7 @@ export default function App() {
                 Hi, I’m <em>Anirudh.</em>
               </h2>
               <p>
-                I build AI products and web apps in Hyderabad. I like
-                working on the details that make software useful, like letting a
-                caller switch languages halfway through booking an appointment.
+                I’m a freelance engineer based in Hyderabad. I build web apps, forecasting tools and voice agents that let callers switch languages mid-conversation.
               </p>
               <div className="proof">
                 <small>4 merged open-source fixes</small>
@@ -1032,10 +974,8 @@ export default function App() {
             </div>
           </section>
           <footer className="frame contact">
-            <Silk night />
             <div className="title">
-              <h2>LET’S TALK</h2>
-              <em>Get in touch</em>
+              <h2>Let’s talk<span>.</span></h2>
             </div>
             <div className="connect">
               <small>Available for freelance projects</small>
