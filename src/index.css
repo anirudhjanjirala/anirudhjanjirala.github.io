@@ -1055,6 +1055,305 @@ header nav a,
     bottom: max(9%, calc(56px + env(safe-area-inset-bottom)));
   }
 }
+
+/* Scroll Progress Line & Active Nav Indicator */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+header nav a.is-active {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* Clickable Device Mockup + Case Study Links */
+.device-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.device-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 6px;
+}
+.summary-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.summary .study-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--blue);
+  padding-bottom: 5px;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.summary .study-link:hover {
+  color: var(--black);
+  border-color: var(--black);
+}
+
+/* Subtle Desktop Hero Scroll Cue */
+@media (prefers-reduced-motion: no-preference) {
+  .manual-work svg {
+    animation: heroFloat 2.4s ease-in-out infinite;
+  }
+}
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* About MERGED Badges */
+.proof-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+}
+.merged-pill {
+  font: 600 10px "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--blue);
+  color: white;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
+/* Floating Work 01 · 02 · 03 Dots */
+.work-dots {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(247, 246, 242, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(18, 18, 20, 0.16);
+  border-radius: 999px;
+  padding: 4px;
+}
+.work-dots button {
+  min-width: 34px;
+  height: 28px;
+  border-radius: 999px;
+  font: 600 11px "IBM Plex Mono", monospace;
+  color: rgba(18, 18, 20, 0.65);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.work-dots button span {
+  color: inherit;
+}
+.work-dots button.is-active {
+  background: var(--blue);
+  color: white;
+}
+.work-dots button:hover:not(.is-active) {
+  color: var(--black);
+}
+
+/* Case Study Slide-Up / Modal Drawer */
+.study-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(18, 18, 20, 0.56);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeStudy 0.18s ease-out;
+}
+.study-drawer {
+  width: min(760px, 100%);
+  max-height: min(90dvh, 840px);
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--black);
+  border-radius: 18px;
+  border: 1px solid rgba(18, 18, 20, 0.15);
+  box-shadow: 0 28px 64px rgba(10, 12, 24, 0.28);
+  padding: 26px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: slideStudy 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.study-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.study-head small {
+  color: var(--blue);
+}
+.study-head button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(18, 18, 20, 0.2);
+  display: grid;
+  place-items: center;
+  background: white;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.study-head button:hover {
+  background: var(--black);
+  color: white;
+}
+.study-drawer h3 {
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.study-img {
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 12px;
+  border: 1px solid rgba(18, 18, 20, 0.12);
+  background: #121214;
+}
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.study-grid small,
+.study-highlights small {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(18, 18, 20, 0.58);
+}
+.study-grid p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(18, 18, 20, 0.88);
+}
+.study-highlights ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(18, 18, 20, 0.88);
+}
+.study-foot {
+  border-top: 1px solid rgba(18, 18, 20, 0.14);
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.study-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.study-stack span {
+  color: var(--black);
+  background: white;
+  border: 1px solid rgba(18, 18, 20, 0.14);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: 500 11px "IBM Plex Mono", monospace;
+}
+.study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.study-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--black);
+  padding-bottom: 3px;
+}
+.study-live:hover {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+@keyframes fadeStudy {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slideStudy {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+}
+
+@media (max-width: 640px) {
+  .summary-links {
+    position: absolute;
+    right: 0;
+    top: -4px;
+    gap: 12px;
+  }
+  .summary a {
+    position: static;
+    top: auto;
+    right: auto;
+  }
+  .summary .study-link {
+    font-size: 13px;
+    padding-bottom: 3px;
+  }
+  .study-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+  .study-drawer {
+    padding: 20px 18px 22px;
+    border-radius: 16px;
+    max-height: 88dvh;
+  }
+  .study-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .work-dots {
+    display: none;
+  }
+}
 .film div {
   position: absolute;
   bottom: 5%;

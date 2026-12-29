@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Copy,
   Check,
+  X,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -37,6 +38,61 @@ const projects = [
     "Python, PostgreSQL, SQLAlchemy",
     "SETU",
   ],
+];
+const caseStudies = [
+  {
+    name: "Agam Paper Trading",
+    tag: "01 / 03 · Trading platform",
+    image: "./agam.png",
+    imageAlt: "Agam paper trading terminal interface",
+    problem:
+      "Retail and algorithmic traders rarely get a zero-cost simulator that models real statutory taxes, exchange fees, and non-resettable capital discipline across multiple asset classes.",
+    architecture:
+      "Next.js 16 + React 19 synchronized 16-chart workspace wired to a FastAPI + Polars vectorized backtester and isolated SQLite/SQLAlchemy multi-currency vaults running locally with zero paid API lock-in.",
+    highlights: [
+      "40,808 global instruments across stocks, ETFs, crypto, and G10 forex desks",
+      "Statutory fee & tax engine covering STT/CTT/SEBI, SEC Sec 31, UK SDRT, EU FTT, and maker-taker spreads",
+      "Vectorized strategy backtester, order-flow suite (POC/TPO/Footprint), and scaled limit ladders",
+    ],
+    stack: ["Next.js 16", "React 19", "FastAPI", "Polars", "SQLAlchemy"],
+    repoUrl: git + "/Agam-Paper-Trading",
+    liveUrl: "https://agam-paper-trading.vercel.app",
+    liveLabel: "Open live demo",
+  },
+  {
+    name: "Sravani Voice Agent",
+    tag: "02 / 03 · Live Voice AI",
+    image: "./voice.png",
+    imageAlt: "Sravani multilingual hospital voice agent interface",
+    problem:
+      "Separate STT → LLM → TTS chains create awkward phone lag, produce unnatural textbook translations, and risk hallucinating unconfirmed hospital booking IDs.",
+    architecture:
+      "Browser AudioWorklet captures 16 kHz PCM16 audio over WebSockets into FastAPI and Gemini Live (gemini-live-1 BidiGenerateContent), driving 16 function-calling tools and 24 kHz playback with 3 ms barge-in fade-out.",
+    highlights: [
+      "Consent-based live language switching across Telugu, Hindi, Tamil, and English without resetting booking state",
+      "Sub-millisecond cached doctor search across 53 departments and 67 doctors with spelling/symptom tolerance",
+      "Runtime anti-hallucination guard blocking unconfirmed booking IDs and transparent emergency routing (108 / 112)",
+    ],
+    stack: ["Gemini Live", "AudioWorklet", "WebSockets", "FastAPI", "Python"],
+    repoUrl: git + "/sravani-voice-agent",
+  },
+  {
+    name: "SETU",
+    tag: "03 / 03 · Business software",
+    image: "./setu.png",
+    imageAlt: "SETU multi-tenant dashboard with sample data",
+    problem:
+      "Multi-tenant voice AI SaaS platforms risk cross-tenant data exposure and lingering WebSocket streams when a caller revokes recording or processing consent mid-call.",
+    architecture:
+      "FastAPI async runtime, SQLAlchemy 2.0, and a 22-revision linear Alembic migration chain (0001 → 0022) backed by PostgreSQL 17 Forced Row-Level Security, PG LISTEN/NOTIFY cross-worker revocation, and Fernet encrypted storage.",
+    highlights: [
+      "Database-enforced tenant isolation via PostgreSQL 17 Forced RLS on app.tenant_id",
+      "Cross-worker mid-call consent withdrawal cuts active WebSocket voice sessions immediately",
+      "Three zero-build surfaces: voice desk UI, business CRM & billing panel, and platform admin console",
+    ],
+    stack: ["FastAPI", "PostgreSQL 17 RLS", "SQLAlchemy 2.0", "Alembic 0022", "Gemini Live"],
+    repoUrl: git + "/SETU",
+  },
 ];
 const services = [
   [
@@ -189,7 +245,13 @@ const turns = [
   [10, -5],
   [-9, 4],
 ];
-function Project({ i }: { i: number }) {
+function Project({
+  i,
+  onOpenStudy,
+}: {
+  i: number;
+  onOpenStudy: (index: number) => void;
+}) {
   const [name, type, desc, stack, repo] = projects[i];
   return (
     <section className={"frame project item" + i}>
@@ -198,11 +260,18 @@ function Project({ i }: { i: number }) {
         <em>{["Trading", "Live Voice", "CRM"][i]}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
-        <img
-          src={["./agam.png", "./voice.png", "./setu.png"][i]}
-          alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
-          decoding="async"
-        />
+        <button
+          type="button"
+          className="device-btn"
+          aria-label={"Read " + name + " case study"}
+          onClick={() => onOpenStudy(i)}
+        >
+          <img
+            src={["./agam.png", "./voice.png", "./setu.png"][i]}
+            alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
+            decoding="async"
+          />
+        </button>
       </div>
       <div className="summary">
         <small>Selected work &nbsp; 0{i + 1} / 03</small>
@@ -210,13 +279,22 @@ function Project({ i }: { i: number }) {
           {type}
           <span>.</span>
         </h3>
-        <a
-          href={git + "/" + repo}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View code <ArrowUpRight size={18} />
-        </a>
+        <div className="summary-links">
+          <button
+            type="button"
+            className="study-link"
+            onClick={() => onOpenStudy(i)}
+          >
+            Case study
+          </button>
+          <a
+            href={git + "/" + repo}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View code <ArrowUpRight size={18} />
+          </a>
+        </div>
       </div>
       <div className="story">
         <p>{desc}</p>
@@ -233,6 +311,8 @@ export default function App() {
   const [service, choose] = useState(0),
     [copied, copy] = useState(false);
   const [activeStop, setActiveStop] = useState(0);
+  const [openStudy, setOpenStudy] = useState<number | null>(null);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
 
   function jump(dir: number) {
     const nextIdx = Math.max(
@@ -245,6 +325,65 @@ export default function App() {
       dest.scrollIntoView({ behavior: "smooth" });
     }
   }
+
+  function jumpToId(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Idle preload off-screen images after Hero mounts to prevent first-scroll pop-in.
+  useEffect(() => {
+    const urls = ["./agam.png", "./voice.png", "./setu.png", "./anirudh-portrait.jpg"];
+    const preload = () => {
+      urls.forEach((url) => {
+        const img = new Image();
+        img.src = url;
+      });
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(preload, { timeout: 1800 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const tid = window.setTimeout(preload, 700);
+    return () => window.clearTimeout(tid);
+  }, []);
+
+  // Keyboard navigation: ArrowUp/ArrowDown step between sections; Escape closes case study drawer.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && openStudy !== null) {
+        e.preventDefault();
+        setOpenStudy(null);
+        return;
+      }
+      if (openStudy !== null || playing) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        jump(1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        jump(-1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  // Lock background scroll while Case Study drawer is open.
+  useEffect(() => {
+    if (openStudy === null) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [openStudy]);
   useLayoutEffect(() => {
     // Some mobile browsers update the visual viewport before CSS viewport units.
     const viewport = window.visualViewport;
@@ -476,6 +615,9 @@ export default function App() {
           update(self.progress);
         },
         onUpdate: (self) => {
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+          }
           update(self.progress);
         },
       });
@@ -557,13 +699,33 @@ export default function App() {
       }}
     >
       <header>
+        <span
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="scroll-progress"
+        />
         <a className="logo" href="#top">
           AJ<span>.</span>
         </a>
-        <nav>
-          <a href="#entry">Work</a>
-          <a href="#about">About</a>
-          <a href="#services">Services</a>
+        <nav aria-label="Primary navigation">
+          <a
+            href="#entry"
+            className={activeStop >= 1 && activeStop <= 3 ? "is-active" : undefined}
+          >
+            Work
+          </a>
+          <a
+            href="#about"
+            className={activeStop === 4 ? "is-active" : undefined}
+          >
+            About
+          </a>
+          <a
+            href="#services"
+            className={activeStop === 5 ? "is-active" : undefined}
+          >
+            Services
+          </a>
         </nav>
         <a className="cta" href="#contact">
           Get in touch <ArrowUpRight size={18} />
@@ -647,9 +809,9 @@ export default function App() {
               <span>03</span>
             </div>
           </div>
-          <Project i={0} />
-          <Project i={1} />
-          <Project i={2} />
+          <Project i={0} onOpenStudy={setOpenStudy} />
+          <Project i={1} onOpenStudy={setOpenStudy} />
+          <Project i={2} onOpenStudy={setOpenStudy} />
           <section className="frame journal">
             <figure>
               <img
@@ -676,14 +838,20 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  OpenVINO GenAI <span>01 ↗</span>
+                  <span className="proof-title">
+                    OpenVINO GenAI <b className="merged-pill">Merged</b>
+                  </span>
+                  <span>01 ↗</span>
                 </a>
                 <a
                   href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Red Hat AAP demo <span>03 ↗</span>
+                  <span className="proof-title">
+                    Red Hat AAP demo <b className="merged-pill">Merged</b>
+                  </span>
+                  <span>03 ↗</span>
                 </a>
               </div>
             </div>
@@ -804,6 +972,26 @@ export default function App() {
           Stop
         </button>
       )}
+      {activeStop >= 1 && activeStop <= 3 && (
+        <nav className="work-dots" aria-label="Selected projects">
+          {[
+            { id: "entry", label: "01 Agam", stop: 1 },
+            { id: "sravani", label: "02 Sravani", stop: 2 },
+            { id: "setu", label: "03 SETU", stop: 3 },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={"Jump to " + item.label}
+              aria-current={activeStop === item.stop ? "step" : undefined}
+              className={activeStop === item.stop ? "is-active" : undefined}
+              onClick={() => jumpToId(item.id)}
+            >
+              <span>0{item.stop}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="jump">
         <a
           aria-label="Previous section"
@@ -839,6 +1027,82 @@ export default function App() {
           <ArrowDown size={17} />
         </a>
       </div>
+      {openStudy !== null && caseStudies[openStudy] && (
+        <div
+          className="study-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="study-drawer-title"
+          onClick={() => setOpenStudy(null)}
+        >
+          <div
+            className="study-drawer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="study-head">
+              <small>{caseStudies[openStudy].tag}</small>
+              <button
+                type="button"
+                aria-label="Close case study"
+                onClick={() => setOpenStudy(null)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <h3 id="study-drawer-title">{caseStudies[openStudy].name}</h3>
+            <img
+              className="study-img"
+              src={caseStudies[openStudy].image}
+              alt={caseStudies[openStudy].imageAlt}
+            />
+            <div className="study-grid">
+              <div>
+                <small>Problem</small>
+                <p>{caseStudies[openStudy].problem}</p>
+              </div>
+              <div>
+                <small>Architecture</small>
+                <p>{caseStudies[openStudy].architecture}</p>
+              </div>
+            </div>
+            <div className="study-highlights">
+              <small>Verified highlights</small>
+              <ul>
+                {caseStudies[openStudy].highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="study-foot">
+              <div className="study-stack">
+                {caseStudies[openStudy].stack.map((tech) => (
+                  <span key={tech}>{tech}</span>
+                ))}
+              </div>
+              <div className="study-actions">
+                <a
+                  className="cta"
+                  href={caseStudies[openStudy].repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View code <ArrowUpRight size={17} />
+                </a>
+                {caseStudies[openStudy].liveUrl && (
+                  <a
+                    className="study-live"
+                    href={caseStudies[openStudy].liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {caseStudies[openStudy].liveLabel} <ArrowUpRight size={16} />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
