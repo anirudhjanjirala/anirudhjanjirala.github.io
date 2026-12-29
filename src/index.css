@@ -42,7 +42,7 @@ small {
   letter-spacing: 0.07em;
 }
 .runway {
-  height: calc(635svh + var(--screen-height, 100dvh));
+  height: calc(725svh + var(--screen-height, 100dvh));
   position: relative;
 }
 .scene {
@@ -963,4 +963,71 @@ header nav a,
 }
 .gate {
   z-index: 2;
+}
+
+.scene.tracking .project {
+  background: transparent;
+  overflow: visible;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#17264630 0.8px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(transparent 4%, black 32%, black 100%);
+}
+.film div {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 12px "IBM Plex Mono";
+}
+.film b {
+  height: 2px;
+  width: 20vw;
+  background: #12121424;
+}
+.film b:before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transform: scaleX(var(--travel));
+  transform-origin: left;
+}
+@media (max-width: 760px) {
+  .film div {
+    bottom: 11%;
+  }
+}
+
+.signal {
+  position: absolute;
+  top: 48%;
+  left: 42%;
+  width: 16%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.signal i {
+  height: 10%;
+  width: 1.7%;
+  border-radius: 10px;
+  background: var(--blue);
+  box-shadow: none;
+}
+@media (orientation: portrait) {
+  .signal {
+    left: 37%;
+    width: 26%;
+    height: 8%;
+  }
 }

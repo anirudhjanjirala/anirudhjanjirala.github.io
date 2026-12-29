@@ -148,9 +148,101 @@ export default function App() {
         const t = clamp(v);
         return t * t * (3 - 2 * t);
       }
+      // Move the virtual camera along the row of devices. Each shot starts
+      // and ends at the original layout so reverse scrolling follows the same path.
+      const scene = document.querySelector<HTMLElement>(".scene")!;
+      const strip = document.querySelector<HTMLElement>(".film")!;
+      const shots = frames.slice(1, 4).map((frame) => ({
+        frame,
+        screen: frame.querySelector<HTMLElement>(".device")!,
+        title: frame.querySelector<HTMLElement>(".title")!,
+        left: frame.querySelector<HTMLElement>(".summary")!,
+        right: frame.querySelector<HTMLElement>(".story")!,
+      }));
+      const signal = strip.querySelector<HTMLElement>(".signal")!;
+      let tracking = false;
+      function leaveTracking() {
+        if (!tracking) return;
+        tracking = false;
+        scene.classList.remove("tracking");
+        strip.style.opacity = "0";
+        shots.forEach(({ screen, title, left, right }) =>
+          [screen, title, left, right].forEach((el) =>
+            el.removeAttribute("style"),
+          ),
+        );
+      }
+      function track(pos: number) {
+        tracking = true;
+        scene.classList.add("tracking");
+        const segment = pos < 2 ? 0 : 1;
+        const u = pos - 1 - segment;
+        const side = segment === 0 ? 1 : -1;
+        const distance = Math.min(u, 1 - u);
+        const close = smooth((distance - 0.05) / 0.32);
+        const travel = smooth((u - 0.25) / 0.5);
+        const copyExit = smooth((distance - 0.045) / 0.21);
+        const narrow = innerWidth < innerHeight;
+        const camera = segment + travel;
+        strip.style.opacity = String(copyExit);
+        strip.style.setProperty("--travel", String((pos - 1) / 2));
+        strip.style.backgroundPositionX = -camera * innerWidth * 0.14 + "px";
+        const across = side * (0.5 - travel) * (narrow ? 107 : 80);
+        signal.style.transform = `translate3d(${across + (narrow ? 2 : 10)}vw,0,0) scaleY(${0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)})`;
+        signal.style.opacity = String(
+          smooth((0.42 - Math.abs(travel - 0.5)) / 0.23),
+        );
+        shots.forEach(({ frame, screen, title, left, right }, index) => {
+          const delta = index - camera;
+          const visible = Math.abs(delta) < 1;
+          frame.style.visibility = visible ? "visible" : "hidden";
+          if (!visible) return;
+          gsap.set(frame, {
+            xPercent: 0,
+            z: 0,
+            rotationX: 0,
+            rotationY: 0,
+            rotationZ: 0,
+            opacity: 1,
+            clipPath: "none",
+          });
+          const offset = delta * side;
+          const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
+          const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
+          const roll = side * close * (1 - 2 * u) * 5;
+          const x = offset * (narrow ? 107 : 80);
+          const y = close * ((narrow ? 6 : -11) + side * delta * 12);
+          const magnification =
+            index === 1 ? (narrow ? 2.12 : 1.56) : narrow ? 1.28 : 1.68;
+          const scale = 1 + (magnification - 1) * close;
+          screen.style.transform = `translate3d(${x}vw,${y}svh,0) perspective(1400px) rotateY(${yaw}deg) rotateX(${pitch}deg) rotateZ(${roll}deg) scale(${scale})`;
+          screen.style.opacity = String(
+            1 - smooth((Math.abs(delta) - 0.61) / 0.36),
+          );
+          const opacity = String(1 - copyExit);
+          title.style.opacity =
+            left.style.opacity =
+            right.style.opacity =
+              opacity;
+          title.style.transform = `translateY(${-55 * copyExit}%) scale(${1 + copyExit * 0.28})`;
+          left.style.transform = `translateX(${-12 * copyExit}vw)`;
+          right.style.transform = `translateX(${12 * copyExit}vw)`;
+        });
+      }
       let prior = -1;
       function draw(pos: number) {
         const active = Math.round(pos);
+        if (pos >= 1 && pos <= 3) {
+          frames.forEach((el, i) => {
+            if (i < 1 || i > 3) el.style.visibility = "hidden";
+            el.inert = i !== active;
+          });
+          gsap.set(gate, { visibility: "hidden", opacity: 0 });
+          track(pos);
+          prior = active;
+          return;
+        }
+        leaveTracking();
         frames.forEach((el, i) => {
           const d = i - pos;
           if (prior !== active) el.inert = active !== i;
@@ -200,30 +292,36 @@ export default function App() {
         prior = active;
       }
       // Keep free scrolling and map every section anchor to a resting view.
-      let first = 0,
-        last = 0;
-      const update = (progress: number) => {
-        const y = progress * last;
+      let positions: number[] = [];
+      function update(progress: number) {
+        if (!positions.length) return;
+        const y = progress * positions[positions.length - 1];
+        const index = positions.findIndex((stop) => stop >= y);
+        if (index < 1) {
+          draw(index === 0 ? 0 : stops.length);
+          return;
+        }
         draw(
-          y <= first
-            ? y / first
-            : 1 + ((y - first) * (stops.length - 1)) / (last - first),
+          index -
+            1 +
+            (y - positions[index - 1]) /
+              (positions[index] - positions[index - 1]),
         );
-      };
+      }
       ScrollTrigger.create({
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
         onRefresh: (self) => {
-          first = anchors[0].offsetTop;
-          last = anchors[anchors.length - 1].offsetTop;
+          positions = [0, ...anchors.map((el) => el.offsetTop)];
           update(self.progress);
         },
         onUpdate: (self) => {
-          if (first) update(self.progress);
+          update(self.progress);
         },
       });
       return () => {
+        leaveTracking();
         frames.forEach((el) => {
           el.inert = false;
           el.removeAttribute("style");
@@ -276,7 +374,7 @@ export default function App() {
             className="stop"
             key={id}
             id={id}
-            style={{ top: 135 + index * 100 + "svh" }}
+            style={{ top: 135 + index * 100 + Math.min(index, 2) * 45 + "svh" }}
           />
         ))}
         <div className="scene">
@@ -314,6 +412,27 @@ export default function App() {
             W<span>O</span>RK
           </div>
 
+          <div className="film" aria-hidden="true">
+            <aside className="signal">
+              {Array.from({ length: 31 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    height:
+                      6 +
+                      Math.pow(Math.sin((i * Math.PI) / 30), 2) *
+                        (26 + 65 * Math.pow(Math.cos(i * 4.2), 2)) +
+                      "%",
+                  }}
+                />
+              ))}
+            </aside>
+            <div>
+              <span>01</span>
+              <b />
+              <span>03</span>
+            </div>
+          </div>
           <Project i={0} />
           <Project i={1} />
           <Project i={2} />
