@@ -5,8 +5,8 @@ import {
   Play,
   Square,
   ArrowUp,
-  Plus,
-  Minus,
+  ArrowLeft,
+  ArrowRight,
   Copy,
   Check,
 } from "lucide-react";
@@ -40,15 +40,63 @@ const projects = [
 ];
 const services = [
   [
-    "AI voice agents",
-    "Multilingual appointment booking and handoffs to your team.",
+    "Voice agents",
+    "Let customers book by phone in their own language. I build the call flow, calendar integration and handoff to your team.",
+    "Sravani",
+    "sravani-voice-agent",
   ],
   [
-    "Full-stack development",
-    "Web apps, dashboards, access controls and API integrations.",
+    "Web apps",
+    "Replace scattered spreadsheets with a shared workspace. I build dashboards, APIs and access controls for each role.",
+    "SETU",
+    "SETU",
   ],
-  ["Data & forecasting", "Automated data pipelines and forecasting reports."],
+  [
+    "Forecasting",
+    "Turn historical prices into weekly forecasts. I clean the data, compare models and show how they perform on unseen weeks.",
+    "Commodity forecasts",
+    "food-commodity-price-forecasting",
+  ],
 ];
+function Mark({ index }: { index: number }) {
+  return (
+    <svg className="mark" viewBox="0 0 420 320" aria-hidden="true">
+      {Array.from({ length: 39 }, (_, i) => {
+        const x = 20 + i * 10,
+          h =
+            10 +
+            Math.sin((i * Math.PI) / 38) ** 2 *
+              (40 + 88 * Math.cos(i * 0.54) ** 2);
+        return index === 0 ? (
+          <line
+            key={i}
+            x1={x}
+            x2={x}
+            y1={160 - h}
+            y2={160 + h}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        ) : index === 1 ? (
+          <rect
+            key={i}
+            x={80 + i * 2.5}
+            y={28 + i * 2.5}
+            width={260 - i * 5}
+            height={260 - i * 5}
+            rx="18"
+            transform={"rotate(" + i * 2.7 + " 210 160)"}
+          />
+        ) : (
+          <path
+            key={i}
+            d={`M15 ${210 + i * 2} Q110 ${30 + i * 6} 188 ${150 + i * 3} T405 ${20 + i * 3}`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
 const stops = ["entry", "sravani", "setu", "about", "services", "contact"];
 const turns = [
   [0, -9],
@@ -104,7 +152,7 @@ function jump(dir: number) {
 export default function App() {
   const [playing, setPlaying] = useState(false);
   const [override, setOverride] = useState(false);
-  const [open, set] = useState(-1),
+  const [service, choose] = useState(0),
     [copied, copy] = useState(false);
   useLayoutEffect(() => {
     // Some mobile browsers update the visual viewport before CSS viewport units.
@@ -497,71 +545,86 @@ export default function App() {
           <Project i={0} />
           <Project i={1} />
           <Project i={2} />
-          <section className="frame profile">
-            <div className="title">
-              <h2>ABOUT</h2>
-              <em>me</em>
-            </div>
-            <img
-              className="portrait"
-              src="./anirudh-human.webp"
-              alt="Anirudh"
-            />
-            <div className="summary">
-              <small>Hyderabad, India</small>
-              <h3>
-                Anirudh <br />
-                Janjirala<span>.</span>
-              </h3>
-              <a href={git}>GitHub ↗</a>
-            </div>
-            <div className="story">
+          <section className="frame journal">
+            <figure>
+              <img src="./anirudh-portrait.jpg" alt="Anirudh Janjirala" />
+              <figcaption>Hyderabad, India</figcaption>
+            </figure>
+            <div className="notes">
+              <small>About me</small>
+              <h2>
+                Hi, I’m <em>Anirudh.</em>
+              </h2>
               <p>
-                I build voice agents and full-stack products. My four merged
-                open-source fixes span{" "}
-                <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
-                  OpenVINO GenAI
-                </a>{" "}
-                and{" "}
-                <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
-                  Red Hat’s AAP demo
-                </a>
-                .
+                I’m a freelance AI and full-stack engineer in Hyderabad. I like
+                working on the details that make software useful, like letting a
+                caller switch languages halfway through booking an appointment.
               </p>
+              <div className="proof">
+                <small>4 merged open-source fixes</small>
+                <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
+                  OpenVINO GenAI <span>01 ↗</span>
+                </a>
+                <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
+                  Red Hat AAP demo <span>03 ↗</span>
+                </a>
+              </div>
             </div>
           </section>
-          <section className="frame services">
-            <div className="title">
-              <h2>SERVICES</h2>
-              <em>for hire</em>
-            </div>
-            <div className="offers">
-              {services.map(([label, desc], i) => (
-                <div key={label}>
+          <section className="frame studio">
+            <div className="chooser">
+              <small>Services &nbsp; / &nbsp; 0{service + 1} of 03</small>
+              <div>
+                {services.map(([name], i) => (
                   <button
-                    aria-expanded={open === i}
-                    onClick={() => set(open === i ? -1 : i)}
+                    key={name}
+                    aria-pressed={service === i}
+                    onClick={() => choose(i)}
                   >
-                    {label}
-                    {open === i ? <Minus /> : <Plus />}
+                    {name}
                   </button>
-                  {open === i && (
-                    <p>
-                      {desc}{" "}
-                      <a
-                        href={
-                          "mailto:" +
-                          email +
-                          "?subject=" +
-                          encodeURIComponent(label)
-                        }
-                      >
-                        Enquire ↗
-                      </a>
-                    </p>
-                  )}
+                ))}
+              </div>
+            </div>
+            <div className="offer" key={service} aria-live="polite">
+              <Mark index={service} />
+              <div>
+                <h2>
+                  {services[service][0]}
+                  <span>.</span>
+                </h2>
+                <p>{services[service][1]}</p>
+                <div className="actions">
+                  <a
+                    className="cta"
+                    href={
+                      "mailto:" +
+                      email +
+                      "?subject=" +
+                      encodeURIComponent(services[service][0] + " project")
+                    }
+                  >
+                    Start a project <ArrowUpRight size={17} />
+                  </a>
+                  <a href={git + "/" + services[service][3]}>
+                    See {services[service][2]} ↗
+                  </a>
                 </div>
-              ))}
+              </div>
+            </div>
+            <div className="switcher">
+              <button
+                aria-label="Previous service"
+                onClick={() => choose((service + 2) % 3)}
+              >
+                <ArrowLeft />
+              </button>
+              <button
+                aria-label="Next service"
+                onClick={() => choose((service + 1) % 3)}
+              >
+                <ArrowRight />
+              </button>
             </div>
           </section>
           <footer className="frame contact">
