@@ -588,7 +588,7 @@ small {
   .showcase { padding-bottom:7svh; }
   .showcase .mark,.showcase .previewWindow,.chart-reader .wheat { max-height:30svh; }
 }
-.portrait-transition {
+.mail-transition, .portrait-transition {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -864,7 +864,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 }
 .scene.mailing .contact { background:transparent; }
 .scene.mailing .contact :is(.title,.connect) { opacity:var(--read); }
-.scene.mailing .showcase { scale:calc(1 - var(--fold) * .74); }
+.scene.mailing:not(.forming-mail) .showcase { scale:calc(1 - var(--fold) * .74); }
 .scene.mailing .studio :is(.chooser,.switcher,.offer > div:last-child) { opacity:calc(1 - var(--fold)); }
 .scene:not(.mailing) .envelope .letter { translate:0; }
 @media (max-width:700px) and (orientation:landscape) {
@@ -989,3 +989,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 @keyframes pulse { from { transform:scaleY(.65); } to { transform:scaleY(1.15); } }
 
 @media (prefers-reduced-motion:reduce) { .study-backdrop { animation:none; } }
+
+.scene.forming-mail .previewWindow img,
+.scene.forming-mail .wheat polyline { opacity:0; }
+.scene.forming-mail .envelope .letter { transform:none; }

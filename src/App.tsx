@@ -1,3 +1,4 @@
+import { createMailTransition } from "./mailTransition";
 import { ProjectArt, Signal } from "./ProjectArt";
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
@@ -600,6 +601,7 @@ export default function App() {
       const studio = frames[5];
       const contact = frames[6];
 
+      const mail = createMailTransition(scene, envelope);
       function openLetter(t: number) {
         const p = smooth((t - .17) / .62);
         const fold = smooth((t - .05) / .42);
@@ -610,6 +612,7 @@ export default function App() {
       }
       function clearLetter() {
         if (!scene.classList.contains("mailing")) return;
+        mail.reset();
         scene.classList.remove("mailing");
         envelope.style.transform = "";
       }
@@ -618,7 +621,6 @@ export default function App() {
         const mailing = from === 5 && to === 6 && t > 0 && t < 1;
         if (mailing) {
           scene.classList.add("mailing");
-          openLetter(t);
         } else clearLetter();
         if (from === 0) frames[0].style.removeProperty("--leave");
         const services = to === 5 && from === 4;
@@ -639,6 +641,15 @@ export default function App() {
           el.style.opacity = String(shared ? fade : 1);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
+        const effect = mailing && mail.draw(t);
+        if (mailing && !effect) openLetter(t);
+        if (effect) {
+          studio.style.setProperty("--fold", String(smooth((t - .03) / .2)));
+          studio.style.opacity = String(1 - smooth((t - .065) / .19));
+          contact.style.opacity = String(smooth((t - (effect === "paper" ? .565 : .535)) / .155));
+          contact.style.setProperty("--open", String(smooth((t - .63) / .29)));
+          contact.style.setProperty("--read", String(smooth((t - .55) / .29)));
+        }
         portrait.render(source, t, services);
       }
       let prior = -1;
@@ -748,7 +759,7 @@ export default function App() {
       });
       // The selected service can change while the reveal is paused.
       const previewObserver = new MutationObserver(() => {
-        if (scene.classList.contains("sharing-portrait")) update(scroll.progress);
+        if (scene.matches(".sharing-portrait, .mailing")) update(scroll.progress);
       });
       previewObserver.observe(frames[5], { childList: true });
       function cancelFlight(){
@@ -765,12 +776,14 @@ export default function App() {
         cancelFlight();
         if (from < 0 || from === to || Math.max(from, to) < 4) return false;
         // Adjacent links can use the current native scroll offset, even mid-page.
-        if (Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
+        const mailLink = Math.min(from,to) === 5 && Math.max(from,to) === 6 &&
+          !studio.querySelector(".mark") && Math.abs(window.scrollY - positions[from]) < 3;
+        if (!mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:0.78,ease:to === 4 && from > 0 && from < 4 ? "none" : "power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:mailLink ? 1.15 : .78,ease:mailLink || (to === 4 && from > 0 && from < 4) ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
@@ -903,6 +916,7 @@ export default function App() {
           />
         ))}
         <div className="scene">
+          <canvas className="mail-transition" hidden aria-hidden="true" />
           <canvas className="portrait-transition" hidden aria-hidden="true" />
           <section className="frame hero">
             <div className="intro">
