@@ -1,3 +1,4 @@
+import { createPortraitTransition, waveHeight } from "./portraitTransition";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -226,10 +227,7 @@ function ServiceVisual({ index }: { index: number }) {
     <svg className="mark" viewBox="0 0 420 320" aria-hidden="true">
       {Array.from({ length: 39 }, (_, i) => {
         const x = 20 + i * 10,
-          h =
-            10 +
-            Math.sin((i * Math.PI) / 38) ** 2 *
-              (40 + 88 * Math.cos(i * 0.54) ** 2);
+          h = waveHeight(i);
         return (
           <line
             key={i}
@@ -536,28 +534,25 @@ export default function App() {
         });
       }
 
-      // The next page rises over a receding page. Derive all motion from
-      // scroll position so reversing direction never starts a second tween.
+      const portrait = createPortraitTransition(scene);
       function passage(from: number, to: number, t: number) {
-        const depth = to === 4 || to === 5;
-        const progress = depth ? smooth(t) : t;
-        const lift = depth ? Math.sin(progress * Math.PI) : 0;
+        const services = to === 5 && from === 4;
+        const source = services ? scene.querySelector(".studio .mark, .studio .previewWindow, .studio .wheat")
+          : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
+        const shared = !!source;
         frames.forEach((el, i) => {
           const entering = i === to;
           const visible = (i === from && t < 1) || (entering && t > 0);
-          el.inert = !visible;
           el.style.visibility = visible ? "visible" : "hidden";
+          el.inert = !visible || (shared && entering !== (t >= .5));
           if (!visible) return;
-          const retreat = depth && !entering ? progress : 0;
-          const y = entering ? 100 * (1 - progress) : depth ? -9 * progress : -100 * t;
           el.style.zIndex = entering ? "2" : "1";
-          el.style.opacity = String(1 - .68 * retreat);
           el.style.clipPath = "none";
-          el.style.transform = `translate3d(0, ${y}%, 0) scale(${1 - .14 * retreat})`;
-          if (i === 4 || i === 5) {
-            el.style.setProperty("--lift", String(entering ? lift : 0));
-          }
+          const fade = entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
+          el.style.opacity = String(shared ? fade : 1);
+          el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
+        portrait.render(source, t, services);
       }
       let prior = -1;
       function draw(pos: number) {
@@ -573,6 +568,7 @@ export default function App() {
           prior=active;
           return;
         }
+        portrait.reset();
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
             if (i < 1 || i > 3) el.style.visibility = "hidden";
@@ -644,7 +640,7 @@ export default function App() {
               (positions[index] - positions[index - 1]),
         );
       }
-      ScrollTrigger.create({
+      const scroll = ScrollTrigger.create({
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
@@ -657,6 +653,11 @@ export default function App() {
           update(self.progress);
         },
       });
+      // The selected service can change while the reveal is paused.
+      const previewObserver = new MutationObserver(() => {
+        if (scene.classList.contains("sharing-portrait")) update(scroll.progress);
+      });
+      previewObserver.observe(frames[5], { childList: true });
       function cancelFlight(){
         if(!flight)return;
         flight.kill();
@@ -689,6 +690,8 @@ export default function App() {
       window.addEventListener("wheel",cancelFlight,{passive:true});
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
+        previewObserver.disconnect();
+        portrait.reset();
         flight?.kill();
         fly.current=null;
         window.removeEventListener("wheel",cancelFlight);
@@ -805,6 +808,7 @@ export default function App() {
           />
         ))}
         <div className="scene">
+          <canvas className="portrait-transition" hidden aria-hidden="true" />
           <section className="frame hero">
             <div className="name">
               <h1>ANIRUDH</h1>
