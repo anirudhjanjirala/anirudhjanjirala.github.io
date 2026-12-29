@@ -1,238 +1,423 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { SECTION_INDEX, SectionId } from './types/portfolio';
-import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
-import { SymbioteSvgFilters, useMagneticHover } from './components/effects/MotionPrimitives';
-import { CinematicCurtain, CinematicHUD } from './components/effects/CinematicStage';
-import { VoidNavigation } from './components/layout/VoidNavigation';
-import { CommandPalette } from './components/layout/CommandPalette';
-import { AwakeningHero } from './components/sections/AwakeningHero';
-import { IdentitySection } from './components/sections/IdentitySection';
-import { WorksShowcase } from './components/sections/WorksShowcase';
-import { LaboratorySection } from './components/sections/LaboratorySection';
-import { ProcessSection } from './components/sections/ProcessSection';
-import { HumanSection } from './components/sections/HumanSection';
-import { ContactExitSection } from './components/sections/ContactExitSection';
-
-function getInitialIndex(): number {
-  if (typeof window === 'undefined') return 0;
-  const hash = window.location.hash.replace(/^#/, '');
-  const found = SECTION_INDEX.findIndex((s) => s.id === hash);
-  return found >= 0 ? found : 0;
-}
-
-function canInnerScroll(target: EventTarget | null, deltaY: number): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const scroller = target.closest('[data-slide-scroll="true"]') as HTMLElement | null;
-  if (!scroller) return false;
-  if (scroller.scrollHeight <= scroller.clientHeight + 2) return false;
-  if (deltaY > 0) {
-    return scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
-  }
-  if (deltaY < 0) {
-    return scroller.scrollTop > 2;
-  }
-  return false;
-}
-
-const SLIDE_VARIANTS = {
-  enter: (dir: number) => ({
-    y: dir >= 0 ? '14%' : '-14%',
-    scale: 1.06,
-    clipPath: dir >= 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)',
-    opacity: 1,
-    zIndex: 3,
-  }),
-  center: {
-    y: '0%',
-    scale: 1,
-    clipPath: 'inset(0% 0% 0% 0%)',
-    opacity: 1,
-    zIndex: 3,
-  },
-  exit: (dir: number) => ({
-    y: dir >= 0 ? '-12%' : '12%',
-    scale: 0.9,
-    clipPath: 'inset(0% 0% 0% 0%)',
-    opacity: 0.2,
-    zIndex: 1,
-  }),
-};
-
-export function App() {
-  const [activeIndex, setActiveIndex] = useState<number>(getInitialIndex);
-  const [direction, setDirection] = useState<number>(1);
-  const reducedMotion = usePrefersReducedMotion();
-
-  const lastTransitionRef = useRef<number>(0);
-  const touchStartRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(null);
-
-  const activeSection: SectionId = SECTION_INDEX[activeIndex]?.id ?? 'awakening';
-  useMagneticHover(reducedMotion, activeSection);
-
-  const goToIndex = useCallback(
-    (nextIdx: number) => {
-      const clamped = Math.max(0, Math.min(SECTION_INDEX.length - 1, nextIdx));
-      if (clamped === activeIndex) return;
-      lastTransitionRef.current = performance.now();
-      setDirection(clamped > activeIndex ? 1 : -1);
-      setActiveIndex(clamped);
-
-      const nextId = SECTION_INDEX[clamped].id;
-      if (typeof window !== 'undefined') {
-        window.history.replaceState(null, '', `#${nextId}`);
-      }
-      if (nextId === 'exit') {
-        window.setTimeout(() => {
-          const input = document.getElementById('void-name') as HTMLInputElement | null;
-          input?.focus({ preventScroll: true });
-        }, 680);
-      }
-    },
-    [activeIndex],
-  );
-
-  const navigateToSection = useCallback(
-    (id: SectionId) => {
-      const idx = SECTION_INDEX.findIndex((s) => s.id === id);
-      if (idx >= 0) goToIndex(idx);
-    },
-    [goToIndex],
-  );
-
-  const stepSlide = useCallback(
-    (delta: number) => {
-      const now = performance.now();
-      if (now - lastTransitionRef.current < 720) return;
-      goToIndex(activeIndex + delta);
-    },
-    [activeIndex, goToIndex],
-  );
-
-  // Wheel, Touch Swipe & Keyboard Slide Navigation
-  useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (document.querySelector('[role="dialog"]')) return;
-      if (Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      if (canInnerScroll(e.target, e.deltaY)) return;
-      stepSlide(e.deltaY > 0 ? 1 : -1);
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (document.querySelector('[role="dialog"]')) return;
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        stepSlide(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        stepSlide(-1);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        goToIndex(0);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        goToIndex(SECTION_INDEX.length - 1);
-      }
-    };
-
-    const onTouchStart = (e: TouchEvent) => {
-      const t = e.touches[0];
-      if (!t) return;
-      touchStartRef.current = { x: t.clientX, y: t.clientY, target: e.target };
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      const start = touchStartRef.current;
-      touchStartRef.current = null;
-      if (!start) return;
-      if (document.querySelector('[role="dialog"]')) return;
-
-      const t = e.changedTouches[0];
-      if (!t) return;
-      const dy = start.y - t.clientY;
-      const dx = start.x - t.clientX;
-      if (Math.abs(dy) < 42 || Math.abs(dy) <= Math.abs(dx) * 1.1) return;
-      if (canInnerScroll(start.target, dy)) return;
-      stepSlide(dy > 0 ? 1 : -1);
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchend', onTouchEnd);
-    };
-  }, [stepSlide, goToIndex]);
-
-  const renderSlide = (id: SectionId) => {
-    switch (id) {
-      case 'awakening':
-        return (
-          <AwakeningHero
-            onExploreWorks={() => navigateToSection('works')}
-            onGoContact={() => navigateToSection('exit')}
-          />
-        );
-      case 'identity':
-        return <IdentitySection />;
-      case 'works':
-        return <WorksShowcase />;
-      case 'laboratory':
-        return <LaboratorySection />;
-      case 'process':
-        return <ProcessSection />;
-      case 'human':
-        return <HumanSection />;
-      case 'exit':
-        return <ContactExitSection />;
-    }
-  };
-
+import { useLayoutEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  ArrowRight,
+  ArrowLeft,
+  Pause,
+  Play,
+  Copy,
+  Check,
+  Asterisk,
+} from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Sculpture from "./Sculpture";
+gsap.registerPlugin(ScrollTrigger);
+const github = "https://github.com/anirudhjanjirala",
+  email = "anirudhjanjirala@gmail.com";
+const projects = [
+  [
+    "SETU",
+    "Voice AI / SaaS",
+    "A shared workspace for customer records, voice calls and billing. PostgreSQL policies keep each business’s data separate. External providers run in simulation until configured.",
+    "FastAPI · Gemini Live · PostgreSQL",
+    "SETU",
+    "#ff692f",
+  ],
+  [
+    "Sravani",
+    "Multilingual AI",
+    "An independent hospital booking demo. Callers can switch between Telugu, Hindi, Tamil and English with consent, then confirm an appointment by voice.",
+    "Gemini Live · WebSockets · AudioWorklet",
+    "sravani-voice-agent",
+    "#c4afff",
+  ],
+  [
+    "Agam",
+    "Fintech / Web app",
+    "A paper trading terminal for testing strategies across stocks, crypto and forex. Explore charts, simulate orders and inspect how fees change returns.",
+    "Next.js · FastAPI · Polars",
+    "Agam-Paper-Trading",
+    "#e1f37b",
+  ],
+  [
+    "Forecasts",
+    "Machine learning",
+    "How well can models predict grain prices one and four weeks ahead? I compared seven model families against simple baselines on a 26-week holdout.",
+    "Python · Scikit-learn · Statsmodels",
+    "food-commodity-price-forecasting",
+    "#ffc065",
+  ],
+  [
+    "Markets",
+    "Data engineering",
+    "A pipeline that converts commodity prices into consistent units and separates currency effects from price movements in an Excel dashboard.",
+    "Python · SQLite · Excel",
+    "food-commodity-market-analysis",
+    "#ffa6b0",
+  ],
+];
+function Artwork({ i }: { i: number }) {
   return (
-    <div className="relative w-full h-[100dvh] overflow-hidden bg-[#080908] text-[#080908]">
-      <CinematicCurtain />
-      <CinematicHUD
-        activeSection={activeSection}
-        activeIndex={activeIndex}
-        totalSlides={SECTION_INDEX.length}
-        onSelectSection={navigateToSection}
-        onPrev={() => stepSlide(-1)}
-        onNext={() => stepSlide(1)}
-      />
-      <SymbioteSvgFilters />
-
-      <VoidNavigation activeSection={activeSection} onNavigate={navigateToSection} />
-      <CommandPalette onNavigate={navigateToSection} />
-
-      <main className="relative w-full h-full overflow-hidden [perspective:1600px]">
-        <AnimatePresence initial={false} custom={direction} mode="sync">
-          <motion.div
-            key={activeSection}
-            custom={direction}
-            variants={reducedMotion ? undefined : SLIDE_VARIANTS}
-            initial={reducedMotion ? { opacity: 0 } : 'enter'}
-            animate={reducedMotion ? { opacity: 1 } : 'center'}
-            exit={reducedMotion ? { opacity: 0 } : 'exit'}
-            transition={
-              reducedMotion
-                ? { duration: 0.2 }
-                : { duration: 0.58, ease: [0.16, 1, 0.3, 1] }
-            }
-            className="absolute inset-0 w-full h-[100dvh] overflow-hidden will-change-transform origin-center"
-          >
-            {renderSlide(activeSection)}
-          </motion.div>
-        </AnimatePresence>
-      </main>
-    </div>
+    <svg viewBox="-150 -150 300 300" aria-hidden="true">
+      {Array.from({ length: 34 }, (_, j) => (
+        <rect
+          key={j}
+          x={-94 + j * 1.7}
+          y={-94 + j * 1.7}
+          width={188 - j * 3.4}
+          height={188 - j * 3.4}
+          rx={[26, 85, 4, 38, 12][i]}
+          transform={`rotate(${j * (i + 2)}) translate(${Math.sin(j * 0.16) * i * 9} 0)`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+      ))}
+    </svg>
   );
 }
-
-export default App;
+function Binder() {
+  const [index, set] = useState(0),
+    p = projects[index];
+  const turn = (n: number) => set((n + projects.length) % projects.length);
+  return (
+    <section id="work">
+      <small>01 / Portfolio binder</small>
+      <h2>Selected work</h2>
+      <div className="tabs">
+        {projects.map(([name], i) => (
+          <button key={name} aria-pressed={index === i} onClick={() => turn(i)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div
+        className="book"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") turn(index + 1);
+          if (e.key === "ArrowLeft") turn(index - 1);
+        }}
+      >
+        <button
+          key={index}
+          className="cover"
+          aria-label="Flip to next project"
+          onClick={() => turn(index + 1)}
+          style={{ background: p[5] }}
+        >
+          <Artwork i={index} />
+          <small>Fig. 0{index + 1} / Click to flip ↗</small>
+        </button>
+        <article aria-live="polite">
+          <small>{p[1]}</small>
+          <h3>{p[0]}</h3>
+          <p>{p[2]}</p>
+          <small>{p[3]}</small>
+          <a href={github + "/" + p[4]}>
+            View on GitHub <ArrowUpRight />
+          </a>
+        </article>
+      </div>
+      <div className="controls">
+        <button aria-label="Previous project" onClick={() => turn(index - 1)}>
+          <ArrowLeft />
+        </button>
+        0{index + 1} / 05
+        <button aria-label="Next project" onClick={() => turn(index + 1)}>
+          <ArrowRight />
+        </button>
+      </div>
+    </section>
+  );
+}
+export default function App() {
+  const [paused, pause] = useState(
+      matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [copied, copy] = useState(false);
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      if (paused) return;
+      gsap
+        .timeline()
+        .to(".loader", {
+          yPercent: -101,
+          duration: 0.55,
+          delay: 0.28,
+          ease: "power3.inOut",
+        })
+        .from(
+          "h1 span",
+          { yPercent: 110, stagger: 0.09, ease: "power4.out", duration: 0.86 },
+          "-=0.22",
+        )
+        .from(
+          ".object",
+          {
+            scale: 0.52,
+            rotate: -45,
+            opacity: 0,
+            duration: 0.95,
+            ease: "power3.out",
+          },
+          "<",
+        );
+      const scroll = (trigger: string | HTMLElement) => ({
+        trigger,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      });
+      gsap.to(".object", {
+        scale: 2.35,
+        yPercent: 48,
+        rotation: 85,
+        xPercent: -18,
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+      gsap.to(".intro", {
+        yPercent: -22,
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+      gsap.to(".ribbon div", {
+        xPercent: -38,
+        scrollTrigger: scroll(".ribbon"),
+      });
+      gsap.utils
+        .toArray<HTMLElement>("h2")
+        .forEach((el) =>
+          gsap.from(el, {
+            clipPath: "inset(0 100% 0 0)",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 95%",
+              end: "top 62%",
+              scrub: true,
+            },
+          }),
+        );
+      gsap.utils
+        .toArray<HTMLElement>(".card")
+        .forEach((el, i) =>
+          gsap.fromTo(
+            el,
+            { y: 80 + i * 32, rotate: -8 + i * 9, rotateX: 36 },
+            {
+              y: -35,
+              rotate: i * 3 - 3,
+              rotateX: 0,
+              scrollTrigger: scroll(el),
+            },
+          ),
+        );
+      gsap.from(".stroke", {
+        strokeDashoffset: 1,
+        scrollTrigger: {
+          trigger: "footer",
+          start: "top 85%",
+          end: "top 40%",
+          scrub: true,
+        },
+      });
+    });
+    const move = (e: PointerEvent) => {
+      if (!paused && e.pointerType === "mouse")
+        gsap.to(".cursor", {
+          x: e.clientX,
+          y: e.clientY,
+          opacity: 1,
+          duration: 0.24,
+          overwrite: true,
+        });
+    };
+    window.addEventListener("pointermove", move);
+    return () => {
+      ctx.revert();
+      window.removeEventListener("pointermove", move);
+    };
+  }, [paused]);
+  return (
+    <main className={paused ? "paused" : ""}>
+      {!paused && (
+        <>
+          <div className="loader" aria-hidden="true">
+            AJ✳
+          </div>
+          <div className="cursor" />
+        </>
+      )}
+      <header id="top">
+        <a className="brand" href="#top">
+          <Asterisk size={40} strokeWidth={3} /> Anirudh Janjirala
+        </a>
+        <nav>
+          <a href="#work">Work</a>
+          <a href="#services">Services</a>
+          <a href="#about">About</a>
+        </nav>
+        <a className="pill" href="#contact">
+          Let’s talk <ArrowUpRight size={19} />
+        </a>
+      </header>
+      <div className="hero">
+        <div className="intro">
+          <small>
+            <i /> Available for freelance work
+          </small>
+          <h1>
+            <b>
+              <span>Anirudh</span>
+            </b>{" "}
+            <b>
+              <span>Janjirala</span>
+            </b>
+          </h1>
+          <p>
+            AI & full-stack engineer based in Hyderabad.
+            <br />I build voice agents, web apps and data tools.
+          </p>
+          <a className="pill orange" href="#work">
+            Explore work <ArrowDown size={20} />
+          </a>
+        </div>
+        <div className="object">
+          <Sculpture paused={paused} />
+          <Artwork i={0} />
+        </div>
+        <div className="caption">
+          <small>Fig. 01 &nbsp; / &nbsp; Drag to rotate</small>
+          <button
+            aria-label={paused ? "Play motion" : "Pause motion"}
+            onClick={() => pause(!paused)}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        </div>
+      </div>
+      <div className="ribbon">
+        <div>
+          {"Voice AI ✳ Full-stack development ✳ Data engineering ✳ ".repeat(4)}
+        </div>
+      </div>
+      <Binder />
+      <section id="services">
+        <small>02 / Services</small>
+        <h2>What I build</h2>
+        <div className="gallery">
+          {[
+            [
+              "Voice agents",
+              "Give customers a way to book appointments, switch languages and confirm details in a call.",
+            ],
+            [
+              "Web apps",
+              "Turn a workflow into a web product with dashboards, user permissions and API integrations.",
+            ],
+            [
+              "Data tools",
+              "Bring scattered data into one pipeline with quality checks, forecasts and reports your team can use.",
+            ],
+          ].map(([name, desc], i) => (
+            <div className="card" key={name}>
+              <a
+                href={
+                  "mailto:" +
+                  email +
+                  "?subject=" +
+                  encodeURIComponent(name + " project")
+                }
+              >
+                <ArrowUpRight />
+                <Artwork i={i + 1} />
+                <h3>{name}</h3>
+                <p>{desc}</p>
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section id="about">
+        <img
+          loading="lazy"
+          src="./anirudh-portrait.jpg"
+          alt="Anirudh Janjirala"
+        />
+        <div>
+          <small>03 / About me</small>
+          <h2>Hi, I’m Anirudh.</h2>
+          <p>
+            I’m an independent AI and full-stack engineer in Hyderabad, India. I
+            graduated in computer science from Vaagdevi College of Engineering
+            in 2025.
+          </p>
+          <p>
+            I also contribute to open source. My merged fixes cover single-token
+            prompts in{" "}
+            <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
+              OpenVINO GenAI
+            </a>{" "}
+            and configuration and diagnostics in{" "}
+            <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
+              Red Hat’s AAP demo
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+      <footer id="contact">
+        <small>04 / Start a project</small>
+        <h2>
+          <a href={"mailto:" + email}>Let’s talk ↗</a>
+        </h2>
+        <svg viewBox="0 0 800 50">
+          <path
+            className="stroke"
+            d="M4 44 Q300 -15 790 24 Q500 9 160 44"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="6"
+            pathLength="1"
+            strokeDasharray="1"
+          />
+        </svg>
+        <p>Tell me what you’re building, your timeline and your budget.</p>
+        <div className="mail">
+          <a href={"mailto:" + email}>{email}</a>
+          <button
+            aria-label={copied ? "Copied" : "Copy email"}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(email);
+                copy(true);
+                setTimeout(() => copy(false), 2000);
+              } catch {
+                location.href = "mailto:" + email;
+              }
+            }}
+          >
+            {copied ? <Check /> : <Copy />}
+          </button>
+        </div>
+        <div className="links">
+          <a href={github}>GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/janjirala-anirudh/">
+            LinkedIn ↗
+          </a>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </footer>
+    </main>
+  );
+}
