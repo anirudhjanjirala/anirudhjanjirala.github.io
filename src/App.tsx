@@ -195,12 +195,13 @@ function Project({ i }: { i: number }) {
     <section className={"frame project item" + i}>
       <div className="title">
         <h2>{name.toUpperCase()}</h2>
-        <em>{["Trading", "Voice AI", "CRM"][i]}</em>
+        <em>{["Trading", "Live Voice", "CRM"][i]}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
         <img
           src={["./agam.png", "./voice.png", "./setu.png"][i]}
           alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
+          decoding="async"
         />
       </div>
       <div className="summary">
@@ -209,7 +210,11 @@ function Project({ i }: { i: number }) {
           {type}
           <span>.</span>
         </h3>
-        <a href={git + "/" + repo}>
+        <a
+          href={git + "/" + repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           View code <ArrowUpRight size={18} />
         </a>
       </div>
@@ -220,23 +225,26 @@ function Project({ i }: { i: number }) {
     </section>
   );
 }
-function jump(dir: number) {
-  const nodes = Array.from(
-    document.querySelectorAll<HTMLElement>(
-      "#top,#entry,#sravani,#setu,#about,#services,#contact",
-    ),
-  );
-  const ordered = dir > 0 ? nodes : [...nodes].reverse();
-  const dest =
-    ordered.find((el) => dir * el.getBoundingClientRect().top > 12) ??
-    ordered[0];
-  dest.scrollIntoView({ behavior: "smooth" });
-}
+const allSectionIds = ["top", ...stops] as const;
+
 export default function App() {
   const [playing, setPlaying] = useState(false);
   const [override, setOverride] = useState(false);
   const [service, choose] = useState(0),
     [copied, copy] = useState(false);
+  const [activeStop, setActiveStop] = useState(0);
+
+  function jump(dir: number) {
+    const nextIdx = Math.max(
+      0,
+      Math.min(allSectionIds.length - 1, activeStop + dir),
+    );
+    if (nextIdx === activeStop) return;
+    const dest = document.getElementById(allSectionIds[nextIdx]);
+    if (dest) {
+      dest.scrollIntoView({ behavior: "smooth" });
+    }
+  }
   useLayoutEffect(() => {
     // Some mobile browsers update the visual viewport before CSS viewport units.
     const viewport = window.visualViewport;
@@ -278,17 +286,26 @@ export default function App() {
         delay: 0.45,
       });
       const frames = gsap.utils.toArray<HTMLElement>(".scene .frame");
-      const gate = document.querySelector(".gate")!;
+      const gate = document.querySelector<HTMLElement>(".gate")!;
       const anchors = gsap.utils.toArray<HTMLElement>(".stop");
       const clamp = gsap.utils.clamp(0, 1);
       function smooth(v: number) {
         const t = clamp(v);
         return t * t * (3 - 2 * t);
       }
+      // Cache viewport metrics outside scroll ticks to eliminate layout thrashing.
+      let vw = innerWidth;
+      let vh = innerHeight;
+      const updateViewport = () => {
+        vw = innerWidth;
+        vh = innerHeight;
+      };
+      window.addEventListener("resize", updateViewport, { passive: true });
       // Move the virtual camera along the row of devices. Each shot starts
       // and ends at the original layout so reverse scrolling follows the same path.
       const scene = document.querySelector<HTMLElement>(".scene")!;
       const strip = document.querySelector<HTMLElement>(".film")!;
+      const dots = strip.querySelector<HTMLElement>(".film-dots");
       const shots = frames.slice(1, 4).map((frame) => ({
         frame,
         screen: frame.querySelector<HTMLElement>(".device")!,
@@ -303,11 +320,16 @@ export default function App() {
         tracking = false;
         scene.classList.remove("tracking");
         strip.style.opacity = "0";
-        shots.forEach(({ screen, title, left, right }) =>
-          [screen, title, left, right].forEach((el) =>
-            el.removeAttribute("style"),
-          ),
-        );
+        shots.forEach(({ screen, title, left, right }) => {
+          screen.style.transform = "";
+          screen.style.opacity = "";
+          title.style.transform = "";
+          title.style.opacity = "";
+          left.style.transform = "";
+          left.style.opacity = "";
+          right.style.transform = "";
+          right.style.opacity = "";
+        });
       }
       function track(pos: number) {
         tracking = true;
@@ -317,7 +339,7 @@ export default function App() {
         const side = segment === 0 ? 1 : -1;
         const distance = Math.min(u, 1 - u);
         const close = smooth((distance - 0.05) / 0.32);
-        const portrait = innerWidth < innerHeight;
+        const portrait = vw < vh;
         const travel = portrait
           ? smooth((u - 0.2) / 0.6)
           : smooth((u - 0.25) / 0.5);
@@ -326,9 +348,11 @@ export default function App() {
         const camera = segment + travel;
         strip.style.opacity = String(copyExit);
         strip.style.setProperty("--travel", String((pos - 1) / 2));
-        strip.style.backgroundPositionX = -camera * innerWidth * 0.14 + "px";
+        if (dots) {
+          dots.style.transform = `translate3d(${(-camera * vw * 0.14).toFixed(1)}px,0,0)`;
+        }
         const across = side * (0.5 - travel) * (narrow ? 118 : 80);
-        signal.style.transform = `translate3d(${across + (narrow ? 6 : 10)}vw,0,0) scaleY(${0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)})`;
+        signal.style.transform = `translate3d(${(across + (narrow ? 6 : 10)).toFixed(2)}vw,0,0) scaleY(${(0.55 + 0.45 * Math.cos(travel * 4 * Math.PI)).toFixed(3)})`;
         signal.style.opacity = String(
           smooth((0.42 - Math.abs(travel - 0.5)) / 0.23),
         );
@@ -337,15 +361,9 @@ export default function App() {
           const visible = Math.abs(delta) < 1;
           frame.style.visibility = visible ? "visible" : "hidden";
           if (!visible) return;
-          gsap.set(frame, {
-            xPercent: 0,
-            z: 0,
-            rotationX: 0,
-            rotationY: 0,
-            rotationZ: 0,
-            opacity: 1,
-            clipPath: "none",
-          });
+          frame.style.transform = "none";
+          frame.style.opacity = "1";
+          frame.style.clipPath = "none";
           const offset = delta * side;
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
@@ -355,7 +373,7 @@ export default function App() {
           const magnification =
             index === 1 ? (narrow ? 2.08 : 1.56) : narrow ? 1.52 : 1.68;
           const scale = 1 + (magnification - 1) * close;
-          screen.style.transform = `translate3d(${x}vw,${y}svh,0) perspective(1400px) rotateY(${yaw}deg) rotateX(${pitch}deg) rotateZ(${roll}deg) scale(${scale})`;
+          screen.style.transform = `translate3d(${x.toFixed(2)}vw,${y.toFixed(2)}svh,0) perspective(1400px) rotateY(${yaw.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
           screen.style.opacity = String(
             1 - smooth((Math.abs(delta) - 0.61) / 0.36),
           );
@@ -364,20 +382,24 @@ export default function App() {
             left.style.opacity =
             right.style.opacity =
               opacity;
-          title.style.transform = `translateY(${-55 * copyExit}%) scale(${1 + copyExit * 0.28})`;
-          left.style.transform = `translateX(${-12 * copyExit}vw)`;
-          right.style.transform = `translateX(${12 * copyExit}vw)`;
+          title.style.transform = `translate3d(0,${(-55 * copyExit).toFixed(2)}%,0) scale(${(1 + copyExit * 0.28).toFixed(3)})`;
+          left.style.transform = `translate3d(${(-12 * copyExit).toFixed(2)}vw,0,0)`;
+          right.style.transform = `translate3d(${(12 * copyExit).toFixed(2)}vw,0,0)`;
         });
       }
       let prior = -1;
       function draw(pos: number) {
         const active = Math.round(pos);
+        if (prior !== active) {
+          setActiveStop(active);
+        }
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
             if (i < 1 || i > 3) el.style.visibility = "hidden";
             el.inert = i !== active;
           });
-          gsap.set(gate, { visibility: "hidden", opacity: 0 });
+          gate.style.visibility = "hidden";
+          gate.style.opacity = "0";
           track(pos);
           prior = active;
           return;
@@ -387,7 +409,7 @@ export default function App() {
           const d = i - pos;
           if (prior !== active) el.inert = active !== i;
           if (Math.abs(d) >= 0.84) {
-            el.style.visibility = "hidden";
+            if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
             return;
           }
           const incoming = d > 0;
@@ -402,33 +424,29 @@ export default function App() {
               ? 1
               : 1 - smooth((t - 0.21) / 0.31);
           if (!alpha) {
-            el.style.visibility = "hidden";
+            if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
             return;
           }
           el.style.visibility = "visible";
-          // Move the entire page through the camera plane. The next page is
-          // opaque behind its content so the two headings never mix.
+          // Move the entire page through the camera plane with direct compositor writes.
           const z = incoming ? -(opening ? 5000 : 2750) * t * t : 2300 * t * t;
-          gsap.set(el, {
-            z,
-            rotationY: yaw * bend,
-            rotationX: pitch * bend,
-            rotationZ: yaw * bend * 0.12,
-            xPercent: yaw * bend * 0.24,
-            opacity: alpha,
-            clipPath:
-              incoming && !opening && t > 0.5
-                ? "circle(" + 74 * smooth((0.78 - t) / 0.28) + "vmax at center)"
-                : "none",
-            transformOrigin: "50% 50%",
-          });
+          el.style.transform = `translate3d(${(yaw * bend * 0.24).toFixed(2)}%,0,${z.toFixed(1)}px) rotateY(${(yaw * bend).toFixed(2)}deg) rotateX(${(pitch * bend).toFixed(2)}deg) rotateZ(${(yaw * bend * 0.12).toFixed(2)}deg)`;
+          el.style.opacity = alpha.toFixed(3);
+          el.style.clipPath =
+            incoming && !opening && t > 0.5
+              ? `circle(${(74 * smooth((0.78 - t) / 0.28)).toFixed(2)}vmax at center)`
+              : "none";
+          el.style.transformOrigin = "50% 50%";
         });
         const k = clamp((pos - 0.18) / 0.63);
-        gsap.set(gate, {
-          scale: Math.pow(48, k) * 0.26,
-          opacity: Math.min(1, k * 4, (1 - k) * 5),
-          visibility: k > 0 && k < 1 ? "visible" : "hidden",
-        });
+        if (k > 0 && k < 1) {
+          gate.style.visibility = "visible";
+          gate.style.opacity = Math.min(1, k * 4, (1 - k) * 5).toFixed(3);
+          gate.style.transform = `scale(${(Math.pow(48, k) * 0.26).toFixed(3)})`;
+        } else if (gate.style.visibility !== "hidden") {
+          gate.style.visibility = "hidden";
+          gate.style.opacity = "0";
+        }
         prior = active;
       }
       // Keep free scrolling and map every section anchor to a resting view.
@@ -453,6 +471,7 @@ export default function App() {
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
         onRefresh: (self) => {
+          updateViewport();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
           update(self.progress);
         },
@@ -461,6 +480,7 @@ export default function App() {
         },
       });
       return () => {
+        window.removeEventListener("resize", updateViewport);
         leaveTracking();
         frames.forEach((el) => {
           el.inert = false;
@@ -598,6 +618,7 @@ export default function App() {
               className="portrait"
               alt="Anirudh Janjirala"
               src="./anirudh-human.webp"
+              fetchPriority="high"
             />
           </section>
           <div className="gate" aria-hidden="true">
@@ -605,6 +626,7 @@ export default function App() {
           </div>
 
           <div className="film" aria-hidden="true">
+            <span className="film-dots" />
             <aside className="signal">
               {Array.from({ length: 31 }, (_, i) => (
                 <i
@@ -630,7 +652,11 @@ export default function App() {
           <Project i={2} />
           <section className="frame journal">
             <figure>
-              <img src="./anirudh-portrait.jpg" alt="Anirudh Janjirala" />
+              <img
+                src="./anirudh-portrait.jpg"
+                alt="Anirudh Janjirala"
+                decoding="async"
+              />
               <figcaption>Hyderabad, India</figcaption>
             </figure>
             <div className="notes">
@@ -645,10 +671,18 @@ export default function App() {
               </p>
               <div className="proof">
                 <small>4 merged open-source fixes</small>
-                <a href="https://github.com/openvinotoolkit/openvino.genai/pull/5081">
+                <a
+                  href="https://github.com/openvinotoolkit/openvino.genai/pull/5081"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   OpenVINO GenAI <span>01 ↗</span>
                 </a>
-                <a href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged">
+                <a
+                  href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Red Hat AAP demo <span>03 ↗</span>
                 </a>
               </div>
@@ -689,7 +723,11 @@ export default function App() {
                   >
                     Start a project <ArrowUpRight size={17} />
                   </a>
-                  <a href={git + "/" + services[service][3]}>
+                  <a
+                    href={git + "/" + services[service][3]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     See {services[service][2]} ↗
                   </a>
                 </div>
@@ -720,7 +758,9 @@ export default function App() {
               <div>
                 <a href={"mailto:" + email}>{email}</a>
                 <button
-                  aria-label="Copy email"
+                  type="button"
+                  aria-label={copied ? "Email copied" : "Copy email"}
+                  className="copy-btn"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(email);
@@ -732,11 +772,22 @@ export default function App() {
                   }}
                 >
                   {copied ? <Check /> : <Copy />}
+                  {copied && (
+                    <span className="copy-toast" role="status" aria-live="polite">
+                      Copied
+                    </span>
+                  )}
                 </button>
               </div>
               <nav>
-                <a href={git}>GitHub ↗</a>
-                <a href="https://www.linkedin.com/in/janjirala-anirudh/">
+                <a href={git} target="_blank" rel="noopener noreferrer">
+                  GitHub ↗
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/janjirala-anirudh/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   LinkedIn ↗
                 </a>
                 <a href="#top">
@@ -756,7 +807,12 @@ export default function App() {
       <div className="jump">
         <a
           aria-label="Previous section"
-          href="#top"
+          aria-disabled={activeStop === 0}
+          href={
+            "#" + allSectionIds[Math.max(0, activeStop - 1)]
+          }
+          tabIndex={activeStop === 0 ? -1 : 0}
+          className={activeStop === 0 ? "is-disabled" : undefined}
           onClick={(e) => {
             e.preventDefault();
             jump(-1);
@@ -766,7 +822,15 @@ export default function App() {
         </a>
         <a
           aria-label="Next section"
-          href="#entry"
+          aria-disabled={activeStop === allSectionIds.length - 1}
+          href={
+            "#" +
+            allSectionIds[Math.min(allSectionIds.length - 1, activeStop + 1)]
+          }
+          tabIndex={activeStop === allSectionIds.length - 1 ? -1 : 0}
+          className={
+            activeStop === allSectionIds.length - 1 ? "is-disabled" : undefined
+          }
           onClick={(e) => {
             e.preventDefault();
             jump(1);

@@ -51,6 +51,7 @@ small {
   position: sticky;
   top: 0;
   perspective: 1300px;
+  contain: layout paint style;
 }
 .stop {
   height: var(--screen-height, 100dvh);
@@ -314,10 +315,19 @@ header {
   border-radius: 50%;
   border: 1px solid;
   background: var(--paper);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 .jump a:hover {
   color: white;
   background: var(--blue);
+}
+.jump a.is-disabled {
+  opacity: 0.28;
+  pointer-events: none;
 }
 .title {
   position: absolute;
@@ -968,9 +978,11 @@ header nav a,
 
 .frame {
   background: var(--paper);
+  will-change: transform, opacity;
 }
 .gate {
   z-index: 2;
+  will-change: transform, opacity;
 }
 
 .scene.tracking .project {
@@ -982,9 +994,66 @@ header nav a,
   inset: 0;
   opacity: 0;
   pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
+  mask-image: linear-gradient(transparent 4%, black 32%, black 100%);
+}
+.film-dots {
+  position: absolute;
+  inset: 0 -40vw;
   background-image: radial-gradient(#17264630 0.8px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: linear-gradient(transparent 4%, black 32%, black 100%);
+  will-change: transform;
+  pointer-events: none;
+}
+.scene.tracking .device,
+.scene.tracking .title,
+.scene.tracking .summary,
+.scene.tracking .story,
+.signal {
+  will-change: transform, opacity;
+}
+.copy-btn {
+  position: relative;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.copy-btn:hover {
+  color: var(--blue);
+}
+.copy-toast {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--black);
+  color: white;
+  font: 500 11px "IBM Plex Mono";
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: toastPop 0.18s ease-out;
+}
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-aspect-ratio: 9/10),
+  (max-width: 540px) and (orientation: portrait) {
+  .laptop {
+    width: min(76vw, 40svh);
+  }
+  .bio {
+    bottom: max(9%, calc(56px + env(safe-area-inset-bottom)));
+  }
 }
 .film div {
   position: absolute;
