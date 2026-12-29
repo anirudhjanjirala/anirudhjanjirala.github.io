@@ -1142,25 +1142,25 @@ header nav a.is-active {
   border-radius: 999px;
 }
 
-/* Floating Work 01 · 02 · 03 Dots */
+/* Floating Work 01 · 02 · 03 Dots — aligned cleanly left of ↑/↓ jump buttons */
 .work-dots {
   position: fixed;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: calc(4vw + 102px);
   z-index: 10;
+  height: 42px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(247, 246, 242, 0.92);
+  gap: 4px;
+  background: rgba(247, 246, 242, 0.94);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(18, 18, 20, 0.16);
+  border: 1px solid rgba(18, 18, 20, 0.22);
   border-radius: 999px;
-  padding: 4px;
+  padding: 0 5px;
 }
 .work-dots button {
   min-width: 34px;
-  height: 28px;
+  height: 30px;
   border-radius: 999px;
   font: 600 11px "IBM Plex Mono", monospace;
   color: rgba(18, 18, 20, 0.65);
@@ -1177,7 +1177,7 @@ header nav a.is-active {
   color: var(--black);
 }
 
-/* Case Study Slide-Up / Modal Drawer */
+/* Case Study Modal Drawer — Uncropped Responsive Media + Clean Hairline Scrollbar */
 .study-backdrop {
   position: fixed;
   inset: 0;
@@ -1191,19 +1191,35 @@ header nav a.is-active {
   animation: fadeStudy 0.18s ease-out;
 }
 .study-drawer {
-  width: min(760px, 100%);
-  max-height: min(90dvh, 840px);
+  width: min(980px, 100%);
+  max-height: min(90dvh, 760px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(18, 18, 20, 0.22) transparent;
   background: var(--paper);
   color: var(--black);
   border-radius: 18px;
-  border: 1px solid rgba(18, 18, 20, 0.15);
-  box-shadow: 0 28px 64px rgba(10, 12, 24, 0.28);
-  padding: 26px 28px 28px;
+  border: 1px solid rgba(18, 18, 20, 0.14);
+  box-shadow: 0 28px 64px rgba(10, 12, 24, 0.26);
+  padding: 22px 26px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   animation: slideStudy 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.study-drawer.is-portrait {
+  width: min(860px, 100%);
+}
+.study-drawer::-webkit-scrollbar {
+  width: 6px;
+}
+.study-drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+.study-drawer::-webkit-scrollbar-thumb {
+  background: rgba(18, 18, 20, 0.2);
+  border-radius: 999px;
 }
 .study-head {
   display: flex;
@@ -1215,8 +1231,8 @@ header nav a.is-active {
   color: var(--blue);
 }
 .study-head button {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid rgba(18, 18, 20, 0.2);
   display: grid;
@@ -1228,59 +1244,101 @@ header nav a.is-active {
   background: var(--black);
   color: white;
 }
-.study-drawer h3 {
-  font-size: clamp(28px, 4vw, 40px);
-  letter-spacing: -0.04em;
-  line-height: 1;
+.study-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: center;
+}
+.study-drawer.is-portrait .study-body {
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+}
+.study-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0f13;
+  border: 1px solid rgba(18, 18, 20, 0.14);
+  overflow: hidden;
+}
+.study-media.is-screen {
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(10, 12, 24, 0.16);
+}
+.study-media.is-phone {
+  width: 240px;
+  border-radius: 28px;
+  padding: 7px;
+  border: 2px solid #3f424a;
+  box-shadow: 0 18px 36px rgba(10, 12, 24, 0.22);
+  margin: 0 auto;
 }
 .study-img {
   width: 100%;
-  max-height: 290px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 12px;
-  border: 1px solid rgba(18, 18, 20, 0.12);
-  background: #121214;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+.study-media.is-screen .study-img {
+  border-radius: 7px;
+}
+.study-media.is-phone .study-img {
+  border-radius: 21px;
+  max-height: 410px;
+}
+.study-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.study-drawer h3 {
+  font-size: clamp(26px, 3.2vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 .study-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: 1fr;
+  gap: 12px;
 }
 .study-grid small,
 .study-highlights small {
   display: block;
-  margin-bottom: 6px;
-  color: rgba(18, 18, 20, 0.58);
+  margin-bottom: 4px;
+  color: rgba(18, 18, 20, 0.56);
+  font-size: 11px;
 }
 .study-grid p {
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.48;
   color: rgba(18, 18, 20, 0.88);
 }
 .study-highlights ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  font-size: 14px;
-  line-height: 1.45;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.42;
   color: rgba(18, 18, 20, 0.88);
 }
 .study-foot {
   border-top: 1px solid rgba(18, 18, 20, 0.14);
-  padding-top: 16px;
+  padding-top: 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 .study-stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 .study-stack span {
   color: var(--black);
@@ -1321,7 +1379,29 @@ header nav a.is-active {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
+  .study-body,
+  .study-drawer.is-portrait .study-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .study-media.is-phone {
+    width: min(195px, 52vw);
+    border-radius: 22px;
+    padding: 5px;
+  }
+  .study-media.is-phone .study-img {
+    border-radius: 17px;
+    max-height: 300px;
+  }
+  .study-drawer {
+    padding: 20px 18px 22px;
+    max-height: 88dvh;
+  }
+  .study-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
   .summary-links {
     position: absolute;
     right: 0;
@@ -1336,19 +1416,6 @@ header nav a.is-active {
   .summary .study-link {
     font-size: 13px;
     padding-bottom: 3px;
-  }
-  .study-backdrop {
-    padding: 12px;
-    align-items: flex-end;
-  }
-  .study-drawer {
-    padding: 20px 18px 22px;
-    border-radius: 16px;
-    max-height: 88dvh;
-  }
-  .study-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
   }
   .work-dots {
     display: none;

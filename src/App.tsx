@@ -64,6 +64,7 @@ const caseStudies = [
     tag: "02 / 03 · Live Voice AI",
     image: "./voice.png",
     imageAlt: "Sravani multilingual hospital voice agent interface",
+    isPortrait: true,
     problem:
       "Separate STT → LLM → TTS chains create awkward phone lag, produce unnatural textbook translations, and risk hallucinating unconfirmed hospital booking IDs.",
     architecture:
@@ -378,10 +379,13 @@ export default function App() {
   // Lock background scroll while Case Study drawer is open.
   useEffect(() => {
     if (openStudy === null) return;
-    const prev = document.body.style.overflow;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
     };
   }, [openStudy]);
   useLayoutEffect(() => {
@@ -1036,7 +1040,10 @@ export default function App() {
           onClick={() => setOpenStudy(null)}
         >
           <div
-            className="study-drawer"
+            className={
+              "study-drawer" +
+              (caseStudies[openStudy].isPortrait ? " is-portrait" : "")
+            }
             onClick={(e) => e.stopPropagation()}
           >
             <div className="study-head">
@@ -1046,32 +1053,43 @@ export default function App() {
                 aria-label="Close case study"
                 onClick={() => setOpenStudy(null)}
               >
-                <X size={20} />
+                <X size={19} />
               </button>
             </div>
-            <h3 id="study-drawer-title">{caseStudies[openStudy].name}</h3>
-            <img
-              className="study-img"
-              src={caseStudies[openStudy].image}
-              alt={caseStudies[openStudy].imageAlt}
-            />
-            <div className="study-grid">
-              <div>
-                <small>Problem</small>
-                <p>{caseStudies[openStudy].problem}</p>
+            <div className="study-body">
+              <div
+                className={
+                  "study-media" +
+                  (caseStudies[openStudy].isPortrait ? " is-phone" : " is-screen")
+                }
+              >
+                <img
+                  className="study-img"
+                  src={caseStudies[openStudy].image}
+                  alt={caseStudies[openStudy].imageAlt}
+                />
               </div>
-              <div>
-                <small>Architecture</small>
-                <p>{caseStudies[openStudy].architecture}</p>
+              <div className="study-copy">
+                <h3 id="study-drawer-title">{caseStudies[openStudy].name}</h3>
+                <div className="study-grid">
+                  <div>
+                    <small>Problem</small>
+                    <p>{caseStudies[openStudy].problem}</p>
+                  </div>
+                  <div>
+                    <small>Architecture</small>
+                    <p>{caseStudies[openStudy].architecture}</p>
+                  </div>
+                </div>
+                <div className="study-highlights">
+                  <small>Verified highlights</small>
+                  <ul>
+                    {caseStudies[openStudy].highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
-            <div className="study-highlights">
-              <small>Verified highlights</small>
-              <ul>
-                {caseStudies[openStudy].highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
             </div>
             <div className="study-foot">
               <div className="study-stack">
