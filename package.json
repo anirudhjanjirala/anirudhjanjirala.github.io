@@ -9,9 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^6.0.1",
     "@fontsource-variable/space-grotesk": "^6.0.1",
     "@fontsource/anton": "^6.0.1",
+    "@fontsource/caveat": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@types/three": "^0.187.0",
     "framer-motion": "^15.0.1",
     "gsap": "^3.15.1",
