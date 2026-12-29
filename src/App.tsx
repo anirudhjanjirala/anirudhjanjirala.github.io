@@ -638,7 +638,9 @@ export default function App() {
           const fade = mailing
             ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
-          el.style.opacity = String(shared ? fade : 1);
+          // Keep the returning bands clear of the project heading on phones.
+          const projectFade = !entering && source && !services;
+          el.style.opacity = String(projectFade ? 1 - smooth((t - .095) / .215) : shared ? fade : 1);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
         const effect = mailing && mail.draw(t);
@@ -778,12 +780,14 @@ export default function App() {
         // Adjacent links can use the current native scroll offset, even mid-page.
         const mailLink = Math.min(from,to) === 5 && Math.max(from,to) === 6 &&
           !studio.querySelector(".mark") && Math.abs(window.scrollY - positions[from]) < 3;
-        if (!mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
+        const portraitLink = (from === 4 || to === 4) && Math.min(from,to) >= 1 && Math.max(from,to) <= 5
+          && Math.abs(window.scrollY - positions[from]) < 3;
+        if (!portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:mailLink ? 1.15 : .78,ease:mailLink || (to === 4 && from > 0 && from < 4) ? "none" : "power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:mailLink || portraitLink ? 1.15 : .78,ease:mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
