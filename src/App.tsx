@@ -179,7 +179,7 @@ function ServiceVisual({ index }: { index: number }) {
         </text>
         <path
           d="M293 22h25"
-          stroke="var(--blue)"
+          stroke="var(--accent)"
           strokeWidth="3"
           strokeDasharray="6 3"
         />
@@ -201,7 +201,7 @@ function ServiceVisual({ index }: { index: number }) {
               .map((r, i) => [48 + 14.3 * i, 620 - 2 * r[k]].join(","))
               .join(" ")}
             fill="none"
-            stroke={k ? "var(--blue)" : "currentColor"}
+            stroke={k ? "var(--accent)" : "currentColor"}
             strokeWidth="3"
             strokeLinejoin="round"
             strokeDasharray={k ? "6 4" : undefined}
@@ -209,7 +209,7 @@ function ServiceVisual({ index }: { index: number }) {
         ))}
         <g transform={"translate(" + (48 + 14.3 * week) + " 0)"}>
           <path d="M0 60V220" stroke="currentColor" opacity=".45"/>
-          {wheat[week].map((price,k)=><circle key={k} cy={620-2*price} r="5" fill={k?"var(--blue)":"currentColor"} stroke="white"/>)}
+          {wheat[week].map((price,k)=><circle key={k} cy={620-2*price} r="5" fill={k?"var(--accent)":"currentColor"} stroke="white"/>)}
         </g>
         <text x="48" y="245">
           Jun 12, 2026
@@ -244,14 +244,13 @@ function ServiceVisual({ index }: { index: number }) {
   );
 }
 const stops = ["entry", "sravani", "setu", "about", "services", "contact"];
-const turns = [
-  [0, -9],
-  [14, 3],
-  [-13, -4],
-  [0, 10],
-  [10, -5],
-  [-9, 4],
-];
+
+function Bloom() {
+  return <svg className="bloom" viewBox="-24 -24 48 48" aria-hidden="true">
+    {Array.from({length:12},(_,i)=><path key={i} transform={`rotate(${i*30})`} d="M-2.4 -1 L-3.4 -23 L3.4 -23 L2.4 -1Z" />)}
+  </svg>;
+}
+
 function Project({
   i,
   onOpenStudy,
@@ -263,8 +262,9 @@ function Project({
   return (
     <section className={"frame project item" + i}>
       <div className="title">
-        <h2>{name.toUpperCase()}</h2>
-        <em>{["Trading", "Live Voice", "CRM"][i]}</em>
+        <small>Selected projects &nbsp; / &nbsp; 0{i + 1} of 03</small>
+        <h2>{name}<span>.</span></h2>
+        <em>{type}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
         <button
@@ -281,11 +281,7 @@ function Project({
         </button>
       </div>
       <div className="summary">
-        <small>Selected work &nbsp; 0{i + 1} / 03</small>
-        <h3>
-          {type}
-          <span>.</span>
-        </h3>
+
         <div className="summary-links">
           <button
             type="button"
@@ -446,7 +442,22 @@ export default function App() {
         vw = innerWidth;
         vh = innerHeight;
       };
-      window.addEventListener("resize", updateViewport, { passive: true });
+      // A rotation can clamp scrollY to the new document end before refresh.
+      // Remember the last progress measured with the previous runway geometry.
+      let stableProgress = 0;
+      let resizeProgress: number | undefined;
+      let resizeFrame = 0;
+      function preserveView() {
+        if (!flight && positions.length && anchors[anchors.length - 1].offsetTop !== positions[positions.length - 1]) {
+          resizeProgress ??= stableProgress;
+          cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => {
+            if (resizeProgress !== undefined) scroll.refresh();
+          });
+        }
+        updateViewport();
+      }
+      window.addEventListener("resize", preserveView, { passive: true });
       // Move the virtual camera along the row of devices. Each shot starts
       // and ends at the original layout so reverse scrolling follows the same path.
       const scene = document.querySelector<HTMLElement>(".scene")!;
@@ -485,7 +496,7 @@ export default function App() {
         const side = segment === 0 ? 1 : -1;
         const distance = Math.min(u, 1 - u);
         const close = smooth((distance - 0.05) / 0.32);
-        const portrait = vw < vh;
+        const portrait = vw <= vh;
         const travel = portrait
           ? smooth((u - 0.2) / 0.6)
           : smooth((u - 0.25) / 0.5);
@@ -514,7 +525,7 @@ export default function App() {
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
           const roll = side * close * (1 - 2 * u) * 5;
-          const x = offset * (narrow ? 118 : 80);
+          const x = offset * (narrow ? 118 : 80) - (narrow ? 0 : 21 * close);
           const y = close * ((narrow ? 6 : -11) + side * delta * 12);
           const magnification =
             index === 1 ? (narrow ? 2.08 : 1.56) : narrow ? 1.52 : 1.68;
@@ -535,11 +546,36 @@ export default function App() {
       }
 
       const portrait = createPortraitTransition(scene);
+      const sun = scene.querySelector<HTMLElement>(".sun")!;
+      const envelope = scene.querySelector<HTMLElement>(".envelope")!;
+      const studio = frames[5];
+      const contact = frames[6];
+
+      function openLetter(t: number) {
+        const p = smooth((t - .17) / .62);
+        const fold = smooth((t - .05) / .42);
+        studio.style.setProperty("--fold", String(fold));
+        contact.style.setProperty("--open", String(smooth((t - .5) / .43)));
+        contact.style.setProperty("--read", String(smooth((t - .56) / .31)));
+        envelope.style.transform = `translate(${(vw > vh ? -48 : 0) * (1-p)}vw, ${(vw > vh ? 0 : 14) * (1-p)}svh) rotate(${-22*(1-p)}deg) scale(${.23+.77*p})`;
+      }
+      function clearLetter() {
+        if (!scene.classList.contains("mailing")) return;
+        scene.classList.remove("mailing");
+        envelope.style.transform = "";
+      }
+
       function passage(from: number, to: number, t: number) {
+        const mailing = from === 5 && to === 6 && t > 0 && t < 1;
+        if (mailing) {
+          scene.classList.add("mailing");
+          openLetter(t);
+        } else clearLetter();
+        if (from === 0) frames[0].style.removeProperty("--leave");
         const services = to === 5 && from === 4;
         const source = services ? scene.querySelector(".studio .mark, .studio .previewWindow, .studio .wheat")
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
-        const shared = !!source;
+        const shared = !!source || mailing;
         frames.forEach((el, i) => {
           const entering = i === to;
           const visible = (i === from && t < 1) || (entering && t > 0);
@@ -548,7 +584,9 @@ export default function App() {
           if (!visible) return;
           el.style.zIndex = entering ? "2" : "1";
           el.style.clipPath = "none";
-          const fade = entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
+          const fade = mailing
+            ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
+            : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
           el.style.opacity = String(shared ? fade : 1);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
@@ -556,6 +594,7 @@ export default function App() {
       }
       let prior = -1;
       function draw(pos: number) {
+        root.style.setProperty("--turn", (pos * 90) + "deg");
         const active = Math.round(pos);
         if (prior !== active) {
           setActiveStop(active);
@@ -568,6 +607,7 @@ export default function App() {
           prior=active;
           return;
         }
+        clearLetter();
         portrait.reset();
         if (pos >= 1 && pos <= 3) {
           frames.forEach((el, i) => {
@@ -582,42 +622,40 @@ export default function App() {
           return;
         }
         leaveTracking();
-        frames.forEach((el, i) => {
-          const d = i - pos;
-          if (prior !== active) el.inert = active !== i;
-          if (Math.abs(d) >= 0.84) {
-            if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
-            return;
-          }
-          const incoming = d > 0;
-          const gap = incoming ? i - 1 : i;
-          const [, pitch] = turns[gap] ?? [0, 0];
-          // Original WORK camera path, with perspective local to each plane.
-          if (gap === 0) {
-            const t = clamp((Math.abs(d) - 0.12) / 0.72);
-            const alpha = incoming ? smooth((pos - 0.49) / 0.14) : 1 - smooth((pos - 0.14) / 0.21);
-            const aperture = smooth((pos - 0.65) / 0.16);
-
-            const z = (incoming ? -5000 : 2300) * t * t;
-            const tilt = pitch * Math.sin(t * Math.PI) * Math.sign(d);
-            const radius = 0.058 * vw * Math.pow(48, clamp((pos - 0.18) / 0.63)) * 0.26 * (1 - z / 1300);
-            el.style.clipPath = incoming && aperture < 1 ? "circle(" + (radius + aperture * Math.max(vw, vh)) + "px at center)" : "none";
-            el.style.visibility = alpha > 0 ? "visible" : "hidden";
-            el.style.zIndex = incoming ? "2" : "1";
-            el.style.transform = `perspective(1300px) translateZ(${z}px) rotateX(${tilt}deg)`;
-            el.style.opacity = String(alpha);
-            return;
-          }
-
+        // The background disc becomes the O in WORK, then opens onto Agam.
+        const move = smooth((pos - .165) / .215);
+        const dive = smooth((pos - .45) / .44);
+        const grow = Math.pow(1 + Math.hypot(vw, vh) / (.09 * vw), dive);
+        const zoom = .42 + .58 * dive;
+        const hero = frames[0];
+        const work = frames[1];
+        frames.forEach((el,i)=>{
+          el.inert = i !== active;
+          if (i > 1) el.style.visibility = "hidden";
         });
-        const k = clamp((pos - 0.18) / 0.63);
-        if (k > 0 && k < 1) {
-          gate.style.visibility = "visible";
-          gate.style.opacity = Math.min(1, k * 4, (1 - k) * 5).toFixed(3);
-          gate.style.transform = `scale(${(Math.pow(48, k) * 0.26).toFixed(3)})`;
-        } else if (gate.style.visibility !== "hidden") {
-          gate.style.visibility = "hidden";
-          gate.style.opacity = "0";
+        hero.style.transform = "none";
+        hero.style.clipPath = "none";
+        hero.style.zIndex = "1";
+        hero.style.visibility = pos < .39 ? "visible" : "hidden";
+        hero.style.opacity = String(1 - smooth((pos - .085) / .18));
+        hero.style.setProperty("--leave", String(smooth((pos - .025) / .14)));
+        work.style.zIndex = "2";
+        work.style.visibility = pos > .45 ? "visible" : "hidden";
+        work.style.transform = `scale(${zoom})`;
+        work.style.opacity = String(smooth((pos - .45) / .15));
+        work.style.clipPath = dive < 1 ? `circle(${.048 * vw * grow / zoom}px at center)` : "none";
+        const transit = pos > .09 && pos < .9;
+        gate.style.visibility = transit ? "visible" : "hidden";
+        if (transit) {
+          const disc = sun.getBoundingClientRect();
+          const base = scene.getBoundingClientRect();
+          const dx = disc.left + disc.width / 2 - base.left - base.width / 2;
+          const dy = disc.top + disc.height / 2 - base.top - base.height / 2;
+          const scale = (1 + (disc.width / (.18 * vw) - 1) * (1 - move)) * grow;
+          gate.style.transform = `translate(${dx * (1-move)}px, ${dy * (1-move)}px) scale(${scale})`;
+          gate.style.opacity = String(smooth((pos - .09) / .085) * (1 - smooth((pos-.79)/.1)));
+          gate.style.setProperty("--letters", String(smooth((pos-.24)/.14)));
+          gate.style.borderWidth = (9 - 4.8 * smooth((pos-.21)/.15)) + "vw";
         }
         prior = active;
       }
@@ -627,6 +665,8 @@ export default function App() {
       function update(progress: number) {
         if (flight) return;
         if (!positions.length) return;
+        if (resizeProgress !== undefined) return;
+        if (innerWidth === vw && innerHeight === vh) stableProgress = progress;
         const y = progress * positions[positions.length - 1];
         const index = positions.findIndex((stop) => stop >= y);
         if (index < 1) {
@@ -645,9 +685,14 @@ export default function App() {
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
         onRefresh: (self) => {
-          updateViewport();
+          preserveView();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
-          update(self.progress);
+          if (resizeProgress !== undefined) {
+            const progress = resizeProgress;
+            resizeProgress = undefined;
+            window.scrollTo(0, progress * positions[positions.length - 1]);
+            update(progress);
+          } else update(self.progress);
         },
         onUpdate: (self) => {
           update(self.progress);
@@ -677,8 +722,9 @@ export default function App() {
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:0.78,ease:Math.max(from,to) === 6 ? "power2.inOut" : "none",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:0.78,ease:to === 4 && from > 0 && from < 4 ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
+          root.style.setProperty("--turn", (90 * (from + (to-from)*t)) + "deg");
 
           const active=t<.5?from:to;
           if(prior!==active)setActiveStop(active);
@@ -690,13 +736,15 @@ export default function App() {
       window.addEventListener("wheel",cancelFlight,{passive:true});
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
+        cancelAnimationFrame(resizeFrame);
         previewObserver.disconnect();
+        clearLetter();
         portrait.reset();
         flight?.kill();
         fly.current=null;
         window.removeEventListener("wheel",cancelFlight);
         window.removeEventListener("touchstart",cancelFlight);
-        window.removeEventListener("resize", updateViewport);
+        window.removeEventListener("resize", preserveView);
         leaveTracking();
         frames.forEach((el) => {
           el.inert = false;
@@ -710,6 +758,7 @@ export default function App() {
       viewport?.removeEventListener("resize", scheduleHeight);
       window.removeEventListener("resize", scheduleHeight);
       cancelAnimationFrame(pending);
+      root.style.removeProperty("--turn");
       root.style.removeProperty("--screen-height");
     };
   }, [override]);
@@ -771,8 +820,8 @@ export default function App() {
       }}
     >
       <header>
-        <a className="logo" href="#top">
-          AJ<span>.</span>
+        <a className="logo" aria-label="Anirudh Janjirala, home" href="#top">
+          <Bloom /> AJ
         </a>
         <nav aria-label="Primary navigation">
           <a
@@ -810,17 +859,11 @@ export default function App() {
         <div className="scene">
           <canvas className="portrait-transition" hidden aria-hidden="true" />
           <section className="frame hero">
-            <div className="name">
-              <h1>ANIRUDH</h1>
-              <div className="autograph">Janjirala</div>
-            </div>
-            <div className="edge bio">
-              <small>Hyderabad, India</small>
-              <h2>
-                AI & full-stack
-                <br />
-                engineer<span>.</span>
-              </h2>
+            <div className="intro">
+              <small className="status">Available for freelance</small>
+              <h1>Anirudh <em className="autograph">Janjirala</em></h1>
+              <p>AI & full-stack engineer building voice agents, web apps and forecasting tools.</p>
+              <div className="hero-actions">
               <button
                 className="explore play-work"
                 onClick={() => {
@@ -836,23 +879,18 @@ export default function App() {
                 <ArrowDown size={18} /> View projects
               </a>
             </div>
-            <div className="edge availability">
-              <div>
-                <i /> Available for freelance
-              </div>
-              <p>
-                I build voice agents, web apps and data tools for businesses.
-              </p>
             </div>
-            <img
-              className="portrait"
+            <div className="cover">
+              <div className="sun" />
+              <img className="portrait"
               alt="Anirudh Janjirala"
               src="./anirudh-human.webp"
-              fetchPriority="high"
-            />
+              fetchPriority="high" />
+              <small>Hyderabad, India</small>
+            </div>
           </section>
           <div className="gate" aria-hidden="true">
-            W<span>O</span>RK
+            <b>W</b><b>RK</b>
           </div>
 
           <div className="film" aria-hidden="true">
@@ -887,22 +925,22 @@ export default function App() {
             <div className="notes">
               <small>About me</small>
               <h2>
-                Hi, I’m <em>Anirudh.</em>
+                Behind the <em>work.</em>
               </h2>
               <p>
-                I’m a freelance engineer based in Hyderabad. I build web apps, forecasting tools and voice agents that let callers switch languages mid-conversation.
+                I’m Anirudh, an independent engineer in Hyderabad. I design interfaces and build the systems behind them, from multilingual phone bookings to trading simulators.
               </p>
               <div className="proof">
-                <small>4 merged open-source fixes</small>
+                <small>Open source · 4 merged contributions</small>
                 <a
                   href="https://github.com/openvinotoolkit/openvino.genai/pull/5081"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <span className="proof-title">
-                    OpenVINO GenAI <b className="merged-pill">Merged</b>
+                    OpenVINO GenAI
                   </span>
-                  <span>01 ↗</span>
+                  <span>1 PR ↗</span>
                 </a>
                 <a
                   href="https://github.com/RedHatOfficial/aap-demo/pulls?q=is%3Apr+author%3Aanirudhjanjirala+is%3Amerged"
@@ -910,9 +948,9 @@ export default function App() {
                   rel="noopener noreferrer"
                 >
                   <span className="proof-title">
-                    Red Hat AAP demo <b className="merged-pill">Merged</b>
+                    Red Hat AAP demo
                   </span>
-                  <span>03 ↗</span>
+                  <span>3 PRs ↗</span>
                 </a>
               </div>
             </div>
@@ -987,11 +1025,26 @@ export default function App() {
             </div>
           </section>
           <footer className="frame contact">
+            <a className="envelope" aria-label="Email Anirudh" href={"mailto:"+email}>
+              <svg viewBox="0 0 360 292" aria-hidden="true">
+                <path fill="#b53316" d="M20 114 180 6l160 108v168H20Z"/>
+                <g className="letter">
+                  <rect x="55" y="52" width="250" height="166" fill="#fffdf8" stroke="#d3cbb9"/>
+                  <path d="M72 71h67m-67 9h42" stroke="#28251d" strokeWidth="2"/>
+                  <text x="180" y="152" textAnchor="middle" fontSize="44" fontFamily="Instrument Serif" fontStyle="italic">Hello!</text>
+                  <circle cx="276" cy="82" r="15" fill="none" stroke="currentColor" strokeDasharray="2 2"/>
+                  <path d="m269 89 14-14m-12 0h12v12" stroke="currentColor" strokeWidth="2" fill="none"/>
+                </g>
+                <path d="M20 114 183 208 340 114V282H20Z" fill="currentColor"/>
+                <path d="M20 282 165 183Q180 173 195 183L340 282" fill="#ff6943" stroke="#d24323"/>
+              </svg>
+            </a>
             <div className="title">
-              <h2>Let’s talk<span>.</span></h2>
+              <small className="status">Available for freelance</small>
+              <h2>Let’s <em>talk.</em></h2>
             </div>
             <div className="connect">
-              <small>Available for freelance projects</small>
+
               <div>
                 <a href={"mailto:" + email}>{email}</a>
                 <button
@@ -1061,6 +1114,9 @@ export default function App() {
           ))}
         </nav>
       )}
+      <small className="folio" aria-hidden="true">
+        0{activeStop+1} <b/> {["Intro","Agam","Sravani","SETU","About","Services","Contact"][activeStop]}
+      </small>
       <div className="jump">
         <a
           aria-label="Previous section"

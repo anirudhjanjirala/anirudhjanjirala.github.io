@@ -85,7 +85,7 @@ export function createPortraitTransition(scene: HTMLElement) {
       ctx.filter = "none";
     }
     if (ink) {
-      ctx.fillStyle = "#243fff";
+      ctx.fillStyle = "#e3421b";
       ctx.globalAlpha = ink * (1 - live);
       ctx.fillRect(0, 0, bounds.width, bounds.height);
     }
