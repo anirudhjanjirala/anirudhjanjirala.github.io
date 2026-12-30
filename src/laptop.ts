@@ -1,3 +1,6 @@
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -6,23 +9,98 @@ export function mountLaptop(host:HTMLElement,side:number){
   const gl=canvas.getContext("webgl2",{alpha:true,antialias:true});
   if(!gl)return;
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(22,1.25,30,155);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(26,1.25,30,155);
   const lid=new T.Group();
-  scene.add(lid,new T.HemisphereLight(0xfffcf6,0x878991,1.65));
-  const light=new T.DirectionalLight(0xffffff,2);
-  light.position.set(-24,40,18);
-  const softbox=new T.PointLight(0xe4efff,145);
-  softbox.position.set(13,18,-6);
-  scene.add(light,softbox);
-  const metal=new T.MeshPhongMaterial({color:0xaaadb1,specular:0x777777,shininess:28});
-  const dark=new T.MeshPhongMaterial({color:0x141518});
-  const edge=new T.MeshPhongMaterial({color:0x6f7379});
+  const compact=host.clientWidth<420;
+  const room=new RoomEnvironment();
+  const pmrem=new T.PMREMGenerator(renderer);
+  const studio=pmrem.fromScene(room,.025,.1,100,{size:compact?64:128});
+  room.dispose();pmrem.dispose();
+  scene.environment=studio.texture;
+  scene.environmentIntensity=.78;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  const light=new T.DirectionalLight(0xfff6e8,1.65);
+  light.position.set(-15,45,18);
+  light.castShadow=true;
+  Object.assign(light.shadow.camera,{left:-24,right:24,bottom:-24,top:24,near:1,far:95});
+  light.shadow.camera.updateProjectionMatrix();
+  light.shadow.mapSize.setScalar(compact?512:1024);
+  light.shadow.normalBias=.035;
+  light.shadow.radius=4;
+  scene.add(lid,light);
+
+  // Pack cavity occlusion, satin roughness and micro-grain into RGB.
+  const n=512, pixels=new Uint8Array(n*n*4);
+  const cavity=(x:number,z:number,w:number,h:number)=>
+    Math.exp(-3*Math.hypot(Math.max(0,Math.abs(x)-w),Math.max(0,Math.abs(z)-h)));
+  let seed=21;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const u=(x/n-.5)*32,v=(.5-y/n)*21,i=4*(y*n+x);
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const grain=seed/4294967296-.5;
+    pixels[i]=255-105*cavity(u,v+3.65,13.3,5.3)-65*cavity(u,v-6,6.4,3.8)-42*cavity(u,v+10,15,.25);
+    pixels[i+1]=192+grain*49+6*Math.sin(y*4);
+    pixels[i+2]=128+grain*78;
+    pixels[i+3]=255;
+  }
+  const surface=new T.DataTexture(pixels,n,n);
+  surface.generateMipmaps=true;surface.minFilter=T.LinearMipmapLinearFilter;
+  surface.magFilter=T.LinearFilter;surface.needsUpdate=true;
+  const metal=new T.MeshStandardMaterial({color:0xb9bec4,metalness:.82,roughness:.48,roughnessMap:surface});
+  const grainMap=new T.DataTexture(Uint8Array.from({length:n*n},(_,i)=>pixels[4*i+2]),n,n,T.RedFormat);
+  grainMap.generateMipmaps=true;grainMap.minFilter=T.LinearMipmapLinearFilter;
+  grainMap.magFilter=T.LinearFilter;grainMap.needsUpdate=true;
+  metal.bumpMap=grainMap;metal.bumpScale=.003;
+  const chassis=metal.clone();chassis.aoMap=surface;
+  const dark=new T.MeshStandardMaterial({color:0x202125,roughness:.49,metalness:.14});
+  const edge=new T.MeshStandardMaterial({color:0x676b71,roughness:.38,metalness:.72});
+  // A soft contact shadow follows the rounded footprint of the chassis.
+  const floor=new T.Mesh(new T.PlaneGeometry(46,34),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{strength:{value:1}},
+    vertexShader:`varying vec2 xy;
+      void main(){xy=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 xy;uniform float strength;
+      void main(){
+        vec2 d=abs(xy)-vec2(15.3,9.8);
+        float r=max(0.,length(max(d,0.))-.55);
+        gl_FragColor=vec4(.09,.08,.07,strength*(.30*exp(-r*1.85)+.13*exp(-r*.56)));
+      }`
+  }));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-1.11;
+  scene.add(floor);
+  const mirror=new Reflector(new T.PlaneGeometry(80,80),{
+    textureWidth:compact?256:512,textureHeight:compact?204:410,multisample:0,
+    shader:{
+      uniforms:{tDiffuse:{value:null},textureMatrix:{value:new T.Matrix4()},color:{value:null}},
+      vertexShader:`uniform mat4 textureMatrix; varying vec4 projected; varying vec2 plane;
+        void main(){plane=position.xy;projected=textureMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`uniform sampler2D tDiffuse; varying vec4 projected; varying vec2 plane;
+        void main(){
+          vec2 uv=projected.xy/projected.w;
+          vec4 col=texture2D(tDiffuse,uv)*.36;
+          for(int i=1;i<=4;i++){
+            vec2 d=vec2(0.,float(i)*.002);
+            col+=.08*(texture2D(tDiffuse,uv+d)+texture2D(tDiffuse,uv-d));
+          }
+          float fade=1.-smoothstep(10.,18.,abs(plane.y));
+          gl_FragColor=vec4(col.rgb,.17*fade*col.a);
+          #include <colorspace_fragment>
+        }`
+    }
+  });
+  mirror.rotation.x=-Math.PI/2;mirror.position.y=-1.1;
+  const mirrorMat=mirror.material as T.ShaderMaterial;
+  mirrorMat.transparent=true;mirrorMat.depthWrite=false;
+  scene.add(mirror);
   function block(parent:T.Object3D,w:number,h:number,d:number,r:number,x:number,y:number,z:number,m:T.Material){
-    const mesh=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,r),m);
+    const mesh=new T.Mesh(new RoundedBoxGeometry(w,h,d,w>20?10:5,r),m);
+    mesh.castShadow=true;mesh.receiveShadow=true;
     mesh.position.set(x,y,z);parent.add(mesh);return mesh;
   }
   // Dimensions in centimetres. The hinge runs along the rear of the chassis.
-  block(scene,32,1.05,21,.49,0,-.55,0,metal);
+  block(scene,32,1.05,21,.49,0,-.55,0,chassis);
   block(scene,31.62,.18,20.62,.085,0,-1,0,edge);
   block(scene,5,.18,.18,.08,0,-.13,10.43,edge);
   block(scene,26.6,.12,10.6,.055,0,0,-3.65,edge);
@@ -32,7 +110,15 @@ export function mountLaptop(host:HTMLElement,side:number){
     block(scene,5,.64,.85,.2,11*s,.25,-10,dark);
     for(const z of [-7,-5,3])block(scene,.08,.34,1.14,.04,s*15.99,-.51,z,dark);
   }
-  const keys=new T.InstancedMesh(new RoundedBoxGeometry(1,.14,1,2,.065),dark,90);
+  const grille=new T.InstancedMesh(new T.CircleGeometry(.042,8),dark,600);
+  const hole=new T.Object3D();hole.rotation.x=-Math.PI/2;
+  let slot=0;
+  for(const side of [-1,1])for(let i=0;i<50;i++)for(let j=0;j<6;j++){
+    hole.position.set(side*(14.1+j*.18),-.019,-8.6+i*.2);
+    hole.updateMatrix();grille.setMatrixAt(slot++,hole.matrix);
+  }
+  scene.add(grille);
+  const keys=new T.InstancedMesh(new RoundedBoxGeometry(1,.14,1,5,.065),dark,90);
   const unit=new T.Object3D();
   let count=0;
   const labels=document.createElement("canvas");labels.width=1536;labels.height=600;
@@ -50,7 +136,7 @@ export function mountLaptop(host:HTMLElement,side:number){
       x+=w*step;
     });
   });
-  keys.count=count;scene.add(keys);
+  keys.castShadow=true;keys.receiveShadow=true;keys.count=count;scene.add(keys);
   function decal(parent:T.Object3D,texture:T.Texture,w:number,h:number,x:number,y:number,z:number){
     texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
     const obj=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true}));
@@ -88,10 +174,12 @@ export function mountLaptop(host:HTMLElement,side:number){
     const target=new T.Vector3(0,7.3*(1-p),-1.7*(1-p));
     camera.position.setFromSphericalCoords(89,Math.PI/2-angle,yaw).add(target);
     camera.lookAt(target);
+    floor.material.uniforms.strength.value=1-.13*p;
+    camera.setViewOffset(1000,800,0,24,1000,800);
     renderer.render(scene,camera);
   }
   const resize=()=>{
-    const width=Math.min(1800,Math.max(640,Math.round(host.clientWidth*2)));
+    const width=Math.min(compact?900:1600,Math.max(560,Math.round(host.clientWidth*2)));
     renderer.setSize(width,Math.round(width*.8),false);render(true);
   };
   resize();host.querySelector("button")!.append(canvas);host.classList.add("solid");
@@ -100,7 +188,8 @@ export function mountLaptop(host:HTMLElement,side:number){
   const size=new ResizeObserver(resize);size.observe(host);
   return ()=>{
     disposed=true;observer.disconnect();size.disconnect();host.classList.remove("solid");canvas.remove();
+    scene.remove(mirror);mirror.dispose();mirror.geometry.dispose();surface.dispose();studio.dispose();light.shadow.dispose();
     scene.traverse(obj=>{if(obj instanceof T.Mesh){obj.geometry.dispose();obj.material.map?.dispose();obj.material.dispose()}});
-    keys.dispose();renderer.dispose();
+    grille.dispose();grainMap.dispose();keys.dispose();renderer.dispose();
   };
 }
