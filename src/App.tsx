@@ -540,8 +540,8 @@ export default function App() {
       }));
       const lids = shots.map(()=>({amount:0,closed:false}));
       function hingeAt(screen:HTMLElement,amount:number) {
-        const elevation=12+amount*33;
-        const angle=elevation+90*amount;
+        const elevation=24+amount*21;
+        const angle=8+127*amount;
         const radians=angle*Math.PI/180;
         const hinge=(Math.max(0,Math.cos(radians))-Math.sin(elevation*Math.PI/180)-1)*50;
         screen.style.setProperty("--sleep",String(amount));
@@ -549,7 +549,7 @@ export default function App() {
         screen.style.setProperty("--lid",angle+"deg");
         screen.style.setProperty("--hinge",hinge+"%");
         screen.style.setProperty("--rim",String(1-smooth((Math.abs(angle-90)-2)/13)));
-        screen.style.setProperty("--rim-y",(100+hinge-100*Math.cos(radians)/(1-.026*Math.sin(radians)))+"%");
+        screen.style.setProperty("--rim-y",(100+hinge-100*Math.cos(radians)/(1-.102*Math.sin(radians)))+"%");
       }
       let tracking = false;
       function leaveTracking() {

@@ -670,7 +670,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .summary a,.study-link { gap:.3em; padding:.55em 0; border-bottom:1px solid; }
 .study-link { color:#af3414; }
 .project .device { left:71%; top:50%; }
-.project .laptop { width:min(39vw,70svh); }
+.project .laptop { width:min(37vw,64svh); }
 .project .mobile { width:min(19vw,31svh); rotate:0deg; }
 .journal { padding-inline:8vw; gap:7vw; grid-template-columns:42% 1fr; }
 .journal figure { margin:0; width:min(100%,52svh); justify-self:center; }
@@ -969,7 +969,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .project .title small:before { content:""; width:2em; height:2px; background:var(--accent); }
 @media (max-aspect-ratio:1/1) {
   .project .title small { justify-content:center; }
-  .project .laptop { width:min(68vw,40svh); margin:4.5svh 0; }
+  .project .laptop { width:min(66vw,36svh); margin:6svh 0; }
   .art.voice { width:min(290%,85vw); }
 }
 @media (max-height:680px) and (orientation:landscape) {
@@ -1021,10 +1021,17 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 }
 
 /* The deck and both lid faces meet at the same moving hinge. */
-.project .laptop {background:transparent;box-shadow:none}
+.project .laptop {
+  background:transparent;box-shadow:none;
+  --view:clamp(0,1 - 1.8 * var(--sleep,0),1);
+  --offset:10cqw;
+  --azimuth:-17deg;
+  --camera:translateX(calc(var(--view) * var(--offset))) translateY(var(--hinge,-20.82%)) perspective(650cqw) rotateZ(calc(var(--view) * var(--azimuth) * -.31)) rotateY(calc(var(--view) * var(--azimuth)));
+}
+.item2 .laptop {--azimuth:17deg;--offset:-10cqw}
 .laptop .device-btn,.lid-back,.deck {
   transform-origin:50% 100%;
-  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(-1 * var(--lid,12deg)));
+  transform:var(--camera) rotateX(calc(-1 * var(--lid,8deg)));
   backface-visibility:hidden;
 }
 .laptop .device-btn {
@@ -1034,10 +1041,10 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .laptop .device-btn img {opacity:clamp(0,calc(1.55 - 3.2 * var(--sleep,0)),1)}
 .lid-rim {
   position:absolute;left:-1%;width:102%;height:.85cqw;top:var(--rim-y,0%);
-  translate:0 -50%;opacity:var(--rim,0);pointer-events:none;
+  translate:0 -50%;opacity:var(--rim,0);transform:rotate(calc(var(--view)*var(--azimuth)*-.31));pointer-events:none;
   border-radius:1cqw;background:linear-gradient(#777,#eee 34%,#a4a7a9 75%,#56595b);
 }
-.deck {filter:drop-shadow(0 2cqw 1.2cqw #342b2038)}
+.deck {filter:drop-shadow(0 3cqw 2cqw #342b2044)}
 .deck .keys {grid-template-rows:.7fr repeat(5,1fr);background:#46484a;gap:.4cqw}
 .deck .keys i {display:grid;place-items:center;color:#eee;font:500 1.42cqw Arial,sans-serif;box-shadow:inset 0 .12cqw #626366,0 .2cqw .16cqw #111}
 .deck .keys div:first-child i,.deck .keys div:last-child i {font-size:1.13cqw}
@@ -1054,13 +1061,13 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 }
 .deck {
   top:100%;bottom:auto;height:100%;transform-origin:50% 0;
-  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(90deg - var(--elevation,12deg)));
+  transform:var(--camera) rotateX(calc(90deg - var(--elevation,24deg)));
 }
 .deck:before {content:"";position:absolute;left:9%;width:82%;height:4%;background:#282a2c;border-radius:0 0 1cqw 1cqw}
 .deck:after {
   content:"";position:absolute;top:99%;left:0;width:100%;
-  transform-origin:top;height:calc(9cqw - 6cqw * var(--sleep,0));
-  background:linear-gradient(90deg,#858789,#fafafa 2%,#bfc2c4 25%,#b3b6ba 43%,#a5a8aa 54%,#c4c5c7 65%,#eee 98%,#777);
+  transform-origin:top;height:calc(4cqw - 1cqw * var(--sleep,0));
+  background:linear-gradient(90deg,#66696c,#e9eaeb 1%,#a2a5a8 4%,#b3b6ba 42%,#727478 43% 57%,#c4c5c7 58%,#a9acae 96%,#eee 99%,#777);
   border-radius:0 0 3cqw 3cqw;box-shadow:0 1cqw 1.5cqw #17171740;
 }
 .keys {position:absolute;inset:8% 6% 39%;display:grid;gap:.48cqw;background:#76787a;border-radius:1cqw;padding:.55cqw}
@@ -1071,7 +1078,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .trackpad {position:absolute;inset:64% 31% 4%;border:1px solid #828588;border-radius:1cqw;background:#c5c7c9}
 .lid-back {
   top:100%;height:100%;bottom:auto;transform-origin:50% 0;
-  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(180deg - var(--lid,12deg)));
+  transform:var(--camera) rotateX(calc(180deg - var(--lid,8deg)));
   background:linear-gradient(135deg,#a5a8ac,#e1e3e5 42%,#c4c7ca 68%,#999da0);
   box-shadow:inset 0 0 0 .25cqw #eff0f1,0 .7cqw #74777a;
 }
