@@ -9,6 +9,55 @@ function progress(t:number, start:number, end:number) {
 const outline: Point[] = [[20,114],[180,6],[340,114],[340,282],[20,282],[20,114]];
 const seams: Point[] = [[20,282],[180,178],[340,282],[340,114],[183,208],[20,114]];
 
+// Settle the live waveform into one stroke, then bend it into the flap.
+function voiceFold(ctx:CanvasRenderingContext2D, wave:SVGSVGElement, dest:DOMMatrix, t:number) {
+  const m = wave.getScreenCTM();
+  if (!m) return;
+  const travel = progress(t,.08,.57);
+  const bend = progress(t,.23,.59);
+  const join = progress(t,.15,.33);
+  const bars = wave.querySelectorAll("line");
+  const weight = Math.hypot(m.a,m.b);
+  ctx.strokeStyle = "#e3421b";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalAlpha = 1-progress(t,.6,.75);
+  const crease = new Path2D();
+  bars.forEach((bar,i)=>{
+    const u = i/(bars.length-1);
+    const v = 1-Math.abs(2*u-1);
+    const start = new DOMPoint(bar.x1.baseVal.value,160).matrixTransform(m);
+    const end = new DOMPoint(20+320*u+3*bend*v,114+94*bend*v).matrixTransform(dest);
+    const x = mix(start.x,end.x,travel), y = mix(start.y,end.y,travel);
+    if (!i) crease.moveTo(x,y);
+    else crease.lineTo(x,y);
+    if (join < 1) {
+      const half = bar.getBoundingClientRect().height/2 *
+        (1-progress(t,.02+.08*v,.19+.13*v));
+      ctx.beginPath();
+      ctx.moveTo(x,y-half);
+      ctx.lineTo(x,y+half);
+      ctx.lineWidth = mix(7*weight,2,join);
+      ctx.stroke();
+    }
+  });
+  if (!join) return;
+  ctx.lineWidth = join * Math.max(2,weight*3);
+  ctx.stroke(crease);
+  // Extend the two ends around the bottom corners until they meet.
+  const edge = progress(t,.425,.66);
+  if (!edge) return;
+  ctx.transform(dest.a,dest.b,dest.c,dest.d,dest.e,dest.f);
+  ctx.lineWidth /= Math.hypot(dest.a,dest.b);
+  ctx.beginPath();
+  for (const side of [20,340]) {
+    ctx.moveTo(side,114);
+    ctx.lineTo(side,mix(114,282,Math.min(1,edge*2)));
+    if (edge>.5) ctx.lineTo(mix(side,180,edge*2-1),282);
+  }
+  ctx.stroke();
+}
+
 function trace(ctx:CanvasRenderingContext2D, chart:SVGSVGElement, dest:DOMMatrix, t:number) {
   const start = chart.getScreenCTM();
   if (!start) return;
@@ -120,7 +169,8 @@ export function createMailTransition(scene:HTMLElement, envelope:HTMLElement) {
   function draw(t:number) {
     const img = scene.querySelector<HTMLImageElement>(".previewWindow img");
     const chart = scene.querySelector<SVGSVGElement>(".wheat");
-    if (!context || (!chart && !img?.naturalWidth)) {
+    const wave = scene.querySelector<SVGSVGElement>(".studio .mark");
+    if (!context || (!wave && !chart && !img?.naturalWidth)) {
       reset();
       return false;
     }
@@ -140,10 +190,11 @@ export function createMailTransition(scene:HTMLElement, envelope:HTMLElement) {
     context.setTransform(ratio,0,0,ratio,0,0);
     context.clearRect(0,0,bounds.width,bounds.height);
     context.translate(-bounds.x,-bounds.y);
-    if (chart && t < .765) trace(context,chart,dest,t);
+    if (wave && t < .75) voiceFold(context,wave,dest,t);
+    else if (chart && t < .765) trace(context,chart,dest,t);
     else if (img && t < .72) fold(context,img,dest,t);
     context.restore();
-    return chart ? "chart" : "paper";
+    return wave ? "voice" : chart ? "chart" : "paper";
   }
   return {draw,reset};
 }

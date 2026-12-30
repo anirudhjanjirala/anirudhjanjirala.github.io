@@ -597,7 +597,7 @@ small {
   pointer-events: none;
 }
 .sharing-portrait .journal img { opacity: 0; }
-.sharing-portrait .mark { opacity: var(--source-opacity); }
+.portrait-transition { object-fit:cover; filter:grayscale(1); }
 
 /* Shared page geometry */
 :root {
@@ -990,9 +990,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 
 @media (prefers-reduced-motion:reduce) { .study-backdrop { animation:none; } }
 
+.scene.forming-mail .mark,
 .scene.forming-mail .previewWindow img,
 .scene.forming-mail .wheat polyline { opacity:0; }
 .scene.forming-mail .envelope .letter { transform:none; }
-.sharing-portrait .previewWindow img, .sharing-portrait .project .device-btn img { opacity:0; }
-.sharing-portrait .previewWindow { opacity:var(--source-opacity); }
-.sharing-portrait .wheat polyline { opacity:var(--source-opacity); }
