@@ -13,7 +13,68 @@ export function createPortraitTransition(scene: HTMLElement) {
   const layer = scene.querySelector<HTMLElement>(".portrait-transition")!;
   const face = layer.querySelector<HTMLImageElement>(".photo-face")!;
 
+  const canvas = layer.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d");
+  function hideWave() {
+    if (canvas.hidden) return;
+    canvas.hidden = true;
+    canvas.width = canvas.height = 0;
+    face.hidden = false;
+    scene.style.removeProperty("--wave-opacity");
+  }
+
+  function drawWave(ctx: CanvasRenderingContext2D, bounds: DOMRect, portrait: DOMRect, wave: DOMRect, t: number) {
+    const target = {x:portrait.left-bounds.left, y:portrait.top-bounds.top, w:portrait.width, h:portrait.height};
+    const other = {x:wave.left-bounds.left, y:wave.top-bounds.top, w:wave.width, h:wave.height};
+    const ratio = Math.min(devicePixelRatio,2);
+    const width = Math.round(bounds.width * ratio);
+    const height = Math.round(bounds.height * ratio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    canvas.hidden = false;
+    face.hidden = true;
+    layer.style.cssText = "";
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, bounds.width, bounds.height);
+    ctx.save();
+    const live = phase(t,.78,.95);
+    scene.style.setProperty("--wave-opacity", String(live));
+    const shape = new Path2D();
+    // SVG viewBox uses meet alignment, including on short landscape screens.
+    const unit = Math.min(other.w / 420, other.h / 320);
+    const cx = other.x + other.w / 2;
+    const cy = other.y + other.h / 2;
+    const step = target.w / 39;
+    for (let i = 0; i < 39; i++) {
+      const p = phase(t, .06 + i * .0045, .6 + i * .0045);
+      const x = mix(target.x + (i + .5) * step, cx + (i - 19) * 10 * unit, p);
+      const y = mix(target.y + target.h / 2, cy, p);
+      const w = mix(step + .6, 7 * unit, p);
+      const h = mix(target.h, (2 * waveHeight(i) + 7) * unit, p);
+      shape.roundRect(x - w / 2, y - h / 2, w, h, p * w / 2);
+    }
+    ctx.clip(shape);
+    const ink = phase(t, .19, .54);
+    if (ink < 1) {
+      const scale = Math.max(target.w / photo.naturalWidth, target.h / photo.naturalHeight);
+      const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+      const focus = parseFloat(getComputedStyle(photo).objectPosition.split(" ")[1]) / 100;
+      ctx.filter = "grayscale(1)";
+      ctx.drawImage(photo, target.x + (target.w - w) / 2, target.y + (target.h - h) * focus, w, h);
+      ctx.filter = "none";
+    }
+    if (ink) {
+      ctx.fillStyle = getComputedStyle(scene).getPropertyValue("--accent").trim();
+      ctx.globalAlpha = ink * (1 - live);
+      ctx.fillRect(0, 0, bounds.width, bounds.height);
+    }
+    ctx.restore();
+  }
+
   function reset() {
+    hideWave();
     if (layer.hidden) return;
     layer.hidden = true;
     scene.classList.remove("sharing-portrait", "opening-service");
@@ -31,7 +92,13 @@ export function createPortraitTransition(scene: HTMLElement) {
     const setu = !services && !!source.closest(".item2");
     layer.hidden = false;
     scene.classList.add("sharing-portrait");
-    scene.classList.toggle("opening-service",services);
+    const toWave = services && source.classList.contains("mark") && !!ctx;
+    scene.classList.toggle("opening-service",services && !toWave);
+    if (toWave && ctx) {
+      drawWave(ctx,bounds,target,start,t);
+      return;
+    }
+    hideWave();
     face.style.objectPosition = getComputedStyle(photo).objectPosition;
     const style = layer.style;
 

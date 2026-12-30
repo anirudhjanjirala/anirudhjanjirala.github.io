@@ -597,6 +597,8 @@ small {
   pointer-events: none;
 }
 .sharing-portrait .journal img { opacity: 0; }
+.portrait-transition canvas { width:100%; height:100%; }
+.sharing-portrait .mark { opacity:var(--wave-opacity,1); }
 .portrait-transition img {
   position:absolute;
   inset:0;

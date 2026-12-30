@@ -639,7 +639,7 @@ export default function App() {
             ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
           const serviceFade = entering ? smooth((t - .31) / .33) : 1 - smooth((t - .09) / .24);
-          el.style.opacity = String(services ? serviceFade : shared ? fade : 1);
+          el.style.opacity = String(services && !source?.classList.contains("mark") ? serviceFade : shared ? fade : 1);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
         const effect = mailing && mail.draw(t);
@@ -921,6 +921,7 @@ export default function App() {
         <div className="scene">
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">
+            <canvas hidden />
             <img className="photo-face" src="./anirudh-portrait.jpg" alt="" />
           </div>
           <section className="frame hero">
