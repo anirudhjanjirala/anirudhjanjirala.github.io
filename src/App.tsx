@@ -259,7 +259,7 @@ function Project({
     <section className={"frame project item" + i}>
       <div className="title">
         <small>Work &nbsp; / &nbsp; 0{i + 1} of 03</small>
-        <h2>{name}<span>.</span></h2>
+        <h2>{name}<span className={i===2 ? "period" : undefined}>.</span></h2>
         <em>{type}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
@@ -585,13 +585,48 @@ export default function App() {
       function connectTitles(p:number) {
         const a=origin.getBoundingClientRect(), b=destination.getBoundingClientRect();
         const box=scene.getBoundingClientRect();
-        const x=a.left+a.width/2, y=a.top+a.height*.78;
-        const arc=4*p*(1-p);
-        const dx=(b.left+b.width/2-x)*p;
-        const dy=(b.top+b.height*.78-y)*p - arc*Math.min(vh*.09,vw*.1);
-        const size=(1-p)*a.height*.14+p*b.height*.12;
+        const size=a.width+(b.width-a.width)*p;
+        const arc=16*p*p*(1-p)*(1-p)*Math.min(vh*.08,vw*.09);
+        const x=a.left+(b.left-a.left)*p-box.left;
+        const y=a.top+(b.top-a.top)*p-box.top-arc;
         point.style.width=size+"px";
-        point.style.transform=`translate3d(${x+dx-box.left-size/2}px,${y+dy-box.top-size/2}px,0)`;
+        point.style.transform=`translate3d(${x}px,${y}px,0)`;
+      }
+
+      // Start a short, self-finishing reveal on a service change. A stationary
+      // scroll position must never leave two offers visible or a chart half drawn.
+      const tabs = frames.map(frame=>frame.querySelectorAll<HTMLButtonElement>(".chooser button"));
+      let servicePage = -1;
+      let reveals: Animation[] = [];
+      function showService(index:number) {
+        if (servicePage === index) return;
+        const previous = servicePage;
+        servicePage=index;
+        for (const animation of reveals) animation.cancel();
+        reveals=[];
+        if (index<0 || previous<0) return;
+        const page=frames[index];
+        const play=(selector:string, keys:Keyframe[], duration:number, delay=0)=>{
+          const element=page.querySelector(selector);
+          if (element) reveals.push(element.animate(keys,{
+            duration,delay,easing:"cubic-bezier(.2,.72,.24,1)",fill:"backwards",
+          }));
+        };
+        const unveil=[{opacity:.15,clipPath:"inset(0 0 88% 0)"},{opacity:1,clipPath:"inset(0)"}];
+        play(".offer h2",[{opacity:.3,filter:"blur(5px)"},{opacity:1,filter:"blur(0)"}],330);
+        play(".offer p",[{opacity:.25},{opacity:1}],310,50);
+        play(".actions",[{opacity:0},{opacity:1}],260,110);
+        play(".preview-study",[{opacity:0},{opacity:1}],280,180);
+        if (index===5) {
+          play(".mark",[{clipPath:"inset(0 48%)"},{clipPath:"inset(0 0%)"}],530);
+        } else if (index===6) {
+          play(".previewWindow",unveil,510);
+        } else {
+          play(".chart-reader",[{opacity:.4},{opacity:1}],300);
+          const trace=[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0)"}];
+          play(".wheat polyline:first-of-type",trace,620);
+          play(".wheat polyline:last-of-type",trace,680,110);
+        }
       }
       const portrait = createPortraitTransition(scene);
       const sun = scene.querySelector<HTMLElement>(".sun")!;
@@ -629,23 +664,29 @@ export default function App() {
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
         const shared = !!source || mailing;
         const reveal = smooth((t - .12) / .76);
-        scene.classList.toggle("reading",reading);
+        showService(reading ? (t<.5 ? from : to) :
+          from===7 && t===0 ? 7 : to===5 && t===1 ? 5 : -1);
+        scene.classList.toggle("browsing",reading);
         scene.classList.toggle("linking",turning && reveal>0 && reveal<1);
         frames.forEach((el, i) => {
           const entering = i === to;
-          const visible = (i === from && t < 1) || (entering && t > 0);
+          const visible = reading ? i === servicePage :
+            (i === from && t < 1) || (entering && t > 0);
           el.style.visibility = visible ? "visible" : "hidden";
           el.inert = !visible || (shared && entering !== (t >= .5));
           if (!visible) return;
           el.style.zIndex = entering ? "2" : "1";
           el.style.clipPath = "none";
           if (reading) {
+            // Track the finger between pages, even before the next service opens.
+            const a=tabs[i][from-5], b=tabs[i][to-5];
+            const left=a.offsetLeft+(b.offsetLeft-a.offsetLeft)*t;
+            const width=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*t;
+            el.style.setProperty("--tab-left",left+"px");
+            el.style.setProperty("--tab-width",width+"px");
             el.inert = entering !== (t >= .5);
             el.style.opacity = "1";
             el.style.transform = "none";
-            const distance = (entering ? 1 : 0)-reveal;
-            el.style.setProperty("--scroll",distance*100+"%");
-            el.style.setProperty("--progress",String(1-Math.abs(distance)));
             return;
           }
           if (turning) {
@@ -694,7 +735,8 @@ export default function App() {
           prior=active;
           return;
         }
-        scene.classList.remove("reading","linking");
+        scene.classList.remove("linking","browsing");
+        showService(-1);
         clearLetter();
         portrait.reset();
         if (pos >= 1 && pos <= 3) {
@@ -768,22 +810,10 @@ export default function App() {
               (positions[index] - positions[index - 1]),
         );
       }
-      let direction=1;
       const scroll = ScrollTrigger.create({
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
-        snap: {
-          delay: .22, inertia: false, duration: {min:.18,max:.42}, ease:"power2.out",
-          snapTo: (value:number) => {
-            const end=positions[8], y=value*end;
-            if (flight || !end || y<=positions[5] || y>=positions[7]) return value;
-            const lower = y<positions[6] ? 5 : 6;
-            const distance = (y-positions[lower])/(positions[lower+1]-positions[lower]);
-            const threshold = direction>0 ? .09 : .91;
-            return positions[distance>threshold ? lower+1 : lower]/end;
-          },
-        },
         onRefresh: (self) => {
           preserveView();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
@@ -795,7 +825,6 @@ export default function App() {
           } else update(self.progress);
         },
         onUpdate: (self) => {
-          direction=self.direction;
           update(self.progress);
         },
       });
@@ -817,13 +846,19 @@ export default function App() {
           Math.abs(window.scrollY - positions[from]) < 3;
         const portraitLink = (from === 4 || to === 4) && Math.min(from,to) >= 1 && Math.max(from,to) <= 7
           && Math.abs(window.scrollY - positions[from]) < 3;
-        const serviceLink = Math.min(from,to)>=5 && Math.max(from,to)<=7 && Math.abs(window.scrollY-positions[from])<3;
-        if (!serviceLink && !portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
+        const serviceLink = Math.min(from,to)>=5 && Math.max(from,to)<=7;
+        if (serviceLink) {
+          showService(from);
+          window.scrollTo(0,positions[to]);
+          draw(to);
+          return true;
+        }
+        if (!portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:serviceLink ? 1.25 : mailLink || portraitLink ? 1.1 : .78,ease:serviceLink || mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:mailLink || portraitLink ? 1.1 : .78,ease:mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
@@ -837,7 +872,8 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         cancelAnimationFrame(resizeFrame);
-        scene.classList.remove("reading","linking");
+        scene.classList.remove("linking","browsing");
+        showService(-1);
         clearLetter();
         portrait.reset();
         flight?.kill();

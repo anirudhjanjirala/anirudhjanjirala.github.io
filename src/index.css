@@ -468,9 +468,6 @@ small {
   max-height: 44svh;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .offer {
-    animation: turnIn 0.5s ease-out;
-  }
   .mark line {
     animation: levels 2s ease-in-out infinite alternate;
     transform-origin: center;
@@ -482,12 +479,6 @@ small {
 @keyframes levels {
   to {
     transform: scaleY(0.6);
-  }
-}
-@keyframes turnIn {
-  from {
-    opacity: 0;
-    transform: perspective(1100px) rotateY(12deg) translateY(12px);
   }
 }
 .previewWindow,
@@ -529,19 +520,7 @@ small {
     max-height: 26svh;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .wheat polyline {
-    animation: trace 0.9s ease-out both;
-  }
-}
-@keyframes trace {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
+
 
 .showcase { position:relative; padding-block:1svh 5svh; }
 .preview-study {
@@ -711,7 +690,12 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .proof a span:last-child { font-size:.88em; color:#a93214; }
 .studio { grid-template-columns:1fr; grid-template-rows:auto 1fr auto; gap:1svh; padding-block:calc(var(--head) + 3svh) var(--foot); }
 .chooser { justify-content:space-between; font-size:var(--ui); }
-.chooser div { gap:2.6vw; }
+.chooser div { gap:2.6vw; position:relative; }
+.browsing .chooser [aria-pressed=true] { box-shadow:none; }
+.browsing .chooser div::after {
+  content:""; position:absolute; bottom:-2px; height:2px; left:var(--tab-left);
+  width:var(--tab-width); background:var(--accent); pointer-events:none;
+}
 .chooser button { padding:.8em 0; color:#635e53; }
 .chooser [aria-pressed=true] { color:var(--black); box-shadow:0 2px var(--accent); }
 .offer { display:grid; grid-template-columns:43% 1fr; gap:6vw; align-items:center; }
@@ -969,14 +953,13 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 }
 .service-page .offer { justify-self:center; width:100%; }
 @media(max-aspect-ratio:1/1) { .service-page { max-width:65svh; } }
-.reading .studio { background:transparent; }
-.reading .studio[inert] :is(.chooser,.switcher) { visibility:hidden; }
-.reading .service-page { overflow:clip; }
-.reading .offer {
-  height:100%; align-content:center; translate:0 var(--scroll);
-  opacity:calc(.4 + .6 * var(--progress));
+/* The stationary stops and moving punctuation share a circular ink box. */
+.item2 h2 .period, .notes em .period {
+  display:inline-block; width:.14em; height:.14em; margin-left:.035em;
+  overflow:hidden; vertical-align:baseline; border-radius:50%;
+  color:transparent; background:var(--accent);
 }
-.reading .wheat polyline { animation:none; clip-path:inset(0 calc((1 - var(--progress)) * 100%) 0 0); }
+.notes em .period { width:.115em; height:.115em; margin-left:.05em; }
 .travelling-dot { display:none; }
 .linking .travelling-dot {
   display:block; position:absolute; top:0; left:0; z-index:4; pointer-events:none;
