@@ -1,4 +1,3 @@
-import { createServiceTransition } from "./serviceTransition";
 import { createMailTransition } from "./mailTransition";
 
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
@@ -282,6 +281,14 @@ function Project({
           aria-label={"Read " + name + " case study"}
           onClick={() => onOpenStudy(i)}
         >
+          {i===1 && <span className="call-ui" aria-hidden="true">
+            <span>Incoming call</span>
+            <b>S</b>
+            <strong>Sravani</strong>
+            <span>Yashoda Hospitals · Secunderabad</span>
+            <span className="call-meta">AI practice call · Recorded locally</span>
+            <span className="call-actions"><span>Decline</span><span>Answer</span></span>
+          </span>}
           <img
             src={["./agam.png", "./voice.png", "./setu.png"][i]}
             alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
@@ -572,7 +579,20 @@ export default function App() {
         });
       }
 
-      const drawService = createServiceTransition(scene);
+      const point = scene.querySelector<HTMLElement>(".travelling-dot")!;
+      const origin = frames[3].querySelector<HTMLElement>("h2 span")!;
+      const destination = frames[4].querySelector<HTMLElement>(".period")!;
+      function connectTitles(p:number) {
+        const a=origin.getBoundingClientRect(), b=destination.getBoundingClientRect();
+        const box=scene.getBoundingClientRect();
+        const x=a.left+a.width/2, y=a.top+a.height*.78;
+        const arc=4*p*(1-p);
+        const dx=(b.left+b.width/2-x)*p;
+        const dy=(b.top+b.height*.78-y)*p - arc*Math.min(vh*.09,vw*.1);
+        const size=(1-p)*a.height*.14+p*b.height*.12;
+        point.style.width=size+"px";
+        point.style.transform=`translate3d(${x+dx-box.left-size/2}px,${y+dy-box.top-size/2}px,0)`;
+      }
       const portrait = createPortraitTransition(scene);
       const sun = scene.querySelector<HTMLElement>(".sun")!;
       const envelope = scene.querySelector<HTMLElement>(".envelope")!;
@@ -609,16 +629,8 @@ export default function App() {
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
         const shared = !!source || mailing;
         const reveal = smooth((t - .12) / .76);
-        drawService(from,to,reading?reveal:0);
-        scene.classList.toggle("turning",turning && reveal>0 && reveal<1);
-        const fold = 4*reveal*(1-reveal);
-        const edge = (1-reveal)*100;
-        if (turning) {
-          scene.style.setProperty("--edge",edge+"%");
-          scene.style.setProperty("--bend",fold*9+"vw");
-          scene.style.setProperty("--shade",String(fold));
-          scene.style.setProperty("--slant",Math.atan(-.18*fold*vw/vh)+"rad");
-        }
+        scene.classList.toggle("reading",reading);
+        scene.classList.toggle("linking",turning && reveal>0 && reveal<1);
         frames.forEach((el, i) => {
           const entering = i === to;
           const visible = (i === from && t < 1) || (entering && t > 0);
@@ -629,19 +641,19 @@ export default function App() {
           el.style.clipPath = "none";
           if (reading) {
             el.inert = entering !== (t >= .5);
-            el.style.opacity = (entering ? reveal === 0 : reveal === 1) ? "0" : "1";
+            el.style.opacity = "1";
             el.style.transform = "none";
-            const text = entering ? smooth((reveal-.5)/.21) : 1-smooth((reveal-.29)/.21);
-            el.style.setProperty("--copy",String(el.inert ? 0 : .82+.18*text));
-            el.style.setProperty("--rise",((entering?1:-1)*(1-text)*.8)+"em");
+            const distance = (entering ? 1 : 0)-reveal;
+            el.style.setProperty("--scroll",distance*100+"%");
+            el.style.setProperty("--progress",String(1-Math.abs(distance)));
             return;
           }
           if (turning) {
             el.inert = entering !== (t>=.5);
-            el.style.opacity = "1";
-            el.style.zIndex = entering ? "1" : "2";
-            el.style.transform = entering ? `translate3d(${12*(1-reveal)}%,0,0)` : "none";
-            if (!entering) el.style.clipPath = `polygon(0 0,${edge+9*fold}% 0,${edge-9*fold}% 100%,0 100%)`;
+            el.style.transform = "none";
+            el.style.opacity = String(entering ? smooth((reveal-.28)/.23) : 1-smooth((reveal-.11)/.26));
+            el.style.setProperty("--notes-in", String(smooth((reveal-.5)/.34)));
+            el.style.setProperty("--portrait-in", (1-smooth((reveal-.28)/.37))*100+"%");
             return;
           }
           const fade = mailing
@@ -653,6 +665,7 @@ export default function App() {
           el.style.opacity = String(opacity);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
+        if (turning && reveal>0 && reveal<1) connectTitles(reveal);
         const effect = mailing && mail.draw(t, studio);
         if (mailing && !effect) openLetter(t);
         if (effect) {
@@ -681,7 +694,7 @@ export default function App() {
           prior=active;
           return;
         }
-        scene.classList.remove("reading","turning");
+        scene.classList.remove("reading","linking");
         clearLetter();
         portrait.reset();
         if (pos >= 1 && pos <= 3) {
@@ -755,10 +768,22 @@ export default function App() {
               (positions[index] - positions[index - 1]),
         );
       }
+      let direction=1;
       const scroll = ScrollTrigger.create({
         trigger: ".runway",
         start: "top top",
         end: () => "+=" + anchors[anchors.length - 1].offsetTop,
+        snap: {
+          delay: .22, inertia: false, duration: {min:.18,max:.42}, ease:"power2.out",
+          snapTo: (value:number) => {
+            const end=positions[8], y=value*end;
+            if (flight || !end || y<=positions[5] || y>=positions[7]) return value;
+            const lower = y<positions[6] ? 5 : 6;
+            const distance = (y-positions[lower])/(positions[lower+1]-positions[lower]);
+            const threshold = direction>0 ? .09 : .91;
+            return positions[distance>threshold ? lower+1 : lower]/end;
+          },
+        },
         onRefresh: (self) => {
           preserveView();
           positions = [0, ...anchors.map((el) => el.offsetTop)];
@@ -770,6 +795,7 @@ export default function App() {
           } else update(self.progress);
         },
         onUpdate: (self) => {
+          direction=self.direction;
           update(self.progress);
         },
       });
@@ -811,7 +837,7 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         cancelAnimationFrame(resizeFrame);
-        scene.classList.remove("reading","turning");
+        scene.classList.remove("reading","linking");
         clearLetter();
         portrait.reset();
         flight?.kill();
@@ -930,10 +956,7 @@ export default function App() {
           />
         ))}
         <div className="scene">
-          <svg className="service-ink" aria-hidden="true">
-            {Array.from({length:39},(_,i)=><line key={i}/>)}
-            <path fill="none" strokeWidth="3"/>
-          </svg>
+          <span className="travelling-dot" aria-hidden="true" />
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">
             <canvas hidden />
@@ -989,7 +1012,7 @@ export default function App() {
             <div className="notes">
               <small>About me</small>
               <h2>
-                Behind the <em>work.</em>
+                Behind the <em>work<span className="period">.</span></em>
               </h2>
               <p>
                 I’m Anirudh, an independent engineer in Hyderabad. I design interfaces and build the systems behind them, from multilingual phone bookings to trading simulators.
@@ -1035,6 +1058,7 @@ export default function App() {
                 ))}
               </div>
             </div>
+            <div className="service-page">
             <div className="offer" key={service} aria-live="polite">
               {service === 2 ? (
                 <div className="showcase"><ServiceVisual index={service} /></div>
@@ -1073,6 +1097,7 @@ export default function App() {
                   </a>
                 </div>
               </div>
+            </div>
             </div>
             <div className="switcher">
               <button
