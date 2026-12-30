@@ -73,12 +73,48 @@ export function createPortraitTransition(scene: HTMLElement) {
     ctx.restore();
   }
 
+  // Hold one crop on the dashboard, pull focus to the eyes, then widen
+  // the same window to the final portrait. Both ends use live layout bounds.
+  function focusShot(t: number, bounds: DOMRect, start: DOMRect, target: DOMRect) {
+    const close = phase(t,.07,.39);
+    const travel = phase(t,.245,.735);
+    const open = phase(t,.585,.895);
+    const focus = phase(t,.31,.485);
+    const eye = target.width > target.height ? .32 : .255;
+    const cropWidth = target.width * .84;
+    const cropHeight = target.width * .265;
+    const w = mix(mix(start.width,cropWidth,close),target.width,open);
+    const h = mix(mix(start.height,cropHeight,close),target.height,open);
+    const cx = mix(start.left+start.width/2,target.left+target.width/2,travel);
+    const cy = mix(start.top+start.height/2,target.top+target.height*mix(eye,.5,open),travel);
+    const style = layer.style;
+    style.width = w+"px";
+    style.height = h+"px";
+    style.transform = `translate3d(${cx-w/2-bounds.left}px,${cy-h/2-bounds.top}px,0)`;
+    const settled = phase(t,.895,.98);
+    style.opacity = String(1-settled);
+    scene.style.setProperty("--settled", String(settled));
+    scene.style.setProperty("--ready", t >= .895 ? "1" : "0");
+    style.clipPath = "none";
+    const zoom = mix(2.45,1,open);
+    style.setProperty("--ui-width", start.width*(1+.28*close)+"px");
+    style.setProperty("--ui-height", start.height*(1+.28*close)+"px");
+    style.setProperty("--focus", String(focus));
+    style.setProperty("--marks", String(phase(t,.03,.17)*(1-phase(t,.79,.96))));
+    style.setProperty("--photo-width", target.width*zoom+"px");
+    style.setProperty("--photo-height", target.height*zoom+"px");
+    style.setProperty("--photo-top", (mix(eye,.5,open)*-100)+"%");
+    style.setProperty("--crop", getComputedStyle(photo).objectPosition);
+  }
+
   function reset() {
     hideWave();
     if (layer.hidden) return;
     layer.hidden = true;
-    scene.classList.remove("sharing-portrait", "opening-service");
+    scene.classList.remove("sharing-portrait", "opening-service", "focus-shot");
     scene.style.removeProperty("--unfold");
+    scene.style.removeProperty("--settled");
+    scene.style.removeProperty("--ready");
   }
 
   function render(source: Element | null, t: number, services: boolean) {
@@ -91,6 +127,7 @@ export function createPortraitTransition(scene: HTMLElement) {
     const start = source.getBoundingClientRect();
     const setu = !services && !!source.closest(".item2");
     layer.hidden = false;
+    scene.classList.toggle("focus-shot",setu);
     scene.classList.add("sharing-portrait");
     const toWave = services && source.classList.contains("mark") && !!ctx;
     scene.classList.toggle("opening-service",services && !toWave);
@@ -99,6 +136,10 @@ export function createPortraitTransition(scene: HTMLElement) {
       return;
     }
     hideWave();
+    if (setu) {
+      focusShot(t,bounds,start,target);
+      return;
+    }
     face.style.objectPosition = getComputedStyle(photo).objectPosition;
     const style = layer.style;
 
@@ -127,7 +168,7 @@ export function createPortraitTransition(scene: HTMLElement) {
       return;
     }
 
-    const move = setu ? phase(t,.28,.81) : phase(t,.14,.855);
+    const move = phase(t,.14,.855);
     const w = mix(start.width,target.width,move);
     const h = mix(start.height,target.height,move);
     const x = mix(start.left,target.left,move)-bounds.left;
@@ -136,9 +177,9 @@ export function createPortraitTransition(scene: HTMLElement) {
     style.height = h+"px";
     style.opacity = "1";
     face.style.opacity = "1";
-    const reveal = setu ? phase(t,.04,.31) : phase(t,.07,.29);
+    const reveal = phase(t,.07,.29);
     style.transform = `translate3d(${x}px,${y}px,0)`;
-    style.clipPath = `inset(0 ${(1-reveal)*100}% 0 0 round ${setu ? 3 : 0}px)`;
+    style.clipPath = `inset(0 ${(1-reveal)*100}% 0 0)`;
   }
   return { render, reset };
 }
