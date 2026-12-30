@@ -258,6 +258,13 @@ function Project({
   onOpenStudy: (index: number) => void;
 }) {
   const [name, type, desc, stack, repo] = projects[i];
+  const [awake,setAwake]=useState(true);
+  const [clock,setClock]=useState(new Date());
+  useEffect(()=>{
+    if(i!==1)return;
+    const timer=window.setInterval(()=>setClock(new Date()),1000);
+    return ()=>clearInterval(timer);
+  },[i]);
   return (
     <section className={"frame project item" + i}>
       <div className="title">
@@ -265,7 +272,7 @@ function Project({
         <h2>{name}<span className={i===2 ? "period" : undefined}>.</span></h2>
         <em>{type}</em>
       </div>
-      <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
+      <div className={"device " + (i === 1 ? "mobile" : "laptop") + (awake ? "" : " sleeping")}>
         <button
           type="button"
           className="device-btn"
@@ -281,9 +288,10 @@ function Project({
             device.style.removeProperty("--tilt-x");
             device.style.removeProperty("--tilt-y");
           }}
-          aria-label={"Read " + name + " case study"}
-          onClick={() => onOpenStudy(i)}
+          aria-label={awake ? "Read " + name + " case study" : "Wake " + name}
+          onClick={() => awake ? onOpenStudy(i) : setAwake(true)}
         >
+          {i===1 && <span className="always-on" aria-hidden="true"><strong>{clock.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</strong><span>{clock.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</span></span>}
           {i===1 && <span className="call-ui" aria-hidden="true">
             <span>Incoming call</span>
             <b>S</b>
@@ -298,6 +306,7 @@ function Project({
             decoding="async"
           />
         </button>
+        <button className="power-control" aria-pressed={awake} onClick={()=>setAwake(!awake)}>{i===1 ? awake ? "Screen off" : "Screen on" : awake ? "Close laptop" : "Open laptop"}</button>
       </div>
       <div className="summary">
 
