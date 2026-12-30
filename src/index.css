@@ -1022,9 +1022,9 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 
 /* The deck and both lid faces meet at the same moving hinge. */
 .project .laptop {background:transparent;box-shadow:none}
-.laptop .device-btn,.lid-back,.deck,.lid-rim {
+.laptop .device-btn,.lid-back,.deck {
   transform-origin:50% 100%;
-  transform:translateY(var(--hinge,-9.45%)) perspective(2500cqw) rotateX(calc(-1 * var(--lid,10deg)));
+  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(-1 * var(--lid,12deg)));
   backface-visibility:hidden;
 }
 .laptop .device-btn {
@@ -1032,11 +1032,10 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   box-shadow:0 0 0 1px #333,0 0 0 2px #b9babe,0 0 0 3px #525355;
 }
 .laptop .device-btn img {opacity:clamp(0,calc(1.55 - 3.2 * var(--sleep,0)),1)}
-.lid-rim {position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;backface-visibility:visible}
-.lid-rim i {
-  position:absolute;top:0;left:.3%;width:99.4%;height:1.1cqw;
-  transform-origin:top;transform:rotateX(90deg) translateY(-100%);
-  border-radius:.5cqw;background:linear-gradient(#999da0,#f4f4f4 36%,#a4a7a9 75%,#56595b);
+.lid-rim {
+  position:absolute;left:-1%;width:102%;height:.85cqw;top:var(--rim-y,0%);
+  translate:0 -50%;opacity:var(--rim,0);pointer-events:none;
+  border-radius:1cqw;background:linear-gradient(#777,#eee 34%,#a4a7a9 75%,#56595b);
 }
 .deck {filter:drop-shadow(0 2cqw 1.2cqw #342b2038)}
 .deck .keys {grid-template-rows:.7fr repeat(5,1fr);background:#46484a;gap:.4cqw}
@@ -1055,7 +1054,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 }
 .deck {
   top:100%;bottom:auto;height:100%;transform-origin:50% 0;
-  transform:translateY(var(--hinge,-9.45%)) perspective(2500cqw) rotateX(calc(90deg - var(--elevation,10deg)));
+  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(90deg - var(--elevation,12deg)));
 }
 .deck:before {content:"";position:absolute;left:9%;width:82%;height:4%;background:#282a2c;border-radius:0 0 1cqw 1cqw}
 .deck:after {
@@ -1072,7 +1071,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .trackpad {position:absolute;inset:64% 31% 4%;border:1px solid #828588;border-radius:1cqw;background:#c5c7c9}
 .lid-back {
   top:100%;height:100%;bottom:auto;transform-origin:50% 0;
-  transform:translateY(var(--hinge,-9.45%)) perspective(2500cqw) rotateX(calc(180deg - var(--lid,10deg)));
+  transform:translateY(var(--hinge,-11.49%)) perspective(2500cqw) rotateX(calc(180deg - var(--lid,12deg)));
   background:linear-gradient(135deg,#a5a8ac,#e1e3e5 42%,#c4c7ca 68%,#999da0);
   box-shadow:inset 0 0 0 .25cqw #eff0f1,0 .7cqw #74777a;
 }

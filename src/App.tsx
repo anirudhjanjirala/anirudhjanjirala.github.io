@@ -538,15 +538,29 @@ export default function App() {
         left: frame.querySelector<HTMLElement>(".summary")!,
         right: frame.querySelector<HTMLElement>(".story")!,
       }));
+      const lids = shots.map(()=>({amount:0,closed:false}));
+      function hingeAt(screen:HTMLElement,amount:number) {
+        const elevation=12+amount*33;
+        const angle=elevation+90*amount;
+        const radians=angle*Math.PI/180;
+        const hinge=(Math.max(0,Math.cos(radians))-Math.sin(elevation*Math.PI/180)-1)*50;
+        screen.style.setProperty("--sleep",String(amount));
+        screen.style.setProperty("--elevation",elevation+"deg");
+        screen.style.setProperty("--lid",angle+"deg");
+        screen.style.setProperty("--hinge",hinge+"%");
+        screen.style.setProperty("--rim",String(1-smooth((Math.abs(angle-90)-2)/13)));
+        screen.style.setProperty("--rim-y",(100+hinge-100*Math.cos(radians)/(1-.026*Math.sin(radians)))+"%");
+      }
       let tracking = false;
       function leaveTracking() {
         if (!tracking) return;
         tracking = false;
         scene.classList.remove("tracking");
+        lids.forEach(lid=>{gsap.killTweensOf(lid);lid.closed=false;lid.amount=0});
         shots.forEach(({ screen, title, left, right }) => {
           screen.style.transform = "";
           screen.style.opacity = "";
-          for(const key of ["--sleep","--elevation","--lid","--hinge"]) screen.style.removeProperty(key);
+          for(const key of ["--sleep","--elevation","--lid","--hinge","--rim","--rim-y"]) screen.style.removeProperty(key);
           title.style.transform = "";
           title.style.opacity = "";
           left.style.transform = "";
@@ -556,6 +570,7 @@ export default function App() {
         });
       }
       function track(pos: number) {
+        const trackingBefore=tracking;
         tracking = true;
         scene.classList.add("tracking");
         const segment = pos < 2 ? 0 : 1;
@@ -577,22 +592,25 @@ export default function App() {
           const delta = index - camera;
           const visible = Math.abs(delta) < 1;
           frame.style.visibility = visible ? "visible" : "hidden";
+          const away = Math.abs(pos - (index + 1));
+          if(index!==1) {
+            const lid=lids[index];
+            const closed=away>(lid.closed ? .14 : .19);
+            if(!visible || !trackingBefore) {
+              gsap.killTweensOf(lid);
+              lid.amount=Number(closed);
+              hingeAt(screen,lid.amount);
+            } else if(closed!==lid.closed) {
+              gsap.to(lid,{amount:Number(closed),duration:.44,ease:"power2.inOut",overwrite:true,
+                onUpdate:()=>hingeAt(screen,lid.amount)});
+            }
+            lid.closed=closed;
+          }
           if (!visible) return;
           frame.style.transform = "none";
           frame.style.opacity = "1";
           frame.style.clipPath = "none";
-          // Follow the same hinge path in both directions, including mid-scroll reversals.
-          const away = Math.abs(pos - (index + 1));
-          const sleep = index === 1 ? smooth((away-.15)/.16) : smooth((away-.095)/.315);
-          screen.style.setProperty("--sleep",String(sleep));
-          if (index!==1) {
-            const elevation=10+sleep*33;
-            const angle=elevation+90*sleep;
-            const hinge=(Math.max(0,Math.cos(angle*Math.PI/180))-Math.sin(elevation*Math.PI/180)-1)*50;
-            screen.style.setProperty("--elevation",elevation+"deg");
-            screen.style.setProperty("--lid",angle+"deg");
-            screen.style.setProperty("--hinge",hinge+"%");
-          }
+          if(index===1) screen.style.setProperty("--sleep",String(smooth((away-.15)/.16)));
           const offset = delta * side;
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
