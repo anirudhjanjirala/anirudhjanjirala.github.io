@@ -1,3 +1,5 @@
+import { Details, Signature } from "./Details";
+import { ProjectDemo } from "./ProjectDemo";
 import { serviceMotion } from "./serviceMotion";
 import { createMailTransition } from "./mailTransition";
 
@@ -251,9 +253,10 @@ const stops = ["entry", "sravani", "setu", "about", "services", "web-apps", "for
 
 function Project({
   i,
-  onOpenStudy,
+  onOpenStudy, onDemo,
 }: {
   i: number;
+  onDemo: (index:number)=>void;
   onOpenStudy: (index: number) => void;
 }) {
   const [name, type, desc, stack, repo] = projects[i];
@@ -280,8 +283,8 @@ function Project({
             device.style.removeProperty("--tilt-x");
             device.style.removeProperty("--tilt-y");
           }}
-          aria-label={"Read " + name + " case study"}
-          onClick={() => onOpenStudy(i)}
+          aria-label={"Try " + name + " demo"}
+          onClick={() => onDemo(i)}
         >
           {i===1 && <span className="call-ui" aria-hidden="true">
             <span>Incoming call</span>
@@ -296,6 +299,7 @@ function Project({
             alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
             decoding="async"
           />
+          <span className="demo-hint">▶ Try demo</span>
         </button>
       </div>
       <div className="summary">
@@ -327,6 +331,7 @@ function Project({
 const allSectionIds = ["top", ...stops] as const;
 
 export default function App() {
+  const [demo,setDemo]=useState<number|null>(null);
   const [playing, setPlaying] = useState(false);
   const [override, setOverride] = useState(false);
   const [copied, copy] = useState(false);
@@ -377,7 +382,7 @@ export default function App() {
         setOpenStudy(null);
         return;
       }
-      if (openStudy !== null || playing) return;
+      if (demo !== null || openStudy !== null || playing) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -950,8 +955,10 @@ export default function App() {
         jumpToId(target.hash.slice(1));
       }}
     >
+      <Details active={activeStop}/>
+      {demo!==null && <ProjectDemo index={demo} close={()=>setDemo(null)}/>}
       <header>
-        <a className="logo" aria-label="Anirudh Janjirala, home" href="#top">
+        <a className="logo" title="At home, tap AJ to switch skies" aria-label="Anirudh Janjirala, home" href="#top">
           <img src="./aj.svg" width="55" height="40" alt="AJ" />
         </a>
         <nav aria-label="Primary navigation">
@@ -1030,9 +1037,9 @@ export default function App() {
             <b>W</b><b>RK</b>
           </div>
 
-          <Project i={0} onOpenStudy={setOpenStudy} />
-          <Project i={1} onOpenStudy={setOpenStudy} />
-          <Project i={2} onOpenStudy={setOpenStudy} />
+          <Project i={0} onDemo={setDemo} onOpenStudy={setOpenStudy} />
+          <Project i={1} onDemo={setDemo} onOpenStudy={setOpenStudy} />
+          <Project i={2} onDemo={setDemo} onOpenStudy={setOpenStudy} />
           <section className="frame journal">
             <figure>
               <img
@@ -1040,6 +1047,7 @@ export default function App() {
                 alt="Anirudh Janjirala"
                 decoding="async"
               />
+              <Signature/>
               <figcaption>Hyderabad, India</figcaption>
             </figure>
             <div className="notes">
@@ -1155,7 +1163,7 @@ export default function App() {
                 <g className="letter">
                   <rect x="55" y="52" width="250" height="166" fill="#fffdf8" stroke="#d3cbb9"/>
                   <path d="M72 71h67m-67 9h42" stroke="#28251d" strokeWidth="2"/>
-                  <text x="180" y="152" textAnchor="middle" fontSize="44" fontFamily="Instrument Serif" fontStyle="italic">Hello!</text>
+                  <text x="180" y="152" textAnchor="middle" fontSize="36" fontFamily="Instrument Serif" fontStyle="italic">Hi Anirudh!</text>
                   <circle cx="276" cy="82" r="15" fill="none" stroke="currentColor" strokeDasharray="2 2"/>
                   <path d="m269 89 14-14m-12 0h12v12" stroke="currentColor" strokeWidth="2" fill="none"/>
                 </g>
