@@ -166,10 +166,10 @@ export function createMailTransition(scene:HTMLElement, envelope:HTMLElement) {
     canvas.width = canvas.height = 0;
     scene.classList.remove("forming-mail");
   }
-  function draw(t:number) {
-    const img = scene.querySelector<HTMLImageElement>(".previewWindow img");
-    const chart = scene.querySelector<SVGSVGElement>(".wheat");
-    const wave = scene.querySelector<SVGSVGElement>(".studio .mark");
+  function draw(t:number, studio:HTMLElement) {
+    const img = studio.querySelector<HTMLImageElement>(".previewWindow img");
+    const chart = studio.querySelector<SVGSVGElement>(".wheat");
+    const wave = studio.querySelector<SVGSVGElement>(".mark");
     if (!context || (!wave && !chart && !img?.naturalWidth)) {
       reset();
       return false;

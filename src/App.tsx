@@ -1,5 +1,5 @@
 import { createMailTransition } from "./mailTransition";
-import { ProjectArt, Signal } from "./ProjectArt";
+
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
 import { useRef, useEffect, useLayoutEffect, useState } from "react";
 import {
@@ -245,7 +245,7 @@ function ServiceVisual({ index }: { index: number }) {
     </svg>
   );
 }
-const stops = ["entry", "sravani", "setu", "about", "services", "contact"];
+const stops = ["entry", "sravani", "setu", "about", "services", "web-apps", "forecasting", "contact"];
 
 function Project({
   i,
@@ -263,7 +263,6 @@ function Project({
         <em>{type}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
-        <ProjectArt index={i} />
         <button
           type="button"
           className="device-btn"
@@ -320,12 +319,12 @@ const allSectionIds = ["top", ...stops] as const;
 export default function App() {
   const [playing, setPlaying] = useState(false);
   const [override, setOverride] = useState(false);
-  const [service, choose] = useState(0),
-    [copied, copy] = useState(false);
+  const [copied, copy] = useState(false);
   const [activeStop, setActiveStop] = useState(0);
   const [openStudy, setOpenStudy] = useState<number | null>(null);
 
   const fly = useRef<((id:string)=>boolean) | null>(null);
+  function goService(index: number) { jumpToId(stops[4 + index]); }
   function jump(dir: number) {
     const nextIdx = Math.max(
       0,
@@ -501,8 +500,6 @@ export default function App() {
       // Move the virtual camera along the row of devices. Each shot starts
       // and ends at the original layout so reverse scrolling follows the same path.
       const scene = document.querySelector<HTMLElement>(".scene")!;
-      const strip = document.querySelector<HTMLElement>(".film")!;
-      const dots = strip.querySelector<HTMLElement>(".film-dots");
       const shots = frames.slice(1, 4).map((frame) => ({
         frame,
         screen: frame.querySelector<HTMLElement>(".device")!,
@@ -510,17 +507,12 @@ export default function App() {
         left: frame.querySelector<HTMLElement>(".summary")!,
         right: frame.querySelector<HTMLElement>(".story")!,
       }));
-      const signal = strip.querySelector<SVGSVGElement>(".signal")!;
-      const strands = Array.from(signal.querySelectorAll("path"));
       let tracking = false;
       function leaveTracking() {
         if (!tracking) return;
         tracking = false;
         scene.classList.remove("tracking");
-        strip.style.opacity = "0";
         shots.forEach(({ screen, title, left, right }) => {
-          screen.style.removeProperty("--depart");
-          screen.style.removeProperty("--parallax");
           screen.style.transform = "";
           screen.style.opacity = "";
           title.style.transform = "";
@@ -548,23 +540,7 @@ export default function App() {
         const storyExit = smooth((distance - .025) / .14);
         const narrow = portrait;
         const camera = segment + travel;
-        strip.style.opacity = String(copyExit);
-        strip.style.setProperty("--travel", String((pos - 1) / 2));
-        if (dots) {
-          dots.style.transform = `translate3d(${(-camera * vw * 0.14).toFixed(1)}px,0,0)`;
-        }
-        // Stretch one continuous line between the two devices at the crossing.
-        signal.style.opacity = String(smooth((.46 - Math.abs(travel - .5)) / .24));
-        // The second move climbs across the device stack instead of retracing it.
         const climb = segment === 1 ? Math.sin(travel * Math.PI) : 0;
-        signal.style.transform = `rotate(${climb * (narrow ? 68 : 28)}deg) scale(${1 + climb * (narrow ? .72 : .12)})`;
-        const phase = (segment + u) * Math.PI * 3;
-        strands.forEach((line, j) => {
-          const depth = j / (strands.length - 1);
-          const a = 125 * Math.cos(phase + depth * 3.2);
-          const b = 106 * Math.sin(phase + depth * 3.2);
-          line.setAttribute("d", `M0 100 C160 ${100+a} 185 ${100-b} 300 100 S440 ${100+a} 600 100`);
-        });
         shots.forEach(({ frame, screen, title, left, right }, index) => {
           const delta = index - camera;
           const visible = Math.abs(delta) < 1;
@@ -573,9 +549,7 @@ export default function App() {
           frame.style.transform = "none";
           frame.style.opacity = "1";
           frame.style.clipPath = "none";
-          screen.style.setProperty("--depart", String(copyExit));
           const offset = delta * side;
-          screen.style.setProperty("--parallax", (side * (1 - 2 * u) * close * 12) + "%");
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
           const roll = side * close * (1 - 2 * u) * 5 + climb * delta * 17;
@@ -600,8 +574,8 @@ export default function App() {
       const portrait = createPortraitTransition(scene);
       const sun = scene.querySelector<HTMLElement>(".sun")!;
       const envelope = scene.querySelector<HTMLElement>(".envelope")!;
-      const studio = frames[5];
-      const contact = frames[6];
+      let studio = frames[5];
+      const contact = frames[8];
 
       const mail = createMailTransition(scene, envelope);
       function openLetter(t: number) {
@@ -620,15 +594,21 @@ export default function App() {
       }
 
       function passage(from: number, to: number, t: number) {
-        const mailing = from === 5 && to === 6 && t > 0 && t < 1;
+        const reading = from >= 5 && to <= 7;
+        if (from >= 5 && from <= 7) studio = frames[from];
+        const mailing = from >= 5 && to === 8 && t > 0 && t < 1;
         if (mailing) {
           scene.classList.add("mailing");
         } else clearLetter();
         if (from === 0) frames[0].style.removeProperty("--leave");
-        const services = to === 5 && from === 4;
-        const source = services ? scene.querySelector(".studio .mark, .studio .previewWindow, .studio .wheat")
+        const services = to >= 5 && to <= 7 && from === 4;
+        const source = services ? frames[to].querySelector(".mark, .previewWindow, .wheat")
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
         const shared = !!source || mailing;
+        // Keep both pages still. Move only the seam between them.
+        const reveal = smooth((t - .28) / .44);
+        scene.classList.toggle("reading", reading && reveal > 0 && reveal < 1);
+
         frames.forEach((el, i) => {
           const entering = i === to;
           const visible = (i === from && t < 1) || (entering && t > 0);
@@ -637,6 +617,15 @@ export default function App() {
           if (!visible) return;
           el.style.zIndex = entering ? "2" : "1";
           el.style.clipPath = "none";
+          if (reading) {
+            el.inert = entering !== (t >= .5);
+            el.style.opacity = "1";
+            el.style.transform = "none";
+            el.style.setProperty("--cut", entering
+              ? "inset(" + (1-reveal)*100 + "% 0 0)"
+              : "inset(0 0 " + reveal*100 + "%)");
+            return;
+          }
           const fade = mailing
             ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
@@ -647,7 +636,7 @@ export default function App() {
           el.style.opacity = String(opacity);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
-        const effect = mailing && mail.draw(t);
+        const effect = mailing && mail.draw(t, studio);
         if (mailing && !effect) openLetter(t);
         if (effect) {
           studio.style.setProperty("--fold", String(smooth((t - .03) / .2)));
@@ -668,10 +657,14 @@ export default function App() {
           leaveTracking();
           gate.style.visibility="hidden";
           const start=Math.min(Math.floor(pos),frames.length-2);
-          passage(start,start+1,pos-start);
+          // Leave room to read the first and last service on both approaches.
+          const fraction = pos - start;
+          const t = start === 4 ? clamp(fraction/.84) : start === 7 ? clamp((fraction-.16)/.84) : fraction;
+          passage(start,start+1,t);
           prior=active;
           return;
         }
+        scene.classList.remove("reading");
         clearLetter();
         portrait.reset();
         if (pos >= 1 && pos <= 3) {
@@ -763,11 +756,6 @@ export default function App() {
           update(self.progress);
         },
       });
-      // The selected service can change while the reveal is paused.
-      const previewObserver = new MutationObserver(() => {
-        if (scene.matches(".sharing-portrait, .mailing")) update(scroll.progress);
-      });
-      previewObserver.observe(frames[5], { childList: true });
       function cancelFlight(){
         if(!flight)return;
         flight.kill();
@@ -782,9 +770,9 @@ export default function App() {
         cancelFlight();
         if (from < 0 || from === to || Math.max(from, to) < 4) return false;
         // Adjacent links can use the current native scroll offset, even mid-page.
-        const mailLink = Math.min(from,to) === 5 && Math.max(from,to) === 6 &&
+        const mailLink = Math.min(from,to) >= 5 && Math.max(from,to) === 8 &&
           Math.abs(window.scrollY - positions[from]) < 3;
-        const portraitLink = (from === 4 || to === 4) && Math.min(from,to) >= 1 && Math.max(from,to) <= 5
+        const portraitLink = (from === 4 || to === 4) && Math.min(from,to) >= 1 && Math.max(from,to) <= 7
           && Math.abs(window.scrollY - positions[from]) < 3;
         if (!portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
@@ -805,7 +793,7 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         cancelAnimationFrame(resizeFrame);
-        previewObserver.disconnect();
+        scene.classList.remove("reading");
         clearLetter();
         portrait.reset();
         flight?.kill();
@@ -905,7 +893,7 @@ export default function App() {
           </a>
           <a
             href="#services"
-            className={activeStop === 5 ? "is-active" : undefined}
+            className={activeStop >= 5 && activeStop <= 7 ? "is-active" : undefined}
           >
             Services
           </a>
@@ -968,10 +956,6 @@ export default function App() {
             <b>W</b><b>RK</b>
           </div>
 
-          <div className="film" aria-hidden="true">
-            <span className="film-dots" />
-            <Signal />
-          </div>
           <Project i={0} onOpenStudy={setOpenStudy} />
           <Project i={1} onOpenStudy={setOpenStudy} />
           <Project i={2} onOpenStudy={setOpenStudy} />
@@ -1017,7 +1001,8 @@ export default function App() {
               </div>
             </div>
           </section>
-          <section className="frame studio">
+          {services.map(([name], service) => (
+          <section key={name} className="frame studio" aria-label={name}>
             <div className="chooser">
               <small>Services &nbsp; / &nbsp; 0{service + 1} of 03</small>
               <div>
@@ -1025,7 +1010,7 @@ export default function App() {
                   <button
                     key={name}
                     aria-pressed={service === i}
-                    onClick={() => choose(i)}
+                    onClick={() => goService(i)}
                   >
                     {name}
                   </button>
@@ -1074,18 +1059,19 @@ export default function App() {
             <div className="switcher">
               <button
                 aria-label="Previous service"
-                onClick={() => choose((service + 2) % 3)}
+                onClick={() => goService((service + 2) % 3)}
               >
                 <ArrowLeft />
               </button>
               <button
                 aria-label="Next service"
-                onClick={() => choose((service + 1) % 3)}
+                onClick={() => goService((service + 1) % 3)}
               >
                 <ArrowRight />
               </button>
             </div>
           </section>
+          ))}
           <footer className="frame contact">
             <a className="envelope" aria-label="Email Anirudh" href={"mailto:"+email}>
               <svg viewBox="0 0 360 292" aria-hidden="true">
@@ -1177,7 +1163,7 @@ export default function App() {
         </nav>
       )}
       <small className="folio" aria-hidden="true">
-        0{activeStop+1} <b/> {["Intro","Agam","Sravani","SETU","About","Services","Contact"][activeStop]}
+        0{activeStop+1} <b/> {["Intro","Agam","Sravani","SETU","About","Voice agents","Web apps","Forecasting","Contact"][activeStop]}
       </small>
       <div className="jump">
         <a
