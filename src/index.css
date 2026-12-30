@@ -597,7 +597,31 @@ small {
   pointer-events: none;
 }
 .sharing-portrait .journal img { opacity: 0; }
-.portrait-transition { object-fit:cover; filter:grayscale(1); }
+.portrait-transition img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  backface-visibility:hidden;
+}
+.photo-face { filter:grayscale(1); }
+.screen-face { object-position:top; transform-origin:left center; }
+.turning-screen .photo-face { transform-origin:right center; }
+.turning-screen .portrait-transition {
+  transform-style:preserve-3d;
+}
+.turning-screen .portrait-transition img {
+  box-shadow:0 14px 32px rgb(30 23 15 / calc(.18 * var(--lift)));
+}
+
+.opening-service .portrait-transition { background:var(--accent); }
+.opening-service .studio :is(.mark,.previewWindow,.wheat) {
+  clip-path:inset(calc(50% * (1 - var(--unfold))) 0);
+}
+.opening-service .studio :is(.chart-reader input,.chart-reader output,.preview-study) {
+  opacity:var(--unfold);
+}
 
 /* Shared page geometry */
 :root {

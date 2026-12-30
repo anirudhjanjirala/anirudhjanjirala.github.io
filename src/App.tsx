@@ -638,8 +638,8 @@ export default function App() {
           const fade = mailing
             ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
-          const projectFade = !entering && source && !services;
-          el.style.opacity = String(projectFade ? 1 - smooth((t - .16) / .32) : shared ? fade : 1);
+          const serviceFade = entering ? smooth((t - .31) / .33) : 1 - smooth((t - .09) / .24);
+          el.style.opacity = String(services ? serviceFade : shared ? fade : 1);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
         const effect = mailing && mail.draw(t);
@@ -786,7 +786,7 @@ export default function App() {
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:mailLink ? 1.1 : portraitLink ? .86 : .78,ease:mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:mailLink || portraitLink ? 1.1 : .78,ease:mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
@@ -920,7 +920,10 @@ export default function App() {
         ))}
         <div className="scene">
           <canvas className="mail-transition" hidden aria-hidden="true" />
-          <img className="portrait-transition" src="./anirudh-portrait.jpg" alt="" hidden aria-hidden="true" />
+          <div className="portrait-transition" hidden aria-hidden="true">
+            <img className="photo-face" src="./anirudh-portrait.jpg" alt="" />
+            <img className="screen-face" src="./setu.png" alt="" hidden />
+          </div>
           <section className="frame hero">
             <div className="intro">
               <small className="status">Available for freelance</small>
