@@ -118,16 +118,6 @@ small {
   object-fit: cover;
   object-position: top;
 }
-.laptop:after {
-  content: "";
-  position: absolute;
-  bottom: -0.7vw;
-  left: -7%;
-  width: 114%;
-  height: 1.1vw;
-  background: linear-gradient(#b3b5b7, #e2e2e4 35%, #77797c);
-  border-radius: 0 0 5vw 5vw;
-}
 .mobile {
   width: min(20vw, 30svh);
   rotate: -6deg;
@@ -905,17 +895,6 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   background:radial-gradient(circle at 60% 35%,#8098a9,#162233 30%,#050505 60%);
   box-shadow:0 0 0 1px #39393a;
 }
-.project .laptop:after {
-  height:3cqw; bottom:-2.6cqw; left:-7%; width:114%;
-  border-radius:2px 2px 6% 6% / 2px 2px 95% 95%;
-  background:linear-gradient(90deg,#6e7074,#fafbfc 1%,#989a9f 2%,#d4d5d8 6%,#aaaeb3 42%,#eeeef0 75%,#adafb2 97%,#fff 99%,#56585c);
-  box-shadow:inset 0 1px #fff, inset 0 -.5cqw .45cqw #25282dcc,0 1cqw 1.4cqw -.55cqw #201b1660;
-}
-.laptop:before {
-  content:""; position:absolute; z-index:1; left:42%; width:16%; bottom:-.8cqw;
-  height:1.1cqw; border-radius:0 0 1cqw 1cqw;
-  background:linear-gradient(90deg,#494a4e,#97999e 7%,#c4c6cb 50%,#898b90 94%,#47484a);
-}
 .project .mobile {
   border-radius:19% / 9.5%;
   background:linear-gradient(115deg,#e9e8e5,#484747 12%,#ddd 35%,#777 65%,#f8f8f7 87%,#535354);
@@ -1041,15 +1020,48 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   .device-btn,.contact a[href^="mailto"] {cursor:pointer}
 }
 
-/* Keep the keyboard base fixed while the entire display pivots. */
+/* The deck and both lid faces meet at the same moving hinge. */
 .project .laptop {background:transparent;box-shadow:none}
+.laptop .device-btn,.lid-back,.deck {
+  transform-origin:50% 100%;
+  transform:translateY(var(--hinge,-9.45%)) perspective(720cqw) rotateX(calc(-1 * var(--lid,10deg)));
+  backface-visibility:hidden;
+}
 .laptop .device-btn {
   border-radius:inherit;background:#101113;
   box-shadow:0 0 0 1px #333,0 0 0 2px #b9babe,0 0 0 3px #525355;
-  transform-origin:50% 100%;
-  transform:perspective(800cqw) rotateX(calc(-89deg * var(--sleep,0)));
 }
 .laptop .device-btn img {opacity:calc(1 - var(--sleep,0))}
+.deck,.lid-back {
+  position:absolute;inset:0;pointer-events:none;
+  border-radius:1cqw 1cqw 3cqw 3cqw;
+  background:linear-gradient(115deg,#aaaeb1,#e4e5e6 40%,#babec1 80%,#a1a4a6);
+  box-shadow:inset 0 0 0 .24cqw #f9fafb,0 1.3cqw #8b8e91,0 2.5cqw #54585c;
+}
+.deck {
+  top:100%;bottom:auto;height:100%;transform-origin:50% 0;
+  transform:translateY(var(--hinge,-9.45%)) perspective(720cqw) rotateX(calc(90deg - var(--elevation,10deg)));
+}
+.deck:before {content:"";position:absolute;left:9%;width:82%;height:4%;background:#282a2c;border-radius:0 0 1cqw 1cqw}
+.deck:after {
+  content:"";position:absolute;top:99%;left:0;width:100%;
+  transform-origin:top;height:calc(10cqw - 7cqw * var(--sleep,0));
+  background:linear-gradient(90deg,#858789,#fafafa 2%,#bfc2c4 25%,#979a9c 43%,#6e7074 44% 56%,#c4c5c7 57%,#eee 98%,#777);
+  border-radius:0 0 3cqw 3cqw;box-shadow:0 1cqw 1.5cqw #17171740;
+}
+.keys {position:absolute;inset:8% 6% 39%;display:grid;gap:.48cqw;background:#76787a;border-radius:1cqw;padding:.55cqw}
+.keys div {display:flex;gap:.48cqw}
+.keys i {flex:1;background:linear-gradient(#373839,#161718);border-radius:.65cqw;box-shadow:inset 0 .18cqw #5b5b5b}
+.keys div:last-child i:nth-child(5){flex:5}
+.keys div:nth-child(n+3) i:first-child {flex:1.6}
+.trackpad {position:absolute;inset:64% 31% 4%;border:1px solid #828588;border-radius:1cqw;background:#c5c7c9}
+.lid-back {
+  top:100%;height:100%;bottom:auto;transform-origin:50% 0;
+  transform:translateY(var(--hinge,-9.45%)) perspective(720cqw) rotateX(calc(180deg - var(--lid,10deg)));
+  background:linear-gradient(135deg,#a5a8ac,#e1e3e5 42%,#c4c7ca 68%,#999da0);
+  box-shadow:inset 0 0 0 .25cqw #eff0f1,0 .7cqw #74777a;
+}
+.lid-back:before {content:"";position:absolute;inset:41% 43%;background:url('/aj.svg') center/contain no-repeat;filter:grayscale(1);opacity:.65}
 .mobile .always-on {display:flex;position:absolute;inset:2.65%;border-radius:17.4% / 8.47%;background:#050607;color:#c5c8ca;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:2;opacity:var(--sleep,0)}
 .always-on strong {font-size:17cqw;font-weight:400;letter-spacing:-.06em}
 .always-on span {font-size:4.6cqw}

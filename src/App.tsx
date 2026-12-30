@@ -272,6 +272,11 @@ function Project({
         <em>{type}</em>
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
+        {i!==1 && <div className="deck" aria-hidden="true">
+          <div className="keys">{[14,14,13,13,12,9].map((count,row)=>
+            <div key={row}>{Array.from({length:count},(_,key)=><i key={key}/>)}</div>)}</div>
+          <div className="trackpad"/>
+        </div>}
         <button
           type="button"
           className="device-btn"
@@ -305,6 +310,7 @@ function Project({
             decoding="async"
           />
         </button>
+        {i!==1 && <div aria-hidden="true" className="lid-back"/>}
       </div>
       <div className="summary">
 
@@ -533,7 +539,7 @@ export default function App() {
         shots.forEach(({ screen, title, left, right }) => {
           screen.style.transform = "";
           screen.style.opacity = "";
-          screen.style.removeProperty("--sleep");
+          for(const key of ["--sleep","--elevation","--lid","--hinge"]) screen.style.removeProperty(key);
           title.style.transform = "";
           title.style.opacity = "";
           left.style.transform = "";
@@ -572,6 +578,14 @@ export default function App() {
           const away = Math.abs(pos - (index + 1));
           const sleep = index === 1 ? smooth((away-.15)/.16) : smooth((away-.095)/.37);
           screen.style.setProperty("--sleep",String(sleep));
+          if (index!==1) {
+            const elevation=10+sleep*32;
+            const angle=elevation+90*sleep;
+            const hinge=(Math.max(0,Math.cos(angle*Math.PI/180))-Math.sin(elevation*Math.PI/180)-1)*50;
+            screen.style.setProperty("--elevation",elevation+"deg");
+            screen.style.setProperty("--lid",angle+"deg");
+            screen.style.setProperty("--hinge",hinge+"%");
+          }
           const offset = delta * side;
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
