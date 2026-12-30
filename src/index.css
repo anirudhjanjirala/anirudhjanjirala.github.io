@@ -1010,26 +1010,6 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .scene.forming-mail .wheat polyline { opacity:0; }
 .scene.forming-mail .envelope .letter { transform:none; }
 
-/* Interactive project previews */
-html:has(.lab[open]) {overflow:hidden}
-.lab {padding:0;border:none;color:var(--black);background:var(--paper);border-radius:22px;width:min(92vw,530px);max-height:90dvh;overscroll-behavior:contain}
-.lab::backdrop {background:#16171399;backdrop-filter:blur(9px)}
-.lab>div {padding:clamp(16px,4vw,32px)}
-.lab h3 {font-size:clamp(42px,8vw,76px);letter-spacing:-.06em;margin:.14em 0 .25em}
-.lab h3 em {color:var(--accent)}
-.lab section {background:#14241f;color:#fff;padding:clamp(14px,4vw,24px);border-radius:15px;display:grid;gap:20px}
-.lab section p {font-size:16px;line-height:1.55;color:#c6e6d9}
-.lab section small {color:#c6e6d9}
-.lab .demo-row,.lab button {display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.lab button,.lab select {padding:10px 14px;background:#eae6de;border:none;border-radius:30px;font:inherit;color:var(--black);font-size:14px;min-height:40px}
-.lab button:hover,.lab button[aria-pressed=true] {background:#a5f3cd}
-.lab button:disabled {opacity:.48;cursor:default}
-.lab .restart {margin-top:14px;background:none;padding-left:0}
-.lab svg[role=img] {width:100%}
-.lab label {border-bottom:1px solid #ffffff33;padding-bottom:12px}
-.demo-hint {position:absolute;bottom:5%;right:3%;padding:.58em .95em;border-radius:30px;white-space:nowrap;background:#181917ed;color:white;border:1px solid #fff6;font-size:clamp(10px,2.8cqw,14px);box-shadow:0 3px 14px #0003}
-.mobile .demo-hint {bottom:24%;right:50%;translate:50% 0;background:#ffffff18;font-size:5.2cqw}
-.device-btn:hover .demo-hint {background:var(--accent)}
 .cover {perspective:950px}
 .cover .portrait {transform-origin:50% 74%}
 .tilt-switch,.guide {display:none}
@@ -1037,25 +1017,14 @@ html:has(.lab[open]) {overflow:hidden}
 .ink-name {position:absolute;width:44%;right:4%;bottom:14%;rotate:-10deg;color:white;filter:drop-shadow(0 1px 3px #0007);pointer-events:none}
 .sharing-portrait .ink-name {opacity:0}
 .linking .ink-name {opacity:var(--notes-in)}
-main:has([data-sky=night]) .sun {
-  background:radial-gradient(circle at 24% 20%,white 0 1px,transparent 2px) 0 0/21% 27%,
-    radial-gradient(circle at 72% 47%,#ffbea9 0 1px,transparent 2px) 0 0/32% 19%,
-    linear-gradient(155deg,#161434 20%,#473f98 70%,#ff7551);
-  box-shadow:inset -2vw -3vw 5vw #e6625e66;
-}
-main:has([data-sky=night]) .sun:after {content:"";position:absolute;left:18%;top:19%;width:12%;aspect-ratio:1;border-radius:50%;box-shadow:-1vw .45vw #fff6d0}
 @media(prefers-reduced-motion:no-preference){
   .hero h1,.scene.tracking .project .title h2 {font-weight:calc(680 + 50 * var(--speed,0));letter-spacing:calc(-.043em - .009em * var(--speed,0));transition:font-weight .24s,letter-spacing .24s}
   .hero .portrait {transform:translate3d(calc(var(--mx,0)*1.4%),calc(10% * var(--leave,0)),0) rotateY(calc(var(--mx,0)*4deg)) rotateX(calc(var(--my,0)*-3deg));transition:transform .32s ease-out}
   .hero .sun {translate:calc(var(--mx,0)*-2%) calc(var(--my,0)*-1.5%);transition:translate .35s ease-out}
-  main:has([data-sky=night]) .sun {animation:sky-in .85s ease-out}
   main:has([data-signing=yes]) .ink-name path {stroke-dasharray:1;animation:sign-name 1.25s .28s both ease-in-out}
   main:has([data-signing=yes]) .ink-name path+path {animation-delay:1.48s;animation-duration:.35s}
-  .lab[open] {animation:lab-open .32s ease-out}
 }
 @keyframes sign-name {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes sky-in {from{rotate:-22deg;filter:brightness(2)}}
-@keyframes lab-open {from{opacity:0;translate:0 12px}}
 @media(pointer:coarse) and (prefers-reduced-motion:no-preference){
   .tilt-switch {display:block;position:fixed;bottom:calc(var(--foot)/2 - 17px);left:50%;translate:-50% 0;z-index:9;min-height:34px;padding:0 12px;border-radius:30px;background:#1d1c190a;font-size:12px}
   .tilt-switch[aria-pressed=true]{color:var(--accent)}
@@ -1063,10 +1032,6 @@ main:has([data-sky=night]) .sun:after {content:"";position:absolute;left:18%;top
 @media(pointer:fine) and (prefers-reduced-motion:no-preference){
   .guide:not([hidden]) {display:grid;place-items:center;position:fixed;left:0;top:0;translate:-50% -50%;z-index:1000;pointer-events:none;width:18px;height:18px;border-radius:50%;border:1px solid #e3421ba8;transition:width .2s,height .2s,background .18s;font-size:12px}
   .guide[data-mode=link]{width:36px;height:36px;background:#e3421b12}
-  .guide:is([data-mode=Play],[data-mode=Email]) {width:56px;height:56px;background:var(--accent);color:white}
+  .guide:is([data-mode=Read],[data-mode=Email]) {width:56px;height:56px;background:var(--accent);color:white}
   .device-btn,.contact a[href^="mailto"] {cursor:pointer}
-  .device-btn .demo-hint {transition:opacity .24s}
-  .device-btn:hover .demo-hint {opacity:0}
 }
-
-@media(max-width:440px) { .lab section .demo-row:has([aria-pressed]) {display:grid;grid-template-columns:1fr 1fr} }

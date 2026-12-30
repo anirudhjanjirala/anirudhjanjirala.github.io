@@ -3,7 +3,6 @@ import {useEffect,useState} from "react";
 export function Details({active}:{active:number}){
   const [tilt,setTilt]=useState(false);
   const [denied,setDenied]=useState(false);
-  const [night,setNight]=useState(false);
   async function enable(){
     if(tilt){setTilt(false);return}
     try{
@@ -14,7 +13,6 @@ export function Details({active}:{active:number}){
   }
   useEffect(()=>{
     const hero=document.querySelector<HTMLElement>(".hero")!;
-    const logo=document.querySelector<HTMLElement>(".logo")!;
     const pointer=document.querySelector<HTMLElement>(".guide")!;
     const contact=document.querySelector<HTMLElement>(".contact")!;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -30,9 +28,9 @@ export function Details({active}:{active:number}){
       if(active===0 && !tilt && e.pointerType==="touch" && e.isPrimary)depth(x,y);
       if(active===0 && e.pointerType==="mouse")depth(x,y);
       const el=e.target as HTMLElement;
-      if(e.pointerType!=="mouse" || el.closest(".studio,.lab,.study-backdrop")){hide();return}
+      if(e.pointerType!=="mouse" || el.closest(".studio,.study-backdrop")){hide();return}
       pointer.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
-      const action=el.closest(".device-btn")?"Play":el.closest(".contact a[href^='mailto']")?"Email":el.closest("a,button")?"link":"";
+      const action=el.closest(".device-btn")?"Read":el.closest(".contact a[href^='mailto']")?"Email":el.closest("a,button")?"link":"";
       pointer.dataset.mode=action;
       pointer.textContent=action==="link"?"":action;
       pointer.hidden=false;
@@ -56,9 +54,6 @@ export function Details({active}:{active:number}){
       clearTimeout(timer);
       timer=window.setTimeout(()=>root.style.setProperty("--speed","0"),95);
     }
-    function secret(e:MouseEvent){
-      if(active===0 && scrollY<3 && !e.ctrlKey && !e.metaKey)setNight(v=>!v);
-    }
     function write(e:MouseEvent){
       if(reduced.matches || !(e.target as Element).closest("a[href^='mailto']"))return;
       contact.querySelector(".letter")?.animate([
@@ -79,7 +74,6 @@ export function Details({active}:{active:number}){
     document.addEventListener("pointerdown",hide);
     document.documentElement.addEventListener("pointerleave",hide);
     window.addEventListener("scroll",kinetic,{passive:true});
-    logo.addEventListener("click",secret);
     contact.addEventListener("click",write);
     return ()=>{
       clearTimeout(timer);
@@ -93,13 +87,12 @@ export function Details({active}:{active:number}){
       clearTimeout(sensorTimer);
       document.removeEventListener("pointerdown",hide);
       document.documentElement.removeEventListener("pointerleave",hide);
-      logo.removeEventListener("click",secret);
       contact.removeEventListener("click",write);
     };
   },[active,tilt]);
   return <>
     <span className="guide" hidden aria-hidden="true"/>
-    <span hidden data-sky={night?"night":"day"} data-signing={active===4?"yes":"no"}/>
+    <span hidden data-signing={active===4?"yes":"no"}/>
     {active===0 && "DeviceOrientationEvent" in window && <button className="tilt-switch" aria-pressed={tilt} disabled={denied} onClick={enable}>{denied?"Tilt unavailable":tilt?"Tilt on":"Enable tilt"}</button>}
   </>;
 }
