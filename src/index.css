@@ -1016,7 +1016,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 @media(pointer:fine) and (prefers-reduced-motion:no-preference){
   .guide:not([hidden]) {display:grid;place-items:center;position:fixed;left:0;top:0;translate:-50% -50%;z-index:1000;pointer-events:none;width:18px;height:18px;border-radius:50%;border:1px solid #e3421ba8;transition:width .2s,height .2s,background .18s;font-size:12px}
   .guide[data-mode=link]{width:36px;height:36px;background:#e3421b12}
-  .guide:is([data-mode=Read],[data-mode=Email]) {width:56px;height:56px;background:var(--accent);color:white}
+  .guide[data-mode=Email] {width:56px;height:56px;background:var(--accent);color:white}
   .device-btn,.contact a[href^="mailto"] {cursor:pointer}
 }
 
@@ -1090,9 +1090,9 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 @media(pointer:fine) and (prefers-reduced-motion:no-preference){
 .guide:not([hidden]) {mix-blend-mode:difference;border-color:white}
 .guide[data-mode=link] {background:white}
-.guide:is([data-mode=Read],[data-mode=Email]) {background:white;color:black}
+.guide[data-mode=Email] {background:white;color:black}
 }
 .laptop.solid :is(.deck,.lid-back,.lid-rim),.laptop.solid .device-btn:before {display:none}
 .project .solid .device-btn {background:none;box-shadow:none;transform:none}
 .project .solid .device-btn img {opacity:0}
-.solid canvas {position:absolute;width:134%;height:auto;left:-17%;top:50%;translate:0 -47%;mask-image:linear-gradient(black 91%,transparent);pointer-events:none}
+.solid canvas {position:absolute;width:134%;height:auto;left:-17%;top:50%;translate:0 -47%;mask-image:linear-gradient(black 91%,transparent);pointer-events:auto;cursor:pointer}

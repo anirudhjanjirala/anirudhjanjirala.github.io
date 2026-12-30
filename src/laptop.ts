@@ -167,17 +167,33 @@ export function mountLaptop(host:HTMLElement,side:number){
   decal(scene,new T.CanvasTexture(labels),26.6,10.6,0,.18,-3.65).rotation.x=-Math.PI/2;
   lid.position.set(0,.46,-10.16);
   shell(lid,31.88,20.57,.42,.135,metal).position.y=10.285;
-  shell(lid,31.65,20.36,.075,.03,dark).position.set(0,10.285,.21);
+  const glass=new T.MeshStandardMaterial({color:0x08090b,roughness:.33,metalness:.32,envMapIntensity:.12});
+  shell(lid,31.74,20.43,.075,.03,glass).position.set(0,10.285,.21);
   const img=host.querySelector("img")!;
   const texture=new T.Texture(img);
   texture.needsUpdate=true;
-  texture.repeat.y=Math.min(1,img.naturalWidth/img.naturalHeight/1.57);
-  texture.offset.y=1-texture.repeat.y;
-  const display=decal(lid,texture,30.87,19.34,0,10.32,.29);
-  display.material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",
-      T.ShaderChunk.map_fragment.replace("texture2D( map, vMapUv )","texture2D( map, vMapUv, -0.45 )"));
-  };
+  // Match the active area to the inner radius of the glass. The complete
+  // original screenshot remains available in the case study.
+  const w=31.04,h=19.38,r=.69;
+  const outline=new T.Shape();
+  outline.moveTo(r,0);
+  outline.absarc(w-r,r,r,-Math.PI/2,0,false);
+  outline.absarc(w-r,h-r,r,0,Math.PI/2,false);
+  outline.absarc(r,h-r,r,Math.PI/2,Math.PI,false);
+  outline.absarc(r,r,r,Math.PI,Math.PI*1.5,false);
+  const panel=new T.ShapeGeometry(outline,20);
+  const uv=panel.attributes.uv;
+  const crop=side===1 ? .593 : 1;
+  const fraction=crop*h/w*img.naturalWidth/img.naturalHeight;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,uv.getX(i)/w*crop,1-(1-uv.getY(i)/h)*fraction);
+  }
+  panel.center();
+  texture.colorSpace=T.SRGBColorSpace;
+  texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const display=new T.Mesh(panel,new T.MeshBasicMaterial({map:texture}));
+  display.position.set(0,10.29,.251);
+  lid.add(display);
   block(lid,.19,.19,.06,.03,0,20.18,.26,edge);
   let disposed=false,last=-1;
   const stamp=document.createElement("canvas");stamp.width=440;stamp.height=320;
@@ -195,10 +211,10 @@ export function mountLaptop(host:HTMLElement,side:number){
     last=p;
     lid.rotation.x=T.MathUtils.degToRad(-13+p*103);
     display.material.color.setScalar(Math.max(.008,1-p*3));
-    const angle=T.MathUtils.degToRad(22+24*p);
-    const yaw=side*.34*(1-p);
+    const angle=T.MathUtils.degToRad(19+27*p);
+    const yaw=side*.245*(1-p);
     const target=new T.Vector3(0,7.3*(1-p),-1.7*(1-p));
-    camera.position.setFromSphericalCoords(89,Math.PI/2-angle,yaw).add(target);
+    camera.position.setFromSphericalCoords(84+5*p,Math.PI/2-angle,yaw).add(target);
     camera.lookAt(target);
     floor.material.uniforms.strength.value=1-.13*p;
     camera.setViewOffset(1000,800,0,24,1000,800);

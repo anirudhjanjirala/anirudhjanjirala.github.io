@@ -28,9 +28,9 @@ export function Details({active}:{active:number}){
       if(active===0 && !tilt && e.pointerType==="touch" && e.isPrimary)depth(x,y);
       if(active===0 && e.pointerType==="mouse")depth(x,y);
       const el=e.target as HTMLElement;
-      if(e.pointerType!=="mouse" || el.closest(".studio,.study-backdrop")){hide();return}
+      if(e.pointerType!=="mouse" || el.closest(".device,.studio,.study-backdrop")){hide();return}
       pointer.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
-      const action=el.closest(".device-btn")?"Read":el.closest(".contact a[href^='mailto']")?"Email":el.closest("a,button")?"link":"";
+      const action=el.closest(".contact a[href^='mailto']")?"Email":el.closest("a,button")?"link":"";
       pointer.dataset.mode=action;
       pointer.textContent=action==="link"?"":action;
       pointer.hidden=false;
