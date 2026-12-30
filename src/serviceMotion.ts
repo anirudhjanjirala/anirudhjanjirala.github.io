@@ -24,7 +24,10 @@ export function serviceMotion(scene:HTMLElement) {
     scene.style.removeProperty("--arrival");
     if(canvas.width) canvas.width=canvas.height=0;
   }
-  function start(from:number,to:number) {
+  function start(previous:number,next:number) {
+    // Animation paths use voice, browser, chart regardless of page order.
+    const motionIds=[7,5,6];
+    const from=motionIds[previous-5],to=motionIds[next-5];
     reset();
     if(!ctx || !image.naturalWidth) return;
     const box=scene.getBoundingClientRect();

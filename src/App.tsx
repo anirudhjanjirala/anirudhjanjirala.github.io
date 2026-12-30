@@ -100,6 +100,12 @@ const caseStudies = [
 ];
 const services = [
   [
+    "Forecasting",
+    "Turn historical prices into weekly forecasts. I clean the data, compare models and show how they perform on unseen weeks.",
+    "Commodity forecasts",
+    "food-commodity-price-forecasting",
+  ],
+  [
     "Voice agents",
     "Let customers book by phone in their own language. I build the call flow, calendar integration and handoff to your team.",
     "Sravani",
@@ -110,12 +116,6 @@ const services = [
     "Replace scattered spreadsheets with a shared workspace. I build dashboards, APIs and access controls for each role.",
     "SETU",
     "SETU",
-  ],
-  [
-    "Forecasting",
-    "Turn historical prices into weekly forecasts. I clean the data, compare models and show how they perform on unseen weeks.",
-    "Commodity forecasts",
-    "food-commodity-price-forecasting",
   ],
 ];
 // Wheat, one-week horizon, Jun 12–Dec 4 2026. Actual and walk-forward forecast.
@@ -150,7 +150,7 @@ const wheat = [
 ];
 function ServiceVisual({ index }: { index: number }) {
   const [week, setWeek] = useState(12);
-  if (index === 1)
+  if (index === 2)
     return (
       <figure className="previewWindow">
         <figcaption>
@@ -162,7 +162,7 @@ function ServiceVisual({ index }: { index: number }) {
         />
       </figure>
     );
-  if (index === 2)
+  if (index === 0)
     return (
       <div className="chart-reader">
       <svg
@@ -248,7 +248,7 @@ function ServiceVisual({ index }: { index: number }) {
     </svg>
   );
 }
-const stops = ["entry", "sravani", "setu", "about", "services", "web-apps", "forecasting", "contact"];
+const stops = ["entry", "sravani", "setu", "about", "services", "voice-agents", "web-apps", "contact"];
 
 function Project({
   i,
@@ -1161,12 +1161,12 @@ export default function App() {
             </div>
             <div className="service-page">
             <div className="offer" key={service} aria-live="polite">
-              {service === 2 ? (
+              {service === 0 ? (
                 <div className="showcase"><ServiceVisual index={service} /></div>
               ) : (
                 <div className="showcase">
                   <ServiceVisual index={service} />
-                  <button className="preview-study" onClick={()=>setOpenStudy(service+1)}>
+                  <button className="preview-study" onClick={()=>setOpenStudy(service)}>
                     Explore {services[service][2]} case study <ArrowUpRight size={16}/>
                   </button>
                 </div>
@@ -1307,7 +1307,7 @@ export default function App() {
         </nav>
       )}
       <small className="folio" aria-hidden="true">
-        0{activeStop+1} <b/> {["Intro","Agam","Sravani","SETU","About","Voice agents","Web apps","Forecasting","Contact"][activeStop]}
+        0{activeStop+1} <b/> {["Intro","Agam","Sravani","SETU","About","Forecasting","Voice agents","Web apps","Contact"][activeStop]}
       </small>
       <div className="jump">
         <a
