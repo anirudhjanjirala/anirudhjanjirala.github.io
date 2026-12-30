@@ -273,8 +273,15 @@ function Project({
       </div>
       <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
         {i!==1 && <div className="deck" aria-hidden="true">
-          <div className="keys">{[14,14,13,13,12,9].map((count,row)=>
-            <div key={row}>{Array.from({length:count},(_,key)=><i key={key}/>)}</div>)}</div>
+          <div className="keys">{[
+            "esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ◉",
+            "~ 1 2 3 4 5 6 7 8 9 0 - = ⌫",
+            "tab Q W E R T Y U I O P [ ]",
+            "caps A S D F G H J K L ; ’ ↵",
+            "⇧ Z X C V B N M , . / ⇧",
+            "fn ctrl alt ⌘ _ ⌘ ← ↕ →",
+          ].map((row,i)=><div key={i}>{row.split(" ").map((key,j)=>
+            <i key={j}>{key==="_"?"":key}</i>)}</div>)}</div>
           <div className="trackpad"/>
         </div>}
         <button
@@ -310,7 +317,7 @@ function Project({
             decoding="async"
           />
         </button>
-        {i!==1 && <div aria-hidden="true" className="lid-back"/>}
+        {i!==1 && <><div aria-hidden="true" className="lid-back"/><div className="lid-rim" aria-hidden="true"><i/></div></>}
       </div>
       <div className="summary">
 
@@ -576,10 +583,10 @@ export default function App() {
           frame.style.clipPath = "none";
           // Follow the same hinge path in both directions, including mid-scroll reversals.
           const away = Math.abs(pos - (index + 1));
-          const sleep = index === 1 ? smooth((away-.15)/.16) : smooth((away-.095)/.37);
+          const sleep = index === 1 ? smooth((away-.15)/.16) : smooth((away-.095)/.315);
           screen.style.setProperty("--sleep",String(sleep));
           if (index!==1) {
-            const elevation=10+sleep*32;
+            const elevation=10+sleep*33;
             const angle=elevation+90*sleep;
             const hinge=(Math.max(0,Math.cos(angle*Math.PI/180))-Math.sin(elevation*Math.PI/180)-1)*50;
             screen.style.setProperty("--elevation",elevation+"deg");
@@ -599,7 +606,7 @@ export default function App() {
           screen.style.opacity = String(
             1 - smooth((Math.abs(delta) - 0.61) / 0.36),
           );
-          title.style.opacity = String(1 - titleExit);
+          title.style.opacity = String(away >= .5 ? 0 : 1 - titleExit);
           left.style.opacity = String(1 - copyExit);
           right.style.opacity = String(1 - storyExit);
           title.style.transform = `translate3d(0,${(-24 * titleExit).toFixed(2)}%,0) scale(${(1 + titleExit * .12).toFixed(3)})`;
