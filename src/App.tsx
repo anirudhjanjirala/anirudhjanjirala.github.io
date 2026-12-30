@@ -937,6 +937,7 @@ export default function App() {
   return (
     <main
       id="top"
+      onDragStart={(event) => event.preventDefault()}
       onClick={(e) => {
         const target = (e.target as Element).closest<HTMLAnchorElement>(
           'a[href^="#"]',

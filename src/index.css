@@ -3,6 +3,9 @@
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 * {
   box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 html {
   --accent: #e3421b;
@@ -587,7 +590,7 @@ small {
   --body: clamp(16px,min(1.55vw,2.55svh),28px);
   --ui: clamp(14px,1.1vw,21px);
 }
-::selection { background:#ffccad; color:#211e19; }
+img, a { -webkit-user-drag: none; }
 :focus-visible { outline: 2px solid #ae361c; outline-offset: 4px; }
 small { font-size:clamp(10px,.85vw,15px); }
 header, header nav, .logo, .cta, .jump, .work-dots, .folio, .explore, .hero-actions,
