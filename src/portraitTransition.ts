@@ -12,12 +12,11 @@ export function createPortraitTransition(scene: HTMLElement) {
   const photo = scene.querySelector<HTMLImageElement>(".journal img")!;
   const layer = scene.querySelector<HTMLElement>(".portrait-transition")!;
   const face = layer.querySelector<HTMLImageElement>(".photo-face")!;
-  const screen = layer.querySelector<HTMLImageElement>(".screen-face")!;
 
   function reset() {
     if (layer.hidden) return;
     layer.hidden = true;
-    scene.classList.remove("sharing-portrait", "opening-service", "turning-screen");
+    scene.classList.remove("sharing-portrait", "opening-service");
     scene.style.removeProperty("--unfold");
   }
 
@@ -33,9 +32,7 @@ export function createPortraitTransition(scene: HTMLElement) {
     layer.hidden = false;
     scene.classList.add("sharing-portrait");
     scene.classList.toggle("opening-service",services);
-    scene.classList.toggle("turning-screen",setu);
     face.style.objectPosition = getComputedStyle(photo).objectPosition;
-    screen.hidden = !setu;
     const style = layer.style;
 
     face.style.transform = "none";
@@ -63,32 +60,18 @@ export function createPortraitTransition(scene: HTMLElement) {
       return;
     }
 
-    const move = phase(t,.14,.855);
+    const move = setu ? phase(t,.28,.81) : phase(t,.14,.855);
     const w = mix(start.width,target.width,move);
     const h = mix(start.height,target.height,move);
-    const lift = setu ? Math.sin(move*Math.PI) : 0;
     const x = mix(start.left,target.left,move)-bounds.left;
-    const y = mix(start.top,target.top,move)-bounds.top-lift*h*.09;
+    const y = mix(start.top,target.top,move)-bounds.top;
     style.width = w+"px";
     style.height = h+"px";
     style.opacity = "1";
     face.style.opacity = "1";
-    if (setu) {
-      const angle = 90*phase(t,.235,.705);
-      // Hinge both surfaces on the same spine. One stays visible at all times.
-      const spine = (1 + Math.sin(angle * Math.PI / 180) - Math.cos(angle * Math.PI / 180)) / 2;
-      const offset = (spine - 1) * w;
-      face.style.transform = `translateX(${offset}px) rotateY(${angle-90}deg)`;
-      screen.style.transform = `translateX(${offset+w}px) rotateY(${angle}deg)`;
-      screen.style.opacity = String(1-phase(t,.63,.705));
-      face.style.opacity = String(phase(t,.235,.30));
-      style.clipPath = "none";
-      style.transform = `translate3d(${x}px,${y}px,0) perspective(1200px) rotateZ(${-5*lift}deg) scale(${1-.08*lift})`;
-      style.setProperty("--lift",String(lift));
-    } else {
-      style.transform = `translate3d(${x}px,${y}px,0)`;
-      style.clipPath = `inset(0 ${(1-phase(t,.07,.29))*100}% 0 0)`;
-    }
+    const reveal = setu ? phase(t,.04,.31) : phase(t,.07,.29);
+    style.transform = `translate3d(${x}px,${y}px,0)`;
+    style.clipPath = `inset(0 ${(1-reveal)*100}% 0 0 round ${setu ? 3 : 0}px)`;
   }
   return { render, reset };
 }

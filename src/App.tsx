@@ -922,7 +922,6 @@ export default function App() {
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">
             <img className="photo-face" src="./anirudh-portrait.jpg" alt="" />
-            <img className="screen-face" src="./setu.png" alt="" hidden />
           </div>
           <section className="frame hero">
             <div className="intro">
