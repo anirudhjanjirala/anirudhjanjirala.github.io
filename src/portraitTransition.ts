@@ -1,5 +1,6 @@
 export function waveHeight(i: number) {
-  return 10 + Math.sin(i * Math.PI / 38) ** 2 * (40 + 88 * Math.cos(i * .54) ** 2);
+  const u=(i-19)/19;
+  return 8 + 126*Math.exp(-3.6*u*u)*(.65 + .35*Math.cos(15*u));
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

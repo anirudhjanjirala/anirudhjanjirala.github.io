@@ -469,18 +469,16 @@ small {
 }
 @media (prefers-reduced-motion: no-preference) {
   .mark line {
-    animation: levels 2s ease-in-out infinite alternate;
+    animation: levels 2.8s ease-in-out infinite;
     transform-origin: center;
-  }
-  .mark line:nth-child(even) {
-    animation-delay: -1s;
   }
 }
 @keyframes levels {
-  to {
-    transform: scaleY(0.6);
-  }
+  0%,100% { transform: scaleY(1); }
+  50% { transform: scaleY(.66); }
 }
+.service-motion { position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+.exchanging .studio .showcase { opacity:var(--arrival,0); }
 .previewWindow,
 .wheat {
   width: 100%;
@@ -561,6 +559,7 @@ small {
 .portrait-transition canvas { width:100%; height:100%; }
 .drawing-wave .mark { visibility:hidden; }
 .drawing-wave .mark line { animation:none; }
+.holding-wave .mark line { animation-play-state:paused; }
 .portrait-transition img {
   position:absolute;
   inset:0;

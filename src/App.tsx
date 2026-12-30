@@ -1,3 +1,4 @@
+import { serviceMotion } from "./serviceMotion";
 import { createMailTransition } from "./mailTransition";
 
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
@@ -233,6 +234,7 @@ function ServiceVisual({ index }: { index: number }) {
         return (
           <line
             key={i}
+            style={{animationDelay: (i * .037) + "s"}}
             x1={x}
             x2={x}
             y1={160 - h}
@@ -596,6 +598,7 @@ export default function App() {
       // Start a short, self-finishing reveal on a service change. A stationary
       // scroll position must never leave two offers visible or a chart half drawn.
       const tabs = frames.map(frame=>frame.querySelectorAll<HTMLButtonElement>(".chooser button"));
+      const exchange=serviceMotion(scene);
       let servicePage = -1;
       let reveals: Animation[] = [];
       function showService(index:number) {
@@ -604,7 +607,9 @@ export default function App() {
         servicePage=index;
         for (const animation of reveals) animation.cancel();
         reveals=[];
+        exchange.reset();
         if (index<0 || previous<0) return;
+        exchange.start(previous,index);
         const page=frames[index];
         const play=(selector:string, keys:Keyframe[], duration:number, delay=0)=>{
           const element=page.querySelector(selector);
@@ -612,21 +617,10 @@ export default function App() {
             duration,delay,easing:"cubic-bezier(.2,.72,.24,1)",fill:"backwards",
           }));
         };
-        const unveil=[{opacity:.15,clipPath:"inset(0 0 88% 0)"},{opacity:1,clipPath:"inset(0)"}];
-        play(".offer h2",[{opacity:.3,filter:"blur(5px)"},{opacity:1,filter:"blur(0)"}],330);
-        play(".offer p",[{opacity:.25},{opacity:1}],310,50);
-        play(".actions",[{opacity:0},{opacity:1}],260,110);
-        play(".preview-study",[{opacity:0},{opacity:1}],280,180);
-        if (index===5) {
-          play(".mark",[{clipPath:"inset(0 48%)"},{clipPath:"inset(0 0%)"}],530);
-        } else if (index===6) {
-          play(".previewWindow",unveil,510);
-        } else {
-          play(".chart-reader",[{opacity:.4},{opacity:1}],300);
-          const trace=[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0)"}];
-          play(".wheat polyline:first-of-type",trace,620);
-          play(".wheat polyline:last-of-type",trace,680,110);
-        }
+        play(".offer h2",[{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 -10% 0)"}],410);
+        play(".offer p",[{opacity:.25},{opacity:1}],350,65);
+        play(".actions",[{opacity:0},{opacity:1}],260,145);
+        play(".preview-study",[{opacity:0},{opacity:1}],240,520);
       }
       const portrait = createPortraitTransition(scene);
       const sun = scene.querySelector<HTMLElement>(".sun")!;
@@ -868,6 +862,7 @@ export default function App() {
         },onComplete:()=>{window.scrollTo(0,positions[to]);flight=undefined;draw(to)}});
         return true;
       };
+      window.addEventListener("resize",exchange.reset);
       window.addEventListener("wheel",cancelFlight,{passive:true});
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
@@ -878,6 +873,7 @@ export default function App() {
         portrait.reset();
         flight?.kill();
         fly.current=null;
+        window.removeEventListener("resize",exchange.reset);
         window.removeEventListener("wheel",cancelFlight);
         window.removeEventListener("touchstart",cancelFlight);
         window.removeEventListener("resize", preserveView);
@@ -993,6 +989,7 @@ export default function App() {
         ))}
         <div className="scene">
           <span className="travelling-dot" aria-hidden="true" />
+          <canvas className="service-motion" hidden aria-hidden="true" />
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">
             <canvas hidden />
