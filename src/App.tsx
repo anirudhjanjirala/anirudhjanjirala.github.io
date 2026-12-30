@@ -258,7 +258,6 @@ function Project({
   onOpenStudy: (index: number) => void;
 }) {
   const [name, type, desc, stack, repo] = projects[i];
-  const [awake,setAwake]=useState(true);
   const [clock,setClock]=useState(new Date());
   useEffect(()=>{
     if(i!==1)return;
@@ -272,7 +271,7 @@ function Project({
         <h2>{name}<span className={i===2 ? "period" : undefined}>.</span></h2>
         <em>{type}</em>
       </div>
-      <div className={"device " + (i === 1 ? "mobile" : "laptop") + (awake ? "" : " sleeping")}>
+      <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
         <button
           type="button"
           className="device-btn"
@@ -288,8 +287,8 @@ function Project({
             device.style.removeProperty("--tilt-x");
             device.style.removeProperty("--tilt-y");
           }}
-          aria-label={awake ? "Read " + name + " case study" : "Wake " + name}
-          onClick={() => awake ? onOpenStudy(i) : setAwake(true)}
+          aria-label={"Read " + name + " case study"}
+          onClick={() => onOpenStudy(i)}
         >
           {i===1 && <span className="always-on" aria-hidden="true"><strong>{clock.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</strong><span>{clock.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</span></span>}
           {i===1 && <span className="call-ui" aria-hidden="true">
@@ -306,7 +305,6 @@ function Project({
             decoding="async"
           />
         </button>
-        <button className="power-control" aria-pressed={awake} onClick={()=>setAwake(!awake)}>{i===1 ? awake ? "Screen off" : "Screen on" : awake ? "Close laptop" : "Open laptop"}</button>
       </div>
       <div className="summary">
 
@@ -535,6 +533,7 @@ export default function App() {
         shots.forEach(({ screen, title, left, right }) => {
           screen.style.transform = "";
           screen.style.opacity = "";
+          screen.style.removeProperty("--sleep");
           title.style.transform = "";
           title.style.opacity = "";
           left.style.transform = "";
@@ -569,6 +568,10 @@ export default function App() {
           frame.style.transform = "none";
           frame.style.opacity = "1";
           frame.style.clipPath = "none";
+          // Follow the same hinge path in both directions, including mid-scroll reversals.
+          const away = Math.abs(pos - (index + 1));
+          const sleep = index === 1 ? smooth((away-.15)/.16) : smooth((away-.095)/.37);
+          screen.style.setProperty("--sleep",String(sleep));
           const offset = delta * side;
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);

@@ -1041,20 +1041,21 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   .device-btn,.contact a[href^="mailto"] {cursor:pointer}
 }
 
-/* Hardware controls stay outside the animated screen. */
-.power-control {position:absolute;top:calc(100% + 22px);left:50%;translate:-50%;font:500 11px "IBM Plex Mono";white-space:nowrap;padding:8px 12px;border-radius:24px;background:var(--paper);color:var(--black);border:1px solid #1d1c1930;z-index:5}
-.laptop .device-btn {transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
-.laptop.sleeping .device-btn {transform:perspective(900px) rotateX(-87deg);filter:brightness(.15)}
-.laptop.sleeping {background:transparent;box-shadow:none}
-.always-on {display:none}
-.mobile.sleeping .call-ui {visibility:hidden}
-.mobile.sleeping .always-on {display:flex;position:absolute;inset:3%;border-radius:inherit;background:#050607;color:#c5c8ca;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:2}
+/* Keep the keyboard base fixed while the entire display pivots. */
+.project .laptop {background:transparent;box-shadow:none}
+.laptop .device-btn {
+  border-radius:inherit;background:#101113;
+  box-shadow:0 0 0 1px #333,0 0 0 2px #b9babe,0 0 0 3px #525355;
+  transform-origin:50% 100%;
+  transform:perspective(800cqw) rotateX(calc(-89deg * var(--sleep,0)));
+}
+.laptop .device-btn img {opacity:calc(1 - var(--sleep,0))}
+.mobile .always-on {display:flex;position:absolute;inset:2.65%;border-radius:17.4% / 8.47%;background:#050607;color:#c5c8ca;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:2;opacity:var(--sleep,0)}
 .always-on strong {font-size:17cqw;font-weight:400;letter-spacing:-.06em}
 .always-on span {font-size:4.6cqw}
-.mobile.sleeping .device-btn:before,.mobile.sleeping .device-btn:after {z-index:3}
+.mobile .device-btn:before,.mobile .device-btn:after {z-index:3}
 @media(pointer:fine) and (prefers-reduced-motion:no-preference){
 .guide:not([hidden]) {mix-blend-mode:difference;border-color:white}
 .guide[data-mode=link] {background:white}
 .guide:is([data-mode=Read],[data-mode=Email]) {background:white;color:black}
 }
-@media(prefers-reduced-motion:reduce){.laptop .device-btn {transition:none}}
