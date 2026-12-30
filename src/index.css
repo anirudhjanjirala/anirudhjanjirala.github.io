@@ -580,7 +580,8 @@ small {
 }
 .sharing-portrait .journal img { opacity: 0; }
 .portrait-transition canvas { width:100%; height:100%; }
-.sharing-portrait .mark { opacity:var(--wave-opacity,1); }
+.drawing-wave .mark { visibility:hidden; }
+.drawing-wave .mark line { animation:none; }
 .portrait-transition img {
   position:absolute;
   inset:0;
@@ -927,12 +928,12 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   background:linear-gradient(90deg,#494a4e,#97999e 7%,#c4c6cb 50%,#898b90 94%,#47484a);
 }
 .project .mobile {
-  border-radius:17% / 8.5%;
+  border-radius:19% / 9.5%;
   background:linear-gradient(115deg,#e9e8e5,#484747 12%,#ddd 35%,#777 65%,#f8f8f7 87%,#535354);
   box-shadow:0 0 0 1px #444, inset 0 0 0 1px #ddd,2px 3px 4px #1112;
 }
 .mobile .device-btn { padding:4%; border-radius:inherit; background:#090a0b; box-shadow:inset 0 0 0 1.2cqw #bcbcb9; }
-.mobile img { aspect-ratio:9/18.8; object-fit:contain; background:#0b181e; border-radius:14% / 7%; }
+.mobile img { aspect-ratio:9/18.8; object-fit:contain; background:#0b181e; border-radius:16% / 7.65%; }
 .mobile .device-btn:before {
   top:7cqw; width:28%; height:7cqw; border-radius:99px;
   background:radial-gradient(circle at 85% 50%,#334458 1%,#091323 5%,transparent 9%),black;
@@ -943,11 +944,11 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   border-radius:99px; background:#fffd;
 }
 .mobile:before,.mobile:after {
-  content:""; position:absolute; top:30%; left:-1.1cqw; width:1.4cqw; height:9%;
+  content:""; position:absolute; top:31%; left:-1.15cqw; width:1.15cqw; height:7%;
   background:linear-gradient(#eee,#67676a 7%,#999 90%,#444); border-radius:2px;
-  box-shadow:0 21cqw #8b8b8c;
+  box-shadow:0 19cqw #77787b;
 }
-.mobile:after { left:auto; right:-1.1cqw; height:14%; top:34%; box-shadow:none; }
+.mobile:after { left:auto; right:-1.15cqw; height:12%; top:34%; box-shadow:none; }
 .reading .studio { background:transparent; }
 .reading .studio[inert] :is(.chooser,.switcher,.offer > div:last-child,.preview-study,.chart-reader input,.chart-reader output) {
   visibility:hidden;
@@ -994,46 +995,3 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .scene.forming-mail .previewWindow img,
 .scene.forming-mail .wheat polyline { opacity:0; }
 .scene.forming-mail .envelope .letter { transform:none; }
-
-/* The viewfinder is confined to the SETU / About interval. */
-.focus-window, .focus-shot .photo-face { display:none; }
-.focus-shot .focus-window {
-  display:block;
-  position:absolute;
-  inset:0;
-  overflow:hidden;
-  background:var(--paper);
-}
-.focus-window img { inset:50% auto auto 50%; }
-.focus-window .focus-ui {
-  width:var(--ui-width);
-  height:var(--ui-height);
-  translate:-50% -50%;
-  object-position:top;
-  filter:blur(calc(5px * var(--focus)));
-}
-.focus-window .focus-portrait {
-  width:var(--photo-width);
-  height:var(--photo-height);
-  translate:-50% var(--photo-top);
-  object-position:var(--crop);
-  opacity:var(--focus);
-  filter:grayscale(1) blur(calc(5px * (1 - var(--focus))));
-}
-.focus-shot .portrait-transition::after {
-  content:"";
-  position:absolute;
-  inset:-7px;
-  opacity:var(--marks);
-  --line:linear-gradient(var(--accent) 0 0);
-  background:
-    var(--line) top left, var(--line) top right,
-    var(--line) bottom left, var(--line) bottom right,
-    var(--line) top left, var(--line) top right,
-    var(--line) bottom left, var(--line) bottom right;
-  background-repeat:no-repeat;
-  background-size:13px 2px,13px 2px,13px 2px,13px 2px,
-                  2px 13px,2px 13px,2px 13px,2px 13px;
-}
-.focus-shot .journal img { opacity:var(--ready); }
-.focus-shot .journal figcaption { opacity:var(--settled); }
