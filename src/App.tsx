@@ -322,7 +322,7 @@ function Project({
             <span className="call-actions"><span>Decline</span><span>Answer</span></span>
           </span>}
           <img
-            src={["./agam.png", "./voice.png", "./setu.png"][i]}
+            src={["./agam-terminal.svg", "./voice.png", "./setu.png"][i]}
             alt={name + (i === 2 ? " dashboard with sample data" : " interface")}
             decoding="async"
           />

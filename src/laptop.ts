@@ -170,7 +170,11 @@ export function mountLaptop(host:HTMLElement,side:number){
   const glass=new T.MeshStandardMaterial({color:0x08090b,roughness:.33,metalness:.32,envMapIntensity:.12});
   shell(lid,31.74,20.43,.075,.03,glass).position.set(0,10.285,.21);
   const img=host.querySelector("img")!;
-  const texture=new T.Texture(img);
+  const panelImage=document.createElement("canvas");
+  panelImage.width=img.naturalWidth;
+  panelImage.height=img.naturalHeight;
+  panelImage.getContext("2d")!.drawImage(img,0,0,panelImage.width,panelImage.height);
+  const texture=new T.CanvasTexture(panelImage);
   texture.needsUpdate=true;
   // Match the active area to the inner radius of the glass. The complete
   // original screenshot remains available in the case study.
@@ -183,7 +187,7 @@ export function mountLaptop(host:HTMLElement,side:number){
   outline.absarc(r,r,r,Math.PI,Math.PI*1.5,false);
   const panel=new T.ShapeGeometry(outline,20);
   const uv=panel.attributes.uv;
-  const crop=side===1 ? .593 : 1;
+  const crop=1;
   const fraction=crop*h/w*img.naturalWidth/img.naturalHeight;
   for(let i=0;i<uv.count;i++){
     uv.setXY(i,uv.getX(i)/w*crop,1-(1-uv.getY(i)/h)*fraction);
