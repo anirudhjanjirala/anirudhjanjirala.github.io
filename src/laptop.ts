@@ -47,13 +47,13 @@ export function mountLaptop(host:HTMLElement,side:number){
   const surface=new T.DataTexture(pixels,n,n);
   surface.generateMipmaps=true;surface.minFilter=T.LinearMipmapLinearFilter;
   surface.magFilter=T.LinearFilter;surface.needsUpdate=true;
-  const metal=new T.MeshStandardMaterial({color:0xb9bec4,metalness:.82,roughness:.48,roughnessMap:surface});
+  const metal=new T.MeshStandardMaterial({color:0xb2b6bc,metalness:.82,roughness:.57,roughnessMap:surface});
   const grainMap=new T.DataTexture(Uint8Array.from({length:n*n},(_,i)=>pixels[4*i+2]),n,n,T.RedFormat);
   grainMap.generateMipmaps=true;grainMap.minFilter=T.LinearMipmapLinearFilter;
   grainMap.magFilter=T.LinearFilter;grainMap.needsUpdate=true;
   metal.bumpMap=grainMap;metal.bumpScale=.003;
   const chassis=metal.clone();chassis.aoMap=surface;
-  const dark=new T.MeshStandardMaterial({color:0x202125,roughness:.49,metalness:.14});
+  const dark=new T.MeshStandardMaterial({color:0x121316,roughness:.65,metalness:.14});
   const edge=new T.MeshStandardMaterial({color:0x676b71,roughness:.38,metalness:.72});
   // A soft contact shadow follows the rounded footprint of the chassis.
   const floor=new T.Mesh(new T.PlaneGeometry(46,34),new T.ShaderMaterial({
@@ -84,8 +84,8 @@ export function mountLaptop(host:HTMLElement,side:number){
             vec2 d=vec2(0.,float(i)*.002);
             col+=.08*(texture2D(tDiffuse,uv+d)+texture2D(tDiffuse,uv-d));
           }
-          float fade=1.-smoothstep(10.,18.,abs(plane.y));
-          gl_FragColor=vec4(col.rgb,.17*fade*col.a);
+          float fade=1.-smoothstep(0.,3.8,length(max(abs(plane)-vec2(15.7,10.2),0.)));
+          gl_FragColor=vec4(col.rgb,.085*fade*col.a);
           #include <colorspace_fragment>
         }`
     }
@@ -100,14 +100,36 @@ export function mountLaptop(host:HTMLElement,side:number){
     mesh.position.set(x,y,z);parent.add(mesh);return mesh;
   }
   // Dimensions in centimetres. The hinge runs along the rear of the chassis.
-  block(scene,32,1.05,21,.49,0,-.55,0,chassis);
-  block(scene,31.62,.18,20.62,.085,0,-1,0,edge);
-  block(scene,5,.18,.18,.08,0,-.13,10.43,edge);
+  // The plan radius and the bevel have independent dimensions.
+  function shell(parent:T.Object3D,w:number,h:number,depth:number,bevel:number,material:T.Material){
+    const x=w/2-bevel,y=h/2-bevel,r=1.05-bevel;
+    const outline=new T.Shape();
+    outline.moveTo(-x+r,-y);
+    outline.lineTo(x-r,-y);outline.absarc(x-r,-y+r,r,-Math.PI/2,0,false);
+    outline.lineTo(x,y-r);outline.absarc(x-r,y-r,r,0,Math.PI/2,false);
+    outline.lineTo(-x+r,y);outline.absarc(-x+r,y-r,r,Math.PI/2,Math.PI,false);
+    outline.lineTo(-x,-y+r);outline.absarc(-x+r,-y+r,r,Math.PI,1.5*Math.PI,false);
+    const geo=new T.ExtrudeGeometry(outline,{depth:depth-2*bevel,curveSegments:16,bevelSegments:8,bevelSize:bevel,bevelThickness:bevel});
+    geo.center();
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++)geo.attributes.uv.setXY(i,pos.getX(i)/w+.5,pos.getY(i)/h+.5);
+    const part=new T.Mesh(geo,material);
+    part.castShadow=part.receiveShadow=true;parent.add(part);
+    return part;
+  }
+  const base=shell(scene,32,21,1.04,.19,chassis);
+  base.rotation.x=-Math.PI/2;base.position.y=-.545;
+  const underside=shell(scene,31.7,20.7,.15,.065,edge);
+  underside.rotation.x=-Math.PI/2;underside.position.y=-1.03;
+  block(scene,5.4,.16,.16,.075,0,-.19,10.44,edge);
+  const barrel=new T.Mesh(new T.CylinderGeometry(.43,.43,29.8,64),dark);
+  barrel.rotation.z=Math.PI/2;barrel.position.set(0,.16,-10.05);
+  barrel.castShadow=true;scene.add(barrel);
   block(scene,26.6,.12,10.6,.055,0,0,-3.65,edge);
   block(scene,12.8,.09,7.6,.04,0,0,6,edge);
   block(scene,12.69,.1,7.48,.045,0,.005,6,metal);
   for(const s of [-1,1]){
-    block(scene,5,.64,.85,.2,11*s,.25,-10,dark);
+    block(scene,2.4,.55,.88,.16,13*s,.16,-10.04,edge);
     for(const z of [-7,-5,3])block(scene,.08,.34,1.14,.04,s*15.99,-.51,z,dark);
   }
   const grille=new T.InstancedMesh(new T.CircleGeometry(.042,8),dark,600);
@@ -143,16 +165,20 @@ export function mountLaptop(host:HTMLElement,side:number){
     obj.position.set(x,y,z);parent.add(obj);return obj;
   }
   decal(scene,new T.CanvasTexture(labels),26.6,10.6,0,.18,-3.65).rotation.x=-Math.PI/2;
-  lid.position.set(0,.46,-10.38);
-  block(lid,32,20.88,.45,.21,0,10.44,0,metal);
-  block(lid,31.74,20.59,.08,.04,0,10.44,.21,dark);
+  lid.position.set(0,.46,-10.16);
+  shell(lid,31.88,20.57,.42,.135,metal).position.y=10.285;
+  shell(lid,31.65,20.36,.075,.03,dark).position.set(0,10.285,.21);
   const img=host.querySelector("img")!;
   const texture=new T.Texture(img);
   texture.needsUpdate=true;
   texture.repeat.y=Math.min(1,img.naturalWidth/img.naturalHeight/1.57);
   texture.offset.y=1-texture.repeat.y;
-  const display=decal(lid,texture,31.1,19.7,0,10.51,.29);
-  block(lid,.19,.19,.06,.03,0,20.54,.26,edge);
+  const display=decal(lid,texture,30.87,19.34,0,10.32,.29);
+  display.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",
+      T.ShaderChunk.map_fragment.replace("texture2D( map, vMapUv )","texture2D( map, vMapUv, -0.45 )"));
+  };
+  block(lid,.19,.19,.06,.03,0,20.18,.26,edge);
   let disposed=false,last=-1;
   const stamp=document.createElement("canvas");stamp.width=440;stamp.height=320;
   const ink=stamp.getContext("2d")!;
@@ -161,7 +187,7 @@ export function mountLaptop(host:HTMLElement,side:number){
   ink.fill(new Path2D("M69 21h14l-5 24c-2.1 10.1-8.3 15-18.5 15H49l-1.8-12H59c3 0 5-1.7 5.7-5.2L69 21Z"));
   ink.beginPath();ink.arc(78,10,7.5,0,Math.PI*2);ink.fill();
   const logo=new T.CanvasTexture(stamp);
-  const badge=decal(lid,logo,4,2.9,0,10.44,-.28);
+  const badge=decal(lid,logo,4,2.9,0,10.285,-.24);
   badge.rotation.y=Math.PI;badge.rotation.z=Math.PI;
   function render(force=false){
     const p=Number(host.style.getPropertyValue("--sleep"));
@@ -179,7 +205,7 @@ export function mountLaptop(host:HTMLElement,side:number){
     renderer.render(scene,camera);
   }
   const resize=()=>{
-    const width=Math.min(compact?900:1600,Math.max(560,Math.round(host.clientWidth*2)));
+    const width=Math.min(compact?1100:2048,Math.max(720,Math.round(host.clientWidth*2.8)));
     renderer.setSize(width,Math.round(width*.8),false);render(true);
   };
   resize();host.querySelector("button")!.append(canvas);host.classList.add("solid");
