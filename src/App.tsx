@@ -258,6 +258,16 @@ function Project({
   onOpenStudy: (index: number) => void;
 }) {
   const [name, type, desc, stack, repo] = projects[i];
+  const hardware=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const node=hardware.current;
+    if(!node||i===1)return;
+    let gone=false,release:(()=>void)|undefined;
+    Promise.all([import("./laptop"),node.querySelector("img")!.decode()]).then(([model])=>{
+      if(!gone)release=model.mountLaptop(node,i===0?1:-1);
+    }).catch(()=>{/* Keep the CSS laptop if WebGL is unavailable. */});
+    return ()=>{gone=true;release?.()};
+  },[i]);
   const [clock,setClock]=useState(new Date());
   useEffect(()=>{
     if(i!==1)return;
@@ -271,7 +281,7 @@ function Project({
         <h2>{name}<span className={i===2 ? "period" : undefined}>.</span></h2>
         <em>{type}</em>
       </div>
-      <div className={"device " + (i === 1 ? "mobile" : "laptop")}>
+      <div ref={hardware} className={"device " + (i === 1 ? "mobile" : "laptop")}>
         {i!==1 && <div className="deck" aria-hidden="true">
           <div className="keys">{[
             "esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ◉",

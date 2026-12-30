@@ -1092,3 +1092,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 .guide[data-mode=link] {background:white}
 .guide:is([data-mode=Read],[data-mode=Email]) {background:white;color:black}
 }
+.laptop.solid :is(.deck,.lid-back,.lid-rim),.laptop.solid .device-btn:before {display:none}
+.project .solid .device-btn {background:none;box-shadow:none;transform:none}
+.project .solid .device-btn img {opacity:0}
+.solid canvas {position:absolute;width:116%;height:auto;left:-8%;top:50%;translate:0 -50%;filter:drop-shadow(0 .9cqw .8cqw #26221b33);pointer-events:none}
