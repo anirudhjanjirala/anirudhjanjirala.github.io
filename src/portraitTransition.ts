@@ -11,6 +11,7 @@ function phase(t: number, start: number, end: number) {
 
 export function createPortraitTransition(scene: HTMLElement) {
   const photo = scene.querySelector<HTMLImageElement>(".journal img")!;
+  const figure = photo.closest("figure")!;
   const layer = scene.querySelector<HTMLElement>(".portrait-transition")!;
   const face = layer.querySelector<HTMLImageElement>(".photo-face")!;
 
@@ -18,6 +19,8 @@ export function createPortraitTransition(scene: HTMLElement) {
   const ctx = canvas.getContext("2d");
   function hideWave() {
     if (canvas.hidden) return;
+    figure.style.removeProperty("clip-path");
+    figure.style.removeProperty("--caption-ink");
     canvas.hidden = true;
     canvas.width = canvas.height = 0;
     face.hidden = false;
@@ -34,6 +37,11 @@ export function createPortraitTransition(scene: HTMLElement) {
       canvas.width = width;
       canvas.height = height;
     }
+    if (canvas.hidden) {
+      for (const path of figure.querySelectorAll(".ink-name path")) {
+        for (const animation of path.getAnimations()) animation.finish();
+      }
+    }
     canvas.hidden = false;
     face.hidden = true;
     layer.style.cssText = "";
@@ -46,6 +54,11 @@ export function createPortraitTransition(scene: HTMLElement) {
       ctx.restore();
       return;
     }
+    // Clip the original figure so the signature and caption keep their exact
+    // type, placement and handwriting while the portrait turns into bars.
+    const ink = phase(t, .19, .54);
+    const strips:string[]=[];
+    const extra = Math.max(0,figure.getBoundingClientRect().height-target.h);
     const shape = new Path2D();
     // SVG viewBox uses meet alignment, including on short landscape screens.
     const unit = Math.min(other.w / 420, other.h / 320);
@@ -58,18 +71,17 @@ export function createPortraitTransition(scene: HTMLElement) {
       const y = mix(target.y + target.h / 2, cy, p);
       const w = mix(step + .6, 7 * unit, p);
       const h = mix(target.h, (2 * waveHeight(i) + 7) * unit, p);
+      if (ink < 1) {
+        const left=x-w/2-target.x, top=y-h/2-target.y;
+        strips.push(`M${left} ${top}h${w}v${h}h${-w}Z`);
+      }
       shape.roundRect(x - w / 2, y - h / 2, w, h, p * w / 2);
     }
+    // Wide layouts place the caption below the image. Keep that line intact.
+    if (extra>1) strips.push(`M0 ${target.h}h${target.w}v${extra}h${-target.w}Z`);
+    figure.style.clipPath=ink<1 ? `path("${strips.join("")}")` : "inset(50%)";
+    figure.style.setProperty("--caption-ink",String(extra>1 ? 1-ink : 1));
     ctx.clip(shape);
-    const ink = phase(t, .19, .54);
-    if (ink < 1) {
-      const scale = Math.max(target.w / photo.naturalWidth, target.h / photo.naturalHeight);
-      const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
-      const focus = parseFloat(getComputedStyle(photo).objectPosition.split(" ")[1]) / 100;
-      ctx.filter = "grayscale(1)";
-      ctx.drawImage(photo, target.x + (target.w - w) / 2, target.y + (target.h - h) * focus, w, h);
-      ctx.filter = "none";
-    }
     if (ink) {
       ctx.fillStyle = getComputedStyle(scene).getPropertyValue("--accent").trim();
       ctx.globalAlpha = ink;

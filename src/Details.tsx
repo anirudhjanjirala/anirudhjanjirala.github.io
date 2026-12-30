@@ -92,7 +92,7 @@ export function Details({active}:{active:number}){
   },[active,tilt]);
   return <>
     <span className="guide" hidden aria-hidden="true"/>
-    <span hidden data-signing={active===4?"yes":"no"}/>
+    <span hidden data-signing={active>=4?"yes":"no"}/>
     {active===0 && "DeviceOrientationEvent" in window && <button className="tilt-switch" aria-pressed={tilt} disabled={denied} onClick={enable}>{denied?"Tilt unavailable":tilt?"Tilt on":"Enable tilt"}</button>}
   </>;
 }

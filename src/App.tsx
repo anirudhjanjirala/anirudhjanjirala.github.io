@@ -698,6 +698,8 @@ export default function App() {
           const serviceFade = entering ? smooth((t - .31) / .33) : 1 - smooth((t - .09) / .24);
           const opacity =
             services && !source?.classList.contains("mark") ? serviceFade : shared ? fade : 1;
+          const waveSource = !entering && services && source?.classList.contains("mark");
+          if (waveSource) el.style.setProperty("--notes-fade", String(opacity));
           el.style.opacity = String(opacity);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
         });
@@ -712,6 +714,7 @@ export default function App() {
           contact.style.setProperty("--read", String(smooth((t - .55) / .29)));
         }
         portrait.render(source, t, services);
+        if (scene.classList.contains("drawing-wave")) frames[4].style.opacity="1";
       }
       let prior = -1;
       function draw(pos: number) {
