@@ -1,3 +1,4 @@
+import { createServiceTransition } from "./serviceTransition";
 import { createMailTransition } from "./mailTransition";
 
 import { createPortraitTransition, waveHeight } from "./portraitTransition";
@@ -571,6 +572,7 @@ export default function App() {
         });
       }
 
+      const drawService = createServiceTransition(scene);
       const portrait = createPortraitTransition(scene);
       const sun = scene.querySelector<HTMLElement>(".sun")!;
       const envelope = scene.querySelector<HTMLElement>(".envelope")!;
@@ -602,13 +604,21 @@ export default function App() {
         } else clearLetter();
         if (from === 0) frames[0].style.removeProperty("--leave");
         const services = to >= 5 && to <= 7 && from === 4;
-        const source = services ? frames[to].querySelector(".mark, .previewWindow, .wheat")
+        const turning = from === 3 && to === 4;
+        const source = turning ? null : services ? frames[to].querySelector(".mark, .previewWindow, .wheat")
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
         const shared = !!source || mailing;
-        // Keep both pages still. Move only the seam between them.
-        const reveal = smooth((t - .28) / .44);
-        scene.classList.toggle("reading", reading && reveal > 0 && reveal < 1);
-
+        const reveal = smooth((t - .12) / .76);
+        drawService(from,to,reading?reveal:0);
+        scene.classList.toggle("turning",turning && reveal>0 && reveal<1);
+        const fold = 4*reveal*(1-reveal);
+        const edge = (1-reveal)*100;
+        if (turning) {
+          scene.style.setProperty("--edge",edge+"%");
+          scene.style.setProperty("--bend",fold*9+"vw");
+          scene.style.setProperty("--shade",String(fold));
+          scene.style.setProperty("--slant",Math.atan(-.18*fold*vw/vh)+"rad");
+        }
         frames.forEach((el, i) => {
           const entering = i === to;
           const visible = (i === from && t < 1) || (entering && t > 0);
@@ -619,19 +629,26 @@ export default function App() {
           el.style.clipPath = "none";
           if (reading) {
             el.inert = entering !== (t >= .5);
-            el.style.opacity = "1";
+            el.style.opacity = (entering ? reveal === 0 : reveal === 1) ? "0" : "1";
             el.style.transform = "none";
-            el.style.setProperty("--cut", entering
-              ? "inset(" + (1-reveal)*100 + "% 0 0)"
-              : "inset(0 0 " + reveal*100 + "%)");
+            const text = entering ? smooth((reveal-.5)/.21) : 1-smooth((reveal-.29)/.21);
+            el.style.setProperty("--copy",String(el.inert ? 0 : .82+.18*text));
+            el.style.setProperty("--rise",((entering?1:-1)*(1-text)*.8)+"em");
+            return;
+          }
+          if (turning) {
+            el.inert = entering !== (t>=.5);
+            el.style.opacity = "1";
+            el.style.zIndex = entering ? "1" : "2";
+            el.style.transform = entering ? `translate3d(${12*(1-reveal)}%,0,0)` : "none";
+            if (!entering) el.style.clipPath = `polygon(0 0,${edge+9*fold}% 0,${edge-9*fold}% 100%,0 100%)`;
             return;
           }
           const fade = mailing
             ? entering ? smooth((t - .2) / .24) : 1 - smooth((t - .12) / .28)
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
           const serviceFade = entering ? smooth((t - .31) / .33) : 1 - smooth((t - .09) / .24);
-          const portraitFade = entering ? smooth((t - .56) / .34) : 1 - smooth((t - .205) / .22);
-          const opacity = from === 3 && to === 4 ? portraitFade :
+          const opacity =
             services && !source?.classList.contains("mark") ? serviceFade : shared ? fade : 1;
           el.style.opacity = String(opacity);
           el.style.transform = shared ? "none" : `translate3d(0, ${100 * (entering ? 1-t : -t)}%, 0)`;
@@ -664,7 +681,7 @@ export default function App() {
           prior=active;
           return;
         }
-        scene.classList.remove("reading");
+        scene.classList.remove("reading","turning");
         clearLetter();
         portrait.reset();
         if (pos >= 1 && pos <= 3) {
@@ -774,12 +791,13 @@ export default function App() {
           Math.abs(window.scrollY - positions[from]) < 3;
         const portraitLink = (from === 4 || to === 4) && Math.min(from,to) >= 1 && Math.max(from,to) <= 7
           && Math.abs(window.scrollY - positions[from]) < 3;
-        if (!portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
+        const serviceLink = Math.min(from,to)>=5 && Math.max(from,to)<=7 && Math.abs(window.scrollY-positions[from])<3;
+        if (!serviceLink && !portraitLink && !mailLink && Math.min(from, to) >= 3 && Math.abs(from - to) === 1) return false;
         leaveTracking();
         gate.style.visibility="hidden";
 
         const state={t:0};
-        flight=gsap.to(state,{t:1,duration:mailLink || portraitLink ? 1.1 : .78,ease:mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
+        flight=gsap.to(state,{t:1,duration:serviceLink ? 1.25 : mailLink || portraitLink ? 1.1 : .78,ease:serviceLink || mailLink || portraitLink ? "none" : "power2.inOut",onUpdate:()=>{
           const t=state.t;
 
           const active=t<.5?from:to;
@@ -793,7 +811,7 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         cancelAnimationFrame(resizeFrame);
-        scene.classList.remove("reading");
+        scene.classList.remove("reading","turning");
         clearLetter();
         portrait.reset();
         flight?.kill();
@@ -912,6 +930,10 @@ export default function App() {
           />
         ))}
         <div className="scene">
+          <svg className="service-ink" aria-hidden="true">
+            {Array.from({length:39},(_,i)=><line key={i}/>)}
+            <path fill="none" strokeWidth="3"/>
+          </svg>
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">
             <canvas hidden />

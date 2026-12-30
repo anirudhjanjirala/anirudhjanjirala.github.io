@@ -77,26 +77,6 @@ export function createPortraitTransition(scene: HTMLElement) {
     ctx.restore();
   }
 
-  // Develop the portrait inside the laptop, then carry the same print
-  // into About. Keep its crop constant as it leaves the screen.
-  function liftPortrait(t: number, bounds: DOMRect, start: DOMRect, target: DOMRect) {
-    const reveal = phase(t,.025,.245);
-    const move = phase(t,.23,.88);
-    const lift = 4 * move * (1-move);
-    const scale = mix(Math.min(start.height/target.height,start.width/target.width),1,move);
-    const x = mix(start.left+start.width/2,target.left+target.width/2,move);
-    const y = mix(start.top+start.height/2,target.top+target.height/2,move);
-    const style = layer.style;
-    style.width = target.width+"px";
-    style.height = target.height+"px";
-    style.transform = `translate3d(${x-bounds.left-target.width/2}px,${y-bounds.top-target.height/2-lift*target.height*.065}px,0) perspective(1200px) rotateY(${lift*9}deg) scale(${scale})`;
-    style.clipPath = `inset(0 ${50*(1-reveal)}%)`;
-    style.opacity = "1";
-    face.style.objectPosition = getComputedStyle(photo).objectPosition;
-    face.style.transform = "none";
-    face.style.opacity = "1";
-  }
-
   function reset() {
     hideWave();
     if (layer.hidden) return;
@@ -113,7 +93,7 @@ export function createPortraitTransition(scene: HTMLElement) {
     const bounds = scene.getBoundingClientRect();
     const target = photo.getBoundingClientRect();
     const start = source.getBoundingClientRect();
-    const setu = !services && !!source.closest(".item2");
+
     layer.hidden = false;
     scene.classList.add("sharing-portrait");
     const toWave = services && source.classList.contains("mark") && !!ctx;
@@ -123,10 +103,6 @@ export function createPortraitTransition(scene: HTMLElement) {
       return;
     }
     hideWave();
-    if (setu) {
-      liftPortrait(t,bounds,start,target);
-      return;
-    }
     face.style.objectPosition = getComputedStyle(photo).objectPosition;
     const style = layer.style;
 
