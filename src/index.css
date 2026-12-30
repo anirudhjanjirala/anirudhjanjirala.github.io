@@ -943,7 +943,8 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
   inset:0;
   pointer-events:none;
   z-index:-1;
-  opacity:calc(1 - var(--depart,0));
+  opacity:calc(.72 * (1 - var(--depart,0)));
+  translate:var(--parallax,0%) 0;
   scale:calc(1 + .32 * var(--depart,0));
 }
 .project .device { isolation:isolate; }

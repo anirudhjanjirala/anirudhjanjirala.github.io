@@ -520,6 +520,7 @@ export default function App() {
         strip.style.opacity = "0";
         shots.forEach(({ screen, title, left, right }) => {
           screen.style.removeProperty("--depart");
+          screen.style.removeProperty("--parallax");
           screen.style.transform = "";
           screen.style.opacity = "";
           title.style.transform = "";
@@ -543,6 +544,8 @@ export default function App() {
           ? smooth((u - 0.2) / 0.6)
           : smooth((u - 0.25) / 0.5);
         const copyExit = smooth((distance - 0.045) / 0.155);
+        const titleExit = smooth((distance - .065) / .17);
+        const storyExit = smooth((distance - .025) / .14);
         const narrow = portrait;
         const camera = segment + travel;
         strip.style.opacity = String(copyExit);
@@ -572,6 +575,7 @@ export default function App() {
           frame.style.clipPath = "none";
           screen.style.setProperty("--depart", String(copyExit));
           const offset = delta * side;
+          screen.style.setProperty("--parallax", (side * (1 - 2 * u) * close * 12) + "%");
           const pitch = side * close * (4 + 4 * Math.cos(u * Math.PI));
           const yaw = close * (side * (1 - 2 * u) * 23 - offset * 19);
           const roll = side * close * (1 - 2 * u) * 5 + climb * delta * 17;
@@ -584,14 +588,12 @@ export default function App() {
           screen.style.opacity = String(
             1 - smooth((Math.abs(delta) - 0.61) / 0.36),
           );
-          const opacity = String(1 - copyExit);
-          title.style.opacity =
-            left.style.opacity =
-            right.style.opacity =
-              opacity;
-          title.style.transform = `translate3d(0,${(-55 * copyExit).toFixed(2)}%,0) scale(${(1 + copyExit * 0.28).toFixed(3)})`;
-          left.style.transform = `translate3d(${(-12 * copyExit).toFixed(2)}vw,0,0)`;
-          right.style.transform = `translate3d(${(12 * copyExit).toFixed(2)}vw,0,0)`;
+          title.style.opacity = String(1 - titleExit);
+          left.style.opacity = String(1 - copyExit);
+          right.style.opacity = String(1 - storyExit);
+          title.style.transform = `translate3d(0,${(-24 * titleExit).toFixed(2)}%,0) scale(${(1 + titleExit * .12).toFixed(3)})`;
+          left.style.transform = `translate3d(${(-6 * copyExit).toFixed(2)}vw,0,0)`;
+          right.style.transform = `translate3d(${(6 * storyExit).toFixed(2)}vw,0,0)`;
         });
       }
 

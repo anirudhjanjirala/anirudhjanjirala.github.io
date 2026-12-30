@@ -77,9 +77,9 @@ export function createPortraitTransition(scene: HTMLElement) {
   // the same window to the final portrait. Both ends use live layout bounds.
   function focusShot(t: number, bounds: DOMRect, start: DOMRect, target: DOMRect) {
     const close = phase(t,.07,.39);
-    const travel = phase(t,.245,.735);
-    const open = phase(t,.585,.895);
-    const focus = phase(t,.31,.485);
+    const travel = phase(t,.19,.79);
+    const open = phase(t,.48,.895);
+    const focus = phase(t,.265,.515);
     const eye = target.width > target.height ? .32 : .255;
     const cropWidth = target.width * .84;
     const cropHeight = target.width * .265;
@@ -96,7 +96,7 @@ export function createPortraitTransition(scene: HTMLElement) {
     scene.style.setProperty("--settled", String(settled));
     scene.style.setProperty("--ready", t >= .895 ? "1" : "0");
     style.clipPath = "none";
-    const zoom = mix(2.45,1,open);
+    const zoom = mix(1.78,1,open);
     style.setProperty("--ui-width", start.width*(1+.28*close)+"px");
     style.setProperty("--ui-height", start.height*(1+.28*close)+"px");
     style.setProperty("--focus", String(focus));
