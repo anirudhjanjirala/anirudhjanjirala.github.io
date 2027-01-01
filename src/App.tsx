@@ -706,6 +706,46 @@ export default function App() {
         envelope.style.transform = "";
       }
 
+      // Sample the handwriting once, retaining pen lifts and every chart vertex.
+      const signature=frames[4].querySelector<SVGSVGElement>(".ink-name")!;
+      const curves=scene.querySelectorAll<SVGPathElement>(".signature-curve path");
+      const plots=frames[5].querySelectorAll<SVGPolylineElement>(".wheat polyline");
+      const strokes=Array.from(signature.querySelectorAll("path"),(path,k)=>{
+        const plot=plots[k], length=path.getTotalLength();
+        const steps=k ? 4 : 12;
+        const count=(plot.points.numberOfItems-1)*steps;
+        const samples=Array.from({length:count+1},(_,i)=>path.getPointAtLength(length*i/count));
+        return samples.map((point,i)=>{
+          const j=Math.min(Math.floor(i/steps),plot.points.numberOfItems-2);
+          const a=plot.points[j], b=plot.points[j+1], f=i/steps-j;
+          const lift=i>0 && Math.hypot(point.x-samples[i-1].x,point.y-samples[i-1].y)>length/count*2;
+          return {point,lift,target:new DOMPoint(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f)};
+        });
+      });
+      function unfoldSignature(t:number) {
+        const start=signature.getScreenCTM(), end=plots[0].getScreenCTM();
+        if (!start || !end) return;
+        const origin=scene.getBoundingClientRect();
+        const landed=smooth((t-.73)/.09);
+        const lift=smooth((t-.06)/.06);
+        scene.style.setProperty("--landed",String(landed));
+        scene.style.setProperty("--lift",String(lift));
+        scene.style.setProperty("--ink-color",smooth((t-.16)/.21)*100+"%");
+        strokes.forEach((samples,k)=>{
+          const ink=curves[k];
+          const q=smooth((t-.15-k*.045)/.52);
+          const d=samples.map(({point,target,lift},i)=>{
+            const a=point.matrixTransform(start), b=target.matrixTransform(end);
+            const x=a.x+(b.x-a.x)*q-origin.left;
+            const y=a.y+(b.y-a.y)*q-origin.top;
+            return (i===0 || (lift && q<.97) ? "M":"L")+x.toFixed(2)+" "+y.toFixed(2);
+          });
+          ink.setAttribute("d",d.join(""));
+          ink.style.opacity=String(lift*(1-landed));
+          ink.style.strokeWidth=String(3.1*Math.hypot(start.a,start.b)*(1-q)+3*end.a*q);
+          if(k) ink.style.strokeDasharray=6*end.a+" "+4*end.a*smooth((t-.42)/.26);
+        });
+      }
       function passage(from: number, to: number, t: number) {
         const reading = from >= 5 && to <= 7;
         if (from >= 5 && from <= 7) studio = frames[from];
@@ -716,9 +756,18 @@ export default function App() {
         if (from === 0) frames[0].style.removeProperty("--leave");
         const services = to >= 5 && to <= 7 && from === 4;
         const turning = from === 3 && to === 4;
-        const source = turning ? null : services ? frames[to].querySelector(".mark, .previewWindow, .wheat")
+        const signing = services && to===5;
+        scene.classList.toggle("about-services", signing && t>0 && t<1);
+        if(signing && t>0 && t<1){
+          unfoldSignature(t);
+          scene.style.setProperty("--portrait-out", String(smooth((t - .12) / .32)));
+          scene.style.setProperty("--copy-out", String(smooth((t - .09) / .3)));
+          scene.style.setProperty("--visual-in", String(smooth((t - .49) / .29)));
+          scene.style.setProperty("--copy-in", String(smooth((t - .32) / .36)));
+        }
+        const source = turning || signing ? null : services ? frames[to].querySelector(".mark, .previewWindow, .wheat")
           : to === 4 && from > 0 ? frames[from].querySelector(".device img") : null;
-        const shared = !!source || mailing;
+        const shared = signing || !!source || mailing;
         const reveal = smooth((t - .12) / .76);
         showService(reading ? (t<.5 ? from : to) :
           from===7 && t===0 ? 7 : to===5 && t===1 ? 5 : -1);
@@ -758,7 +807,7 @@ export default function App() {
             : entering ? smooth((t - .48) / .36) : 1 - smooth((t - .16) / .32);
           const serviceFade = entering ? smooth((t - .31) / .33) : 1 - smooth((t - .09) / .24);
           const opacity =
-            services && !source?.classList.contains("mark") ? serviceFade : shared ? fade : 1;
+            signing ? 1 : services && !source?.classList.contains("mark") ? serviceFade : shared ? fade : 1;
           const waveSource = !entering && services && source?.classList.contains("mark");
           if (waveSource) el.style.setProperty("--notes-fade", String(opacity));
           el.style.opacity = String(opacity);
@@ -794,7 +843,7 @@ export default function App() {
           prior=active;
           return;
         }
-        scene.classList.remove("linking","browsing");
+        scene.classList.remove("linking","browsing","about-services");
         showService(-1);
         clearLetter();
         portrait.reset();
@@ -932,7 +981,7 @@ export default function App() {
       window.addEventListener("touchstart",cancelFlight,{passive:true});
       return () => {
         cancelAnimationFrame(resizeFrame);
-        scene.classList.remove("linking","browsing");
+        scene.classList.remove("linking","browsing","about-services");
         showService(-1);
         clearLetter();
         portrait.reset();
@@ -1056,6 +1105,7 @@ export default function App() {
         ))}
         <div className="scene">
           <span className="travelling-dot" aria-hidden="true" />
+          <svg className="signature-curve" aria-hidden="true"><path /><path /></svg>
           <canvas className="service-motion" hidden aria-hidden="true" />
           <canvas className="mail-transition" hidden aria-hidden="true" />
           <div className="portrait-transition" hidden aria-hidden="true">

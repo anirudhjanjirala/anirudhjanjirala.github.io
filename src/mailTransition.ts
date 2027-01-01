@@ -96,27 +96,52 @@ function trace(ctx:CanvasRenderingContext2D, chart:SVGSVGElement, dest:DOMMatrix
   });
 }
 
-function fold(ctx:CanvasRenderingContext2D, img:HTMLImageElement, dest:DOMMatrix, t:number) {
-  const r = img.getBoundingClientRect();
-  // On short screens the browser window crops the bottom of the screenshot.
-  const frame = img.parentElement!.getBoundingClientRect();
-  const visibleHeight = Math.min(r.height, frame.bottom - r.top - 1);
-  if (visibleHeight <= 0) return;
-  const sourceHeight = img.naturalHeight * visibleHeight / r.height;
+// Capture the complete preview once per transition so the frame, toolbar and
+// cropped viewport share the same creases and move together in both directions.
+function captureWindow(img:HTMLImageElement, r:DOMRect, ratio:number) {
+  const sheet=document.createElement("canvas");
+  sheet.width=Math.round(r.width*ratio);
+  sheet.height=Math.round(r.height*ratio);
+  const ctx=sheet.getContext("2d")!;
+  ctx.scale(sheet.width/r.width,sheet.height/r.height);
+  const caption=img.parentElement!.querySelector("figcaption")!;
+  const dots=caption.querySelector("span")!;
+  const style=getComputedStyle(caption);
+  const box=img.getBoundingClientRect();
+  ctx.beginPath();
+  ctx.roundRect(.5,.5,r.width-1,r.height-1,12);
+  ctx.fillStyle="white";
+  ctx.fill();
+  ctx.clip();
+  ctx.drawImage(img,box.left-r.left,box.top-r.top,box.width,box.height);
+  ctx.font=style.fontWeight+" "+style.fontSize+" "+style.fontFamily;
+  ctx.textBaseline="middle";
+  ctx.fillStyle=style.color;
+  const controls=dots.getBoundingClientRect();
+  const y=controls.top-r.top+controls.height/2;
+  ctx.fillText(dots.textContent||"",controls.left-r.left,y);
+  ctx.fillText(caption.lastChild?.textContent?.trim()||"",controls.right-r.left+parseFloat(style.columnGap),y);
+  ctx.strokeStyle="#14152233";
+  ctx.lineWidth=2;
+  ctx.stroke();
+  return sheet;
+}
+
+function fold(ctx:CanvasRenderingContext2D, sheet:HTMLCanvasElement, r:DOMRect, dest:DOMMatrix, t:number) {
   const p = progress(t,.095,.57);
   const end = new DOMPoint(180,198).matrixTransform(dest);
   const scale = Math.hypot(dest.a,dest.b);
   const w = mix(r.width/2,320*scale,p);
-  const h = mix(visibleHeight,168*scale,p);
+  const h = mix(r.height,168*scale,p);
   const lift = Math.sin(p*Math.PI);
-  ctx.translate(mix(r.x+r.width/2,end.x,p),mix(r.y+visibleHeight/2,end.y,p)-lift*Math.min(54,innerHeight*.055));
+  ctx.translate(mix(r.x+r.width/2,end.x,p),mix(r.y+r.height/2,end.y,p)-lift*Math.min(54,innerHeight*.055));
   ctx.rotate(Math.atan2(dest.b,dest.a)*p - lift*.18);
   ctx.globalAlpha = 1-progress(t,.61,.72);
   ctx.fillStyle = "#fffdf8";
-  ctx.fillRect(-w/2,-h/2,w,h);
+  if(t>.38) ctx.fillRect(-w/2,-h/2,w,h);
   ctx.save();
   ctx.globalAlpha *= 1-progress(t,.4,.48);
-  ctx.drawImage(img,img.naturalWidth/4,0,img.naturalWidth/2,sourceHeight,-w/2,-h/2,w,h);
+  ctx.drawImage(sheet,sheet.width/4,0,sheet.width/2,sheet.height,-w/2,-h/2,w,h);
   ctx.restore();
   // Each side pivots about the edge of the middle panel. Once it passes
   // 90 degrees the back of the sheet becomes the vermilion envelope.
@@ -124,12 +149,12 @@ function fold(ctx:CanvasRenderingContext2D, img:HTMLImageElement, dest:DOMMatrix
     const delay = side===1 ? .085 : 0;
     const angle = Math.PI*progress(t,.035+delay,.42+delay);
     const sweep = Math.cos(angle);
-    const height = h*(1+.23*Math.sin(angle));
+    const height = h;
     ctx.save();
     ctx.translate(side*w/2,0);
     if (sweep > 0) {
-      const width = w/2*sweep;
-      ctx.drawImage(img,side<0?0:img.naturalWidth*.75,0,img.naturalWidth/4,sourceHeight,
+      const width = w/2*sweep+.45;
+      ctx.drawImage(sheet,side<0?0:sheet.width*.75,0,sheet.width/4,sheet.height,
         side<0?-width:0,-height/2,width,height);
       ctx.fillStyle = `rgba(37,21,10,${.26*Math.sin(angle)})`;
       ctx.fillRect(side<0?-width:0,-height/2,width,height);
@@ -160,7 +185,9 @@ export function createMailTransition(scene:HTMLElement, envelope:HTMLElement) {
   const canvas = scene.querySelector<HTMLCanvasElement>(".mail-transition")!;
   const context = canvas.getContext("2d");
   const svg = envelope.querySelector("svg")!;
+  let sheet:HTMLCanvasElement|undefined;
   function reset() {
+    sheet=undefined;
     if (canvas.hidden) return;
     canvas.hidden = true;
     canvas.width = canvas.height = 0;
@@ -192,7 +219,14 @@ export function createMailTransition(scene:HTMLElement, envelope:HTMLElement) {
     context.translate(-bounds.x,-bounds.y);
     if (wave && t < .75) voiceFold(context,wave,dest,t);
     else if (chart && t < .765) trace(context,chart,dest,t);
-    else if (img && t < .72) fold(context,img,dest,t);
+    else if (img && t < .72) {
+      const frame=img.parentElement!.getBoundingClientRect();
+      if(frame.width>1 && frame.height>1){
+        if(!sheet || sheet.width!==Math.round(frame.width*ratio) || sheet.height!==Math.round(frame.height*ratio))
+          sheet=captureWindow(img,frame,ratio);
+        fold(context,sheet,frame,dest,t);
+      }
+    }
     context.restore();
     return wave ? "voice" : chart ? "chart" : "paper";
   }

@@ -572,6 +572,43 @@ small {
   opacity:var(--unfold);
 }
 
+.about-services .studio { background: transparent; }
+.about-services .journal figure {
+  opacity: calc(1 - var(--portrait-out));
+}
+.about-services .journal img {
+  transform:scale(calc(1 - .055 * var(--portrait-out)));
+}
+.signature-curve {
+  display:none; position:absolute; inset:0; width:100%; height:100%;
+  z-index:3; pointer-events:none; fill:none; stroke-linejoin:round; stroke-linecap:round;
+}
+.about-services .signature-curve { display:block; }
+.about-services .ink-name { opacity:calc(1 - var(--lift)); }
+.signature-curve path { stroke:color-mix(in srgb, var(--black) var(--ink-color), white); }
+.signature-curve path + path {
+  stroke:color-mix(in srgb, var(--accent) var(--ink-color), white);
+  stroke-linecap:butt;
+}
+main .scene.about-services .journal .ink-name path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+.about-services .journal .notes {
+  opacity: calc(1 - var(--copy-out));
+  transform: translateY(calc(-14px * var(--copy-out)));
+}
+.about-services .studio .showcase {
+  opacity: var(--visual-in);
+
+}
+.about-services .studio .offer > div:last-child,
+.about-services .studio .chooser,
+.about-services .studio .switcher {
+  opacity: var(--copy-in);
+  transform: translateY(calc(12px * (1 - var(--copy-in))));
+}
+.about-services .wheat polyline { opacity:var(--landed); }
 /* Shared page geometry */
 :root {
   --gutter: 5vw;
@@ -990,7 +1027,7 @@ h1 { margin:3.3svh 0 4svh; font-size:min(12vw,18.8svh); line-height:.87; }
 @media (prefers-reduced-motion:reduce) { .study-backdrop { animation:none; } }
 
 .scene.forming-mail .mark,
-.scene.forming-mail .previewWindow img,
+.scene.forming-mail .previewWindow,
 .scene.forming-mail .wheat polyline { opacity:0; }
 .scene.forming-mail .envelope .letter { transform:none; }
 
