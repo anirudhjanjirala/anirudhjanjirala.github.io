@@ -867,7 +867,10 @@ export default function App() {
         const move = smooth((pos - .165) / .215);
         const dive = smooth((pos - .45) / .44);
         const grow = Math.pow(1 + Math.hypot(vw, vh) / (.09 * vw), dive);
-        const zoom = .42 + .58 * dive;
+        // Reveal the whole project only once the solid disc covers every corner.
+        const coverage = .18 * vw * grow / Math.hypot(vw, vh);
+        const reveal = smooth((coverage - 1) / .95);
+        const zoom = .88 + .12 * reveal;
         const hero = frames[0];
         const work = frames[1];
         frames.forEach((el,i)=>{
@@ -881,10 +884,10 @@ export default function App() {
         hero.style.opacity = String(1 - smooth((pos - .085) / .18));
         hero.style.setProperty("--leave", String(smooth((pos - .025) / .14)));
         work.style.zIndex = "2";
-        work.style.visibility = pos > .45 ? "visible" : "hidden";
+        work.style.visibility = reveal > 0 ? "visible" : "hidden";
         work.style.transform = `scale(${zoom})`;
-        work.style.opacity = String(smooth((pos - .45) / .15));
-        work.style.clipPath = dive < 1 ? `circle(${.048 * vw * grow / zoom}px at center)` : "none";
+        work.style.opacity = "1";
+        work.style.clipPath = "none";
         const transit = pos > .09 && pos < .9;
         gate.style.visibility = transit ? "visible" : "hidden";
         if (transit) {
@@ -894,9 +897,8 @@ export default function App() {
           const dy = disc.top + disc.height / 2 - base.top - base.height / 2;
           const scale = (1 + (disc.width / (.18 * vw) - 1) * (1 - move)) * grow;
           gate.style.transform = `translate(${dx * (1-move)}px, ${dy * (1-move)}px) scale(${scale})`;
-          gate.style.opacity = String(handoff * (1 - smooth((pos-.79)/.1)));
+          gate.style.opacity = String(handoff * (1 - reveal));
           gate.style.setProperty("--letters", String(smooth((pos-.24)/.14)));
-          gate.style.borderWidth = (9 - 4.8 * smooth((pos-.21)/.15)) + "vw";
         }
         prior = active;
       }
