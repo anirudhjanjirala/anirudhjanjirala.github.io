@@ -73,7 +73,7 @@ small {
   pointer-events:none;
   width:18vw;
   height:18vw;
-  background:var(--accent);
+  border:solid var(--accent);
   border-radius:50%;
 }
 .gate b {
