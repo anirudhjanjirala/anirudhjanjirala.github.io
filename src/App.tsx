@@ -861,6 +861,9 @@ export default function App() {
         }
         leaveTracking();
         // The background disc becomes the O in WORK, then opens onto Agam.
+        // Finish the handoff while both discs still share the same center.
+        const handoff = smooth((pos - .09) / .075);
+        sun.style.opacity = String(1 - handoff);
         const move = smooth((pos - .165) / .215);
         const dive = smooth((pos - .45) / .44);
         const grow = Math.pow(1 + Math.hypot(vw, vh) / (.09 * vw), dive);
@@ -891,7 +894,7 @@ export default function App() {
           const dy = disc.top + disc.height / 2 - base.top - base.height / 2;
           const scale = (1 + (disc.width / (.18 * vw) - 1) * (1 - move)) * grow;
           gate.style.transform = `translate(${dx * (1-move)}px, ${dy * (1-move)}px) scale(${scale})`;
-          gate.style.opacity = String(smooth((pos - .09) / .085) * (1 - smooth((pos-.79)/.1)));
+          gate.style.opacity = String(handoff * (1 - smooth((pos-.79)/.1)));
           gate.style.setProperty("--letters", String(smooth((pos-.24)/.14)));
           gate.style.borderWidth = (9 - 4.8 * smooth((pos-.21)/.15)) + "vw";
         }
@@ -985,6 +988,7 @@ export default function App() {
         showService(-1);
         clearLetter();
         portrait.reset();
+        sun.style.removeProperty("opacity");
         flight?.kill();
         fly.current=null;
         window.removeEventListener("resize",exchange.reset);
